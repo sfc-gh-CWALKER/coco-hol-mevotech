@@ -1,7 +1,7 @@
 import streamlit as st
-from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built
+from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(7, "CoWork for Finance & Supply Chain + Governance", "1:50 PM", "40 min", "Role-based access, CoWork persona walkthroughs, and a daily red-flag brief")
+render_session_header(7, "CoWork for Finance & Supply Chain + Governance", "1:55 PM", "40 min", "Role-based access, CoWork persona walkthroughs, and a daily red-flag brief")
 
 render_technologies_used([
     {"name": "Snowflake CoWork", "description": "A conversational app for business users. They ask questions, and agents answer with tables, charts and citations. Every query runs as the user who asked.", "icon": "group"},
@@ -14,6 +14,15 @@ st.info("""
 experience, but **the BI team owns the data, the definitions and the agent**, and every answer traces back to Gold.
 """)
 
+render_split(
+    you=["Paste 2 prompts", "Open CoWork and ask 8 business questions", "Switch roles to see governance"],
+    coco=["Creates Finance and Supply Chain roles and policies", "Proves the policies side by side", "Builds an AI-written daily brief"],
+)
+render_new_chat()
+
+render_step(1, "Lock down the data by persona", 10)
+render_whats_happening("Policies sit on the tables, so every tool (agent, CoWork, Power BI, SQL) obeys them automatically.")
+
 PROMPT_7_1 = """In MEVO_HOL, set up governance for two business personas:
 
 1. Create roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN and grant both to my current user.
@@ -25,6 +34,11 @@ PROMPT_7_1 = """In MEVO_HOL, set up governance for two business personas:
 Execute all SQL."""
 
 render_prompt("Prompt 7.1", "Governance: Masking + Row Access by Persona", PROMPT_7_1)
+render_expected("Two result sets: MEVO_FINANCE sees US and Canada with gross margin; MEVO_SUPPLY_CHAIN sees Canada only with gross margin NULL.")
+render_troubleshoot([
+    ("Both roles see the same data", "Policies must test CURRENT_ROLE(), not IS_ROLE_IN_SESSION(). Ask CoCo to recreate them that way."),
+    ("*Cannot apply policy to dynamic table column*", "Use ALTER DYNAMIC TABLE ... MODIFY COLUMN ... SET MASKING POLICY, as in the prompt."),
+])
 
 render_explanation("What you should see", """
 | Role | Regions visible | Gross margin |
@@ -39,7 +53,7 @@ For security teams, that's how access is enforced globally: one policy, every su
 """)
 
 st.markdown("---")
-st.markdown("#### :material/open_in_new: Open CoWork")
+render_step(2, "Ask CoWork as Finance and Supply Chain", 18)
 with st.container(border=True):
     st.markdown("""
 In Snowsight, open **CoWork** from the left navigation and start a new conversation. Choose **Mevotech Fill Rate Assistant**
@@ -70,19 +84,34 @@ for title, question in questions:
 
 st.space("small")
 
+render_step(3, "Automate a daily red-flag brief", 10)
+
 PROMPT_7_2 = """In MEVO_HOL.GOLD, automate a daily red-flag brief for Finance and Supply Chain:
 
 1. Create a table DAILY_RED_FLAG_BRIEF (BRIEF_DATE DATE, BRIEF_TEXT VARCHAR, CREATED_AT TIMESTAMP).
-2. Create a stored procedure GENERATE_RED_FLAG_BRIEF() that gathers: network fill rate MTD vs 94%, contracted customers below target this month with penalty exposure (from CUSTOMER_MONTHLY_FILL), HIGH risk SKUs (from SKU_STOCK_RISK), and alerts from FILL_RATE_ALERTS in the last 7 days. Pass that data as JSON to SNOWFLAKE.CORTEX.COMPLETE('claude-sonnet-4-6', ...) with instructions to write a concise brief with sections "Red flags", "Penalty exposure", "Stock risks to expedite" and "Recommended actions", using only the data provided. Insert the result into DAILY_RED_FLAG_BRIEF. Use the latest ORDER_DATE as "today".
+2. Create a stored procedure GENERATE_RED_FLAG_BRIEF() that gathers: network fill rate MTD vs 94%, contracted customers below target this month with penalty exposure (from CUSTOMER_MONTHLY_FILL), HIGH risk SKUs (from SKU_STOCK_RISK), and alerts from FILL_RATE_ALERTS in the last 7 days. Pass that data as JSON to AI_COMPLETE('claude-sonnet-4-6', ...) with instructions to write a concise brief with sections "Red flags", "Penalty exposure", "Stock risks to expedite" and "Recommended actions", using only the data provided. Insert the result into DAILY_RED_FLAG_BRIEF. Use the latest ORDER_DATE as "today".
 3. Create a task DAILY_RED_FLAG_BRIEF_TASK on MEVO_WH scheduled with CRON '0 7 * * 1-5 America/Toronto' that calls the procedure. Leave it SUSPENDED.
 4. Call the procedure once now and show the brief."""
 
 render_prompt("Prompt 7.2", "Daily Red-Flag Brief (AI + Task)", PROMPT_7_2)
+render_expected("A brief dated December 15, 2026 with MTD fill rate around 91% vs 94%, about $20K penalty exposure across 5 customers, and the Pune hub-assembly SKUs to expedite. The procedure takes about 30 seconds.")
+render_troubleshoot([
+    ("*INTO clause is not allowed*", "Ask: *Use scalar assignments like d := (SELECT ...) instead of SELECT INTO.*"),
+    ("Brief invents numbers", "Ask CoCo to tighten the instruction: *use only the JSON provided; say 'no data' when a section is empty.*"),
+])
 
 render_explanation("Taking it further", """
 - Send the brief by email with `SYSTEM$SEND_EMAIL` and a notification integration, or post it to a Teams channel.
 - Surface the same agent inside **Microsoft Teams and M365 Copilot** with the Snowflake Cortex Agents app (see Showcase).
   Users stay in the Microsoft tools they already use, and the data and governance stay in Snowflake.
+""")
+
+render_check("""Check Session 7, change nothing: SHOW MASKING POLICIES and ROW ACCESS POLICIES in MEVO_HOL.ANALYTICS, confirm GOLD.DAILY_RED_FLAG_BRIEF has a row, and confirm DAILY_RED_FLAG_BRIEF_TASK is suspended. PASS or FAIL for each.""")
+
+render_presenter("""
+**Timing:** budget 40 min, mostly CoWork. Let people pick 4 of the 8 questions rather than all of them.
+
+**Watch out:** after this session, the row access policy also hides rows from some background jobs (for example the ML forecast trainer). That's why Prompt 3.4 builds from Silver.
 """)
 
 render_key_concepts([

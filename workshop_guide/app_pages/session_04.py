@@ -1,7 +1,7 @@
 import streamlit as st
-from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built
+from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter
 
-render_session_header(4, "Semantic View", "12:45 PM", "25 min", "MEVO_FILL_RATE_SV: governed business definitions of fill rate, penalty exposure and sales")
+render_session_header(4, "Semantic View", "12:30 PM", "35 min", "MEVO_FILL_RATE_SV: governed business definitions of fill rate, penalty exposure and sales")
 
 render_technologies_used([
     {"name": "Semantic View", "description": "A first-class Snowflake object (CREATE SEMANTIC VIEW) holding tables, relationships, facts, dimensions, metrics, synonyms and AI instructions. Define fill rate once and every tool uses the same definition.", "icon": "description"},
@@ -9,10 +9,19 @@ render_technologies_used([
     {"name": "Semantic Studio / Autopilot", "description": "The Snowsight authoring experience. It can also ingest an existing Power BI .pbit/.pbix file and convert its DAX measures into semantic view metrics.", "icon": "auto_fix_high"},
 ])
 
+render_split(
+    you=["Paste 3 prompts", "Review the semantic view CoCo proposes", "Ask business questions"],
+    coco=["Builds MEVO_FILL_RATE_SV with metrics and synonyms", "Answers questions through Cortex Analyst", "Adds stock risk and verified queries"],
+)
+render_new_chat()
+
 st.info("""
 :material/bolt: **Fast track.** The team already knows semantic views, so this session is about building one quickly **on Gold**
 with CoCo, and getting fill-rate business rules right so the agent and CoWork give trustworthy answers.
 """)
+
+render_step(1, "Create the semantic view", 12)
+render_whats_happening("`/semantic_studio` loads CoCo's semantic-view skill. It may ask a few questions or show a draft before creating it; answer and approve.")
 
 PROMPT_4_1 = """/semantic_studio In MEVO_HOL.ANALYTICS, create a semantic view called MEVO_FILL_RATE_SV for use with Cortex Analyst. It should cover these tables: MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL, MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL, MEVO_HOL.SILVER.DIM_CUSTOMER, MEVO_HOL.SILVER.DIM_PRODUCT, MEVO_HOL.SILVER.DIM_WAREHOUSE.
 
@@ -39,6 +48,12 @@ Include:
 Execute the SQL and confirm with DESCRIBE SEMANTIC VIEW."""
 
 render_prompt("Prompt 4.1", "Create the Semantic View", PROMPT_4_1)
+render_expected("DESCRIBE SEMANTIC VIEW lists 5 tables, the FILL_RATE and TOTAL_PENALTY_EXPOSURE metrics, and the synonyms. Takes 5 to 10 minutes.")
+render_troubleshoot([
+    ("Error about join_type", "Ask: *Remove join_type from every relationship and recreate.*"),
+    ("*primary key* error on a relationship", "Ask: *Add primary keys on DIM_CUSTOMER, DIM_PRODUCT and DIM_WAREHOUSE and recreate.*"),
+    ("CoCo asks lots of questions", "Reply: *Use the defaults from my prompt and create it.*"),
+])
 
 render_explanation("What this prompt does", """
 This puts **Mevotech's business definitions in the data platform, not in each report**:
@@ -51,6 +66,8 @@ This puts **Mevotech's business definitions in the data platform, not in each re
 Power BI, the agent, CoWork, Teams and any MCP client all read the same definitions.
 """)
 
+render_step(2, "Ask business questions", 10)
+
 PROMPT_4_2 = """Ask Cortex Analyst these questions using MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV:
 
 1. What is our fill rate month to date versus the 94% target?
@@ -61,6 +78,7 @@ PROMPT_4_2 = """Ask Cortex Analyst these questions using MEVO_HOL.ANALYTICS.MEVO
 Show the generated SQL and results for each."""
 
 render_prompt("Prompt 4.2", "Test with Business Questions", PROMPT_4_2)
+render_expected("MTD fill rate around 91% vs 94%, about 5 contracted customers below target, and Pune Precision hub assemblies at the top of the SKU list.")
 
 render_explanation("What each question validates", """
 1. **MTD logic** anchored to the latest order date, and the 94% target from the instructions
@@ -70,6 +88,8 @@ render_explanation("What each question validates", """
 
 :material/lightbulb: You can also try these in Snowsight under **AI & ML, then Cortex Analyst**, selecting `MEVO_FILL_RATE_SV`.
 """)
+
+render_step(3, "Expand with stock risk and verified queries", 10)
 
 PROMPT_4_3 = """Expand MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV:
 
@@ -86,6 +106,15 @@ Verified queries lock in the exact SQL for your most important questions, and An
 
 :material/swap_horiz: **For the production rollout:** Semantic View Autopilot can **ingest a Power BI `.pbit` / `.pbix` file** (GA in August 2026)
 and convert its relationships and DAX measures into semantic view metrics. You don't need to rebuild your Power BI semantic models by hand.
+""")
+
+render_check("""Check Session 4, change nothing: DESCRIBE SEMANTIC VIEW MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV and confirm it has FILL_RATE, TOTAL_SALES and TOTAL_PENALTY_EXPOSURE metrics and includes SKU_STOCK_RISK. PASS or FAIL for each.""")
+render_catch_up("""Catch me up on Session 4: create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL and SILVER.DIM_CUSTOMER, DIM_PRODUCT, DIM_WAREHOUSE, with primary keys on the dimensions, no join_type, and metrics FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY), TOTAL_SALES = SUM(SHIPPED_REVENUE), TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE). "Today" is MAX(ORDER_DATE). Create it and DESCRIBE it.""")
+
+render_presenter("""
+**Timing:** budget 35 min. Step 1 is the slow one; Semantic Studio thinks before it writes.
+
+**The line to land:** \"Fill rate is defined once, here. Power BI, the agent and CoWork all use this definition.\"
 """)
 
 render_key_concepts([

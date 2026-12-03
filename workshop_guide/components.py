@@ -53,8 +53,57 @@ def render_prompt(prompt_id: str, title: str, prompt_text: str):
                 on_change=_on_toggle,
                 args=(prompt_id,),
             )
-        st.caption("Copy this prompt and paste it into Cortex Code")
+        st.caption("Copy (icon at the top right of the box), paste into the CoCo chat, press Enter. Approve when CoCo asks to run SQL.")
         st.code(prompt_text, language="text", wrap_lines=True)
+
+
+def render_step(num: int, title: str, minutes: int | None = None):
+    st.markdown(f"#### Step {num}: {title}" + (f" :gray-badge[~{minutes} min]" if minutes else ""))
+
+
+def render_split(you: list[str], coco: list[str]):
+    col1, col2 = st.columns(2)
+    with col1.container(border=True):
+        st.markdown("##### :material/person: You do")
+        for item in you:
+            st.markdown(f"- {item}")
+    with col2.container(border=True):
+        st.markdown("##### :material/smart_toy: CoCo does")
+        for item in coco:
+            st.markdown(f"- {item}")
+
+
+def render_new_chat():
+    st.info(":material/add_comment: **Start a new CoCo chat for this session** (the **+** at the top of the chat panel). Shorter chats keep CoCo focused.")
+
+
+def render_whats_happening(text: str):
+    st.info(f":material/lightbulb: **What's happening:** {text}")
+
+
+def render_expected(text: str):
+    st.success(f":material/check_circle: **You should see:** {text}")
+
+
+def render_troubleshoot(rows: list[tuple[str, str]], title: str = "Something different? Fixes"):
+    with st.expander(f":material/build: {title}"):
+        st.markdown("| If you see | Do this |\n|---|---|\n" + "\n".join(f"| {s} | {f} |" for s, f in rows))
+
+
+def render_check(prompt_text: str):
+    with st.expander(":material/fact_check: Not sure it worked? Ask CoCo to check"):
+        st.code(prompt_text, language="text", wrap_lines=True)
+
+
+def render_catch_up(prompt_text: str):
+    with st.expander(":material/fast_forward: Behind or stuck? Catch me up"):
+        st.caption("Builds this session's objects in one go so you can keep going with the room.")
+        st.code(prompt_text, language="text", wrap_lines=True)
+
+
+def render_presenter(notes: str):
+    with st.expander(":material/record_voice_over: Presenter notes"):
+        st.markdown(notes)
 
 
 def render_explanation(title: str, body: str):

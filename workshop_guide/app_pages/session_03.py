@@ -1,7 +1,7 @@
 import streamlit as st
-from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built
+from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(3, "Notebooks: Python + SQL", "11:00 AM", "75 min", "FILL_RATE_ANALYTICS notebook: trend, root cause, at-risk SKUs, and a next-quarter sales forecast")
+render_session_header(3, "Notebooks: Python + SQL", "11:00 AM", "60 min", "FILL_RATE_ANALYTICS notebook: trend, root cause, at-risk SKUs, and a next-quarter sales forecast")
 
 render_technologies_used([
     {"name": "Snowflake Notebooks (Workspaces)", "description": "Python and SQL cells side by side, running inside Snowflake. No laptop setup, no data extracts, and the same RBAC as the rest of the account.", "icon": "science"},
@@ -9,8 +9,13 @@ render_technologies_used([
     {"name": "Snowflake ML FORECAST", "description": "A built-in time-series model (SNOWFLAKE.ML.FORECAST). One SQL call trains and predicts many series at once, with prediction intervals.", "icon": "trending_up"},
 ])
 
+render_split(
+    you=["Create a notebook in Workspaces", "Paste 4 prompts into CoCo inside the notebook", "Read the code and charts"],
+    coco=["Writes and runs SQL and Python cells", "Finds the root cause and at-risk SKUs", "Trains a forecast model and plots next quarter"],
+)
+
 st.markdown("---")
-st.markdown("#### :material/open_in_new: Create the notebook")
+render_step(1, "Create the notebook", 3)
 with st.container(border=True):
     st.markdown("""
 In Snowsight, go to **Projects, then Workspaces**, and choose **+ Add new, then Notebook**. Name it `FILL_RATE_ANALYTICS` and select warehouse `MEVO_WH`.
@@ -18,6 +23,8 @@ Open the **Cortex Code** panel inside the workspace and paste each prompt below.
 
 :material/lightbulb: Read the code CoCo writes. The goal is for the team to leave knowing *how* Python and SQL work together here, not just that they do.
 """)
+
+render_step(2, "Fill-rate trend", 10)
 
 PROMPT_3_1 = """In this notebook, using data in MEVO_HOL.GOLD:
 
@@ -29,11 +36,14 @@ PROMPT_3_1 = """In this notebook, using data in MEVO_HOL.GOLD:
 Run all cells."""
 
 render_prompt("Prompt 3.1", "Set Up & Fill-Rate Trend", PROMPT_3_1)
+render_expected("A line chart with a 94% target line, two spring dips and a slide below target from August 2026, plus a 3-bullet summary.")
 
 render_explanation("What this shows", """
 The pattern SQL and Python share: **SQL for set-based work, Python for logic and visuals**. A SQL cell's result can be referenced in the next Python cell.
 Expect two spring dips (suspension season) and a sustained slide below 94% since August 2026.
 """)
+
+render_step(3, "Root cause", 15)
 
 PROMPT_3_2 = """Add a root-cause analysis section to this notebook using MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL joined to MEVO_HOL.SILVER.DIM_PRODUCT and DIM_CUSTOMER:
 
@@ -46,6 +56,7 @@ PROMPT_3_2 = """Add a root-cause analysis section to this notebook using MEVO_HO
 Run all cells."""
 
 render_prompt("Prompt 3.2", "Fill-Rate Root Cause", PROMPT_3_2)
+render_expected("SUPPLIER_DELAY on Wheel Hub Assemblies from Pune Precision Bearings dominates the Pareto, and Keystone's monthly fill rate sits well under 95%.")
 
 render_explanation("What you should find", """
 - **SUPPLIER_DELAY** on **Wheel Hub Assemblies** from **Pune Precision Bearings (India)** dominates short units since August 2026.
@@ -54,6 +65,8 @@ render_explanation("What you should find", """
 
 This is the analysis Supply Chain typically pieces together in Excel. Here it runs live on governed data.
 """)
+
+render_step(4, "At-risk SKUs", 12)
 
 PROMPT_3_3 = """Add an at-risk SKU section to this notebook using MEVO_HOL.GOLD.SKU_STOCK_RISK and MEVO_HOL.SILVER.PURCHASE_ORDERS:
 
@@ -66,6 +79,7 @@ PROMPT_3_3 = """Add an at-risk SKU section to this notebook using MEVO_HOL.GOLD.
 Run all cells."""
 
 render_prompt("Prompt 3.3", "At-Risk SKUs (Stock vs Demand vs Open POs)", PROMPT_3_3)
+render_expected("A table of HIGH and MEDIUM SKUs (mostly MVT-HA hub assemblies, about 1 to 2 weeks of cover) and a new table GOLD.SKU_GAP_RISK.")
 
 render_explanation("Why this matters", """
 Mevotech is build-to-stock with 2 to 4 month lead times, so **the fix for fill rate has to start before the order arrives**.
@@ -73,9 +87,12 @@ This turns "we were short" into "we're going to be short on these SKUs in 3 week
 it's no longer a one-off analysis. It's a governed dataset that the agent in Session 6 and Power BI can both use.
 """)
 
+render_step(5, "Next-quarter sales forecast", 15)
+render_whats_happening("One SQL statement trains a model per product line. Training takes about a minute and the forecast about 30 seconds.")
+
 PROMPT_3_4 = """Add a sales forecasting section to this notebook:
 
-1. Create a view MEVO_HOL.GOLD.WEEKLY_SALES_BY_LINE with weekly ORDERED_VALUE (ordered qty x unit price) by PRODUCT_LINE from FACT_ORDER_LINE_FILL joined to DIM_PRODUCT. Use DATE_TRUNC('week', ORDER_DATE) and exclude the final, partial week of data.
+1. Create a view MEVO_HOL.GOLD.WEEKLY_SALES_BY_LINE with weekly ORDERED_VALUE (ordered qty x unit price) by PRODUCT_LINE from MEVO_HOL.SILVER.ORDER_LINES joined to MEVO_HOL.SILVER.DIM_PRODUCT. Cast DATE_TRUNC('week', ORDER_DATE) to TIMESTAMP_NTZ and exclude the final, partial week of data.
 2. Train a multi-series SNOWFLAKE.ML.FORECAST model called MEVO_HOL.GOLD.SALES_FORECAST_MODEL on that view (series = PRODUCT_LINE, timestamp = week, target = ORDERED_VALUE).
 3. Forecast the next 13 weeks (next quarter) with a 90% prediction interval and save the results to MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR.
 4. In Python, plot actuals plus forecast with the interval band for Wheel Hub Assemblies and Control Arms.
@@ -85,6 +102,12 @@ PROMPT_3_4 = """Add a sales forecasting section to this notebook:
 Run all cells."""
 
 render_prompt("Prompt 3.4", "Next-Quarter Sales Forecast with ML FORECAST", PROMPT_3_4)
+render_expected("SALES_FORECAST_MODEL created, 13 weeks x 7 product lines in SALES_FORECAST_NEXT_QTR, and a chart with an interval band.")
+render_troubleshoot([
+    ("*input_data is empty*", "A row access policy is hiding rows from the trainer (happens if Session 7 already ran). Build the view from SILVER tables, as the prompt says."),
+    ("Timestamp type error", "Ask: *Cast the week column to TIMESTAMP_NTZ and retrain.*"),
+    ("A cell fails on a missing package", "Ask CoCo to use only pandas and matplotlib, which ship with notebooks."),
+])
 
 render_explanation("Positioning: a sales forecast, not a demand-planning replacement", """
 This answers "how much will we sell next quarter by product line?" from history, in one SQL call, with intervals.
@@ -120,6 +143,14 @@ with c3:
 - Margin leakage: freight, emergency orders, credits
 - Revenue and gross-profit forecasting by line
 - Inventory carrying cost and excess / obsolete stock""")
+
+render_check("""Check Session 3, change nothing: confirm MEVO_HOL.GOLD.SKU_GAP_RISK, MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR and the model MEVO_HOL.GOLD.SALES_FORECAST_MODEL exist, with row counts. PASS or FAIL for each.""")
+
+render_presenter("""
+**Timing:** budget 60 min. Steps 3 and 5 are the slowest. If the room is behind at 11:45, skip Step 4 and come back to it after lunch.
+
+**The line to land:** \"SQL for set-based work, Python for logic and visuals, and none of the data leaves Snowflake.\"
+""")
 
 render_key_concepts([
     {"term": "SQL + Python cells", "definition": "Notebook cells can be SQL or Python and pass results to each other, so each step uses whichever language suits it."},

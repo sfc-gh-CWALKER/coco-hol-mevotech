@@ -1,5 +1,5 @@
 import streamlit as st
-from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built
+from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_expected, render_troubleshoot, render_presenter
 
 render_session_header(9, "Streamlit Fill Rate Command Center (Optional)", "Anytime", "30 min", "A 2-page Streamlit in Snowflake app: fill-rate KPIs plus a chat with MEVO_FILL_RATE_AGENT")
 
@@ -14,13 +14,19 @@ render_technologies_used([
     {"name": "st.connection(\"snowflake\")", "description": "Inherits the logged-in user's session, so masking and row access policies still apply.", "icon": "terminal"},
 ])
 
-st.markdown("---")
+render_split(
+    you=["Open Workspaces in Snowsight", "Paste 1 prompt into CoCo there", "Click Run, then Deploy"],
+    coco=["Creates a compute pool", "Writes a 2-page Streamlit app", "Wires the chat page to your agent"],
+)
 
-st.markdown("#### :material/open_in_new: Open Workspaces")
+st.markdown("---")
+render_step(1, "Open Workspaces", 2)
 with st.container(border=True):
     st.markdown("""
 Open **Projects, then Workspaces** in Snowsight and paste the prompt below into Cortex Code **within Workspaces**, so the code is written straight into your app files.
 """)
+
+render_step(2, "Build the app", 20)
 
 PROMPT_9_1 = """In Workspaces, create a Streamlit app called FILL_RATE_COMMAND_CENTER in MEVO_HOL.ANALYTICS.
 
@@ -57,6 +63,16 @@ Important:
 Generate all the app code."""
 
 render_prompt("Prompt 9.1", "Create the Command Center App", PROMPT_9_1)
+render_expected("A running app preview with KPI cards (fill rate MTD in red, below 94%) and a chat page that answers through MEVO_FILL_RATE_AGENT. The compute pool takes 2 to 5 minutes to start.")
+render_troubleshoot([
+    ("*No module named plotly*", "Ask: *Replace plotly with st.line_chart and st.bar_chart.*"),
+    ("Compute pool stuck starting", "Wait up to 5 minutes. Trial accounts provision nodes on demand."),
+    ("Chat page errors on the agent call", "Ask CoCo to call the agent with SNOWFLAKE.CORTEX.DATA_AGENT_RUN through the connection, and show the error."),
+])
+
+render_presenter("""
+**Timing:** budget 30 min. The compute pool start is the slowest part; start the prompt, then explain the app while it provisions.
+""")
 
 st.success("""
 :material/rocket_launch: **Preview and deploy.** Click **Run** in the top-right of the Workspaces editor to preview, then **Deploy** to publish it for roles you grant.

@@ -1,13 +1,22 @@
 import streamlit as st
-from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built
+from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter
 
-render_session_header(6, "Cortex Agent", "1:25 PM", "25 min", "MEVO_FILL_RATE_AGENT with Analyst + Search + a custom fill-rate recovery tool")
+render_session_header(6, "Cortex Agent", "1:30 PM", "25 min", "MEVO_FILL_RATE_AGENT with Analyst + Search + a custom fill-rate recovery tool")
 
 render_technologies_used([
     {"name": "Cortex Agent (CREATE AGENT)", "description": "An orchestrator that plans, picks tools, runs them, checks results and responds. It's the same object CoWork, Teams/M365 Copilot and MCP clients all call.", "icon": "smart_toy"},
     {"name": "Tool Orchestration", "description": "Routes 'what' questions to Cortex Analyst (semantic view) and 'why' questions to Cortex Search, and combines both for mixed questions.", "icon": "route"},
     {"name": "Custom Tools (UDFs)", "description": "Your own business logic as a SQL or Python function the agent can call, here a fill-rate recovery calculator.", "icon": "build"},
 ])
+
+render_split(
+    you=["Paste 3 prompts", "Check which tools the agent picked"],
+    coco=["Creates MEVO_FILL_RATE_AGENT with Analyst, Search and charts", "Tests structured, document and mixed questions", "Adds a custom recovery calculator"],
+)
+render_new_chat()
+
+render_step(1, "Create the agent", 6)
+render_whats_happening("One agent that knows when to ask the semantic view (numbers) and when to search documents (why). Sessions 7 and 8 reuse this same object.")
 
 PROMPT_6_1 = """In MEVO_HOL.ANALYTICS, create a Cortex Agent called MEVO_FILL_RATE_AGENT.
 
@@ -23,6 +32,9 @@ It should:
 Execute and show confirmation."""
 
 render_prompt("Prompt 6.1", "Create the Cortex Agent", PROMPT_6_1)
+render_expected("Agent MEVO_FILL_RATE_AGENT created in MEVO_HOL.ANALYTICS with 3 tools.")
+
+render_step(2, "Test the agent", 8)
 
 render_explanation("What this prompt does", """
 Creates **one agent the whole business can use**:
@@ -44,6 +56,7 @@ PROMPT_6_2 = """Test MEVO_FILL_RATE_AGENT in MEVO_HOL.ANALYTICS with these queri
 Show the responses and note which tools the agent selected for each."""
 
 render_prompt("Prompt 6.2", "Test the Agent", PROMPT_6_2)
+render_expected("4 answers. Q1 used Analyst, Q2 used Search, Q3 and Q4 used both. Each answer takes 20 to 60 seconds.")
 
 render_explanation("What to look for", """
 - Q1 uses **Analyst only**. Check that the fill rate is vs target and the MTD window is anchored correctly.
@@ -53,6 +66,8 @@ render_explanation("What to look for", """
 
 You can also test in Snowsight under **AI & ML, then Agents, then MEVO_FILL_RATE_AGENT**, and inspect each tool call in the trace.
 """)
+
+render_step(3, "Add a custom tool", 8)
 
 PROMPT_6_3 = """In MEVO_HOL.ANALYTICS, add a custom tool to the agent:
 
@@ -83,6 +98,12 @@ $$;
 Execute all SQL."""
 
 render_prompt("Prompt 6.3", "Agent with a Custom Recovery Tool", PROMPT_6_3)
+render_expected("The agent calls Analyst, then FILL_RATE_RECOVERY, then Search, and says even 100% in December doesn't get Keystone back to 95%.")
+render_troubleshoot([
+    ("Agent creation fails on the tool spec", "Ask: *Show the CREATE AGENT error and fix the tool_resources section.*"),
+    ("Agent answers without numbers", "The semantic view must exist (Session 4). Run the Session 4 check."),
+    ("Agent never calls the UDF", "Ask it directly: *Use the FILL_RATE_RECOVERY tool for this.*"),
+])
 
 render_explanation("What this prompt does", """
 The agent now **chains tools**: it pulls Keystone's November ordered and shipped units from Analyst, calls your UDF, then uses Search for the contract's escalation clause.
@@ -90,6 +111,14 @@ The agent now **chains tools**: it pulls Keystone's November ordered and shipped
 Expect a sobering answer: **even a perfect month doesn't get Keystone back to 95% on a two-month basis**, and three consecutive months
 below target lets them re-source without penalty. That's the moment to expedite hub assemblies and call the account.
 This is how Mevotech-specific business rules (allocation, credits, expedite cost) become things the agent can actually do.
+""")
+
+render_check("""Check Session 6, change nothing: DESCRIBE AGENT MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT and list its tools. Confirm it has Analyst, Search and FILL_RATE_RECOVERY. PASS or FAIL.""")
+
+render_presenter("""
+**Timing:** budget 25 min. Agent answers are slower than SQL; fill the wait by opening the trace in Snowsight (AI & ML, then Agents).
+
+**The line to land:** \"Build it once, govern it once. CoWork, Teams and MCP all call this object.\"
 """)
 
 render_key_concepts([
