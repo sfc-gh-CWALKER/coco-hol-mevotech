@@ -1,7 +1,7 @@
 import streamlit as st
 
 st.title("Getting Started")
-st.markdown("Provision a Snowflake trial account and connect Cortex Code Desktop. Please do this **before** December 16 so the day starts with building, not installing.")
+st.markdown("Provision a Snowflake trial account and set up Cortex Code in Snowsight and Desktop. Please do this **before** December 16 so the day starts with building, not installing.")
 
 st.space("small")
 
@@ -51,18 +51,31 @@ ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION';
 
 st.space("small")
 
-st.markdown("#### Step 4: Install and connect Cortex Code Desktop")
+st.markdown("#### Step 4: Open Cortex Code (Desktop, Snowsight, or both)")
 
-with st.container(border=True):
+st.markdown("Today you use **both** surfaces. Each session page shows which one fits best. Set up both if you can.")
+
+tab_desktop, tab_ui = st.tabs([":material/laptop_mac: CoCo Desktop", ":material/web: CoCo in Snowsight"])
+
+with tab_desktop:
     st.markdown("""
 1. Install **Cortex Code Desktop** using the download link in the pre-workshop email from your Snowflake team.
 2. Open it and add a Snowflake connection for your trial account (account identifier, username, and browser or password sign-in).
 3. Set the role to **ACCOUNTADMIN** and run a test prompt: `What account, role and warehouse am I connected to?`
 
-Desktop runs locally, so it can read the CSVs you download, write notebook and skill files to your laptop, and run SQL against Snowflake, all from one chat.
-
-:material/backup: **Backup option:** if a laptop can't install Desktop, use **Cortex Code in Snowsight** (left navigation). Every prompt works there. Only Session 8's local skill files need Desktop.
+**Best for:** loading local CSVs (Session 1) and writing skill files to your laptop (Session 8).
 """)
+
+with tab_ui:
+    st.markdown("""
+1. Log in to Snowsight and open **Cortex Code** from the left navigation (or the CoCo panel in **Projects, then Workspaces**).
+2. Make sure the role is **ACCOUNTADMIN** and the warehouse is set.
+3. Run the same test prompt: `What account, role and warehouse am I connected to?`
+
+**Best for:** notebooks (Session 3), Semantic Studio (Session 4), CoWork (Session 7) and Streamlit in Workspaces (Session 9). There's nothing to install.
+""")
+
+st.info("Every prompt in this guide works in either surface. Where a step differs, the session page tells you.", icon=":material/info:")
 
 st.space("small")
 

@@ -89,7 +89,32 @@ def render_session_header(
     col1, col2 = st.columns(2)
     col1.markdown(f":material/schedule: **{time_range}** ({duration})")
     col2.markdown(f":material/construction: **Building**: {building}")
+    where = WHERE_TO_RUN.get(session_num)
+    if where:
+        desktop, snowsight = where
+        with st.container(border=True):
+            st.markdown("**:material/devices: Where to run this session**")
+            c1, c2 = st.columns(2)
+            c1.markdown(f":blue-badge[CoCo Desktop] {desktop}")
+            c2.markdown(f":violet-badge[CoCo in Snowsight] {snowsight}")
     st.space("small")
+
+
+WHERE_TO_RUN = {
+    1: ("Recommended. Reads the CSVs on your laptop and uploads them with PUT for you.",
+        "Upload the CSVs to the stage through the Catalog stage browser first, then run the prompts."),
+    2: ("Works as-is.", "Works as-is. Open the Dynamic Tables graph in Monitoring alongside the chat."),
+    3: ("Can create and run the notebook locally against your account.",
+        "Recommended. Use CoCo inside the Workspaces notebook so cells are written in place."),
+    4: ("Works as-is.", "Recommended. Semantic Studio opens next to CoCo so you can see the view take shape."),
+    5: ("Works as-is.", "Works as-is."),
+    6: ("Works as-is.", "Works as-is. Test the agent from AI & ML, then Agents."),
+    7: ("Works for the policy and brief prompts.", "Required for the CoWork part of this session."),
+    8: ("Required for local skill files in ~/.snowflake/cortex/skills.",
+        "Can use skills shared through Horizon Catalog, and can create the MCP server."),
+    9: ("Optional. You can write the app locally and deploy it.",
+        "Recommended. Use CoCo inside Workspaces to write, preview and deploy the app."),
+}
 
 
 def render_key_concepts(concepts: list[dict]):

@@ -79,7 +79,7 @@ st.markdown("#### Prerequisites")
 with st.container(border=True):
     st.markdown("""
 - A Snowflake trial account with **ACCOUNTADMIN** (see **Getting Started**)
-- **Cortex Code Desktop** installed and connected to your trial account (Snowsight CoCo works as a backup)
+- **Cortex Code** in Snowsight (no install) and **Cortex Code Desktop** connected to your trial account. You'll use both during the day.
 - Cross-region inference enabled (one SQL statement in Getting Started)
 """)
 
