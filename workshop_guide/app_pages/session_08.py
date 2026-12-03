@@ -1,7 +1,7 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(8, "Skills & Plugins for the BI Team", "2:45 PM", "40 min", "A custom mevotech-bi-standards skill, the MEVO_MCP server, and an account health-check workflow")
+render_session_header(8, "Skills & Plugins for the BI Team", "3:05 PM", "35 min", "A custom mevotech-bi-standards skill, the MEVO_MCP server, and an account health-check workflow")
 
 render_technologies_used([
     {"name": "CoCo Skills", "description": "Markdown files (SKILL.md) that teach Cortex Code your team's standards and workflows. Invoke one with $skill-name. It's shared between CoCo Desktop and CLI, and can be shared to Snowsight through Horizon Catalog.", "icon": "extension"},
@@ -64,7 +64,7 @@ Your Data Vault and BI conventions currently live in people's heads. A skill put
 Try `/skill list` to see the bundled skills too (semantic views, dynamic tables, cost and security reviews, and more).
 """)
 
-render_step(2, "Use the skill to build a new mart", 12)
+render_step(2, "Use the skill to build a new mart", 10)
 render_whats_happening("Notice the prompt says nothing about naming, lag or comments. The skill supplies those.")
 
 PROMPT_8_2 = """$mevotech-bi-standards Build a Gold dynamic table for supplier on-time delivery performance by month, using MEVO_HOL.SILVER.PURCHASE_ORDERS and DIM_SUPPLIER: POs due, POs received on time, on-time %, average days late, and units still outstanding. Then add it to MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV with a relationship to a supplier dimension and an ON_TIME_DELIVERY_PCT metric, and run the standards checklist."""
@@ -128,7 +128,7 @@ Produce a prioritized list with evidence and the exact SQL for each fix. Do NOT 
 render_check("""Check Session 8, change nothing: confirm the mevotech-bi-standards skill file exists, GOLD.SUPPLIER_MONTHLY_DELIVERY (or the table you built) exists, and SHOW MCP SERVERS IN MEVO_HOL.ANALYTICS lists MEVO_MCP. PASS or FAIL for each.""")
 
 render_presenter("""
-**Timing:** budget 40 min including the 10-minute health-check demo. Do the demo while Step 2 runs.
+**Timing:** budget 35 min including the 10-minute health-check demo. Do the demo while Step 2 runs.
 
 **The line to land:** \"CoCo knows Snowflake. It doesn't know *your* rules. A skill teaches it your rules once.\"
 """)

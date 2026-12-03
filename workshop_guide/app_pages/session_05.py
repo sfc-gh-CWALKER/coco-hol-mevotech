@@ -1,7 +1,7 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(5, "Cortex Search", "1:05 PM", "25 min", "MEVO_KNOWLEDGE_SEARCH over contracts, short-ship case notes and supplier delay reports")
+render_session_header(5, "Cortex Search", "1:35 PM", "20 min", "MEVO_KNOWLEDGE_SEARCH over contracts, short-ship case notes and supplier delay reports")
 
 render_technologies_used([
     {"name": "Cortex Search Service", "description": "A managed hybrid search engine (vector + keyword + reranking) created with one SQL statement. It embeds, indexes and refreshes automatically.", "icon": "search"},
@@ -46,7 +46,7 @@ Puts the "why" behind the numbers into one searchable corpus: **contract terms**
 and **supplier reports** (what's coming). The search service re-indexes automatically as new notes land.
 """)
 
-render_step(2, "Search it", 6)
+render_step(2, "Search it", 4)
 
 PROMPT_5_2 = """In MEVO_HOL.ANALYTICS, query MEVO_KNOWLEDGE_SEARCH using SEARCH_PREVIEW:
 
@@ -60,7 +60,7 @@ Execute all searches and show the top 3 results for each, with doc_id and doc_ty
 render_prompt("Prompt 5.2", "Query the Search Service", PROMPT_5_2)
 render_expected("Contract penalty clauses for search 1, Pune hub-assembly case notes and supplier reports for search 2, and the allocation policy CTR-POL-02 for search 4.")
 
-render_step(3, "Answer a question from the documents (RAG)", 8)
+render_step(3, "Answer a question from the documents (RAG)", 6)
 render_whats_happening("Search finds Keystone's documents; AI_COMPLETE writes an answer using only those documents and cites them.")
 
 render_explanation("What each search tests", """
@@ -95,7 +95,7 @@ That's the business risk behind the number in Gold.
 render_check("""Check Session 5, change nothing: SHOW CORTEX SEARCH SERVICES IN MEVO_HOL.ANALYTICS and confirm MEVO_KNOWLEDGE_SEARCH is ACTIVE with 85 source rows. PASS or FAIL.""")
 
 render_presenter("""
-**Timing:** budget 25 min. Indexing takes a minute or two; use it to explain hybrid search.
+**Timing:** budget 20 min. Indexing takes a minute or two; use it to explain hybrid search.
 
 **The line to land:** \"The numbers say what happened. The documents say why, and what the contract lets the customer do next.\"
 """)

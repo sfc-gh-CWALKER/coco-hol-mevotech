@@ -1,7 +1,7 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(7, "CoWork for Finance & Supply Chain + Governance", "1:55 PM", "40 min", "Role-based access, CoWork persona walkthroughs, and a daily red-flag brief")
+render_session_header(7, "CoWork for Finance & Supply Chain + Governance", "2:20 PM", "35 min", "Role-based access, CoWork persona walkthroughs, and a daily red-flag brief")
 
 render_technologies_used([
     {"name": "Snowflake CoWork", "description": "A conversational app for business users. They ask questions, and agents answer with tables, charts and citations. Every query runs as the user who asked.", "icon": "group"},
@@ -53,7 +53,7 @@ For security teams, that's how access is enforced globally: one policy, every su
 """)
 
 st.markdown("---")
-render_step(2, "Ask CoWork as Finance and Supply Chain", 18)
+render_step(2, "Ask CoWork as Finance and Supply Chain", 15)
 with st.container(border=True):
     st.markdown("""
 In Snowsight, open **CoWork** from the left navigation and start a new conversation. Choose **Mevotech Fill Rate Assistant**
@@ -109,7 +109,7 @@ render_explanation("Taking it further", """
 render_check("""Check Session 7, change nothing: SHOW MASKING POLICIES and ROW ACCESS POLICIES in MEVO_HOL.ANALYTICS, confirm GOLD.DAILY_RED_FLAG_BRIEF has a row, and confirm DAILY_RED_FLAG_BRIEF_TASK is suspended. PASS or FAIL for each.""")
 
 render_presenter("""
-**Timing:** budget 40 min, mostly CoWork. Let people pick 4 of the 8 questions rather than all of them.
+**Timing:** budget 35 min, mostly CoWork. Let people pick 4 of the 8 questions rather than all of them.
 
 **Watch out:** after this session, the row access policy also hides rows from some background jobs (for example the ML forecast trainer). That's why Prompt 3.4 builds from Silver.
 """)
