@@ -1,0 +1,21 @@
+CUSTOMER_ID,CUSTOMER_NAME,CHANNEL,COUNTRY,STATE_PROVINCE,IS_CONTRACTED,CONTRACT_FILL_RATE_TARGET,PENALTY_RATE_PCT,ACCOUNT_MANAGER,RECORD_SOURCE,LOAD_TS
+C-1001,Great Lakes Auto Parts Supply,Warehouse Distributor,USA,MI,True,0.95,0.03,Dana Whitfield,SALESFORCE,2025-01-01 02:58:00
+C-1002,Heartland Parts Alliance,Program Group,USA,OH,True,0.94,0.02,Dana Whitfield,SALESFORCE,2025-01-01 02:32:00
+C-1003,Coastal Auto Retail Group,Retail Chain,USA,FL,True,0.95,0.025,Marco Bellini,SALESFORCE,2025-01-01 02:42:00
+C-1004,Keystone Fleet Parts Co.,Fleet,USA,PA,True,0.95,0.04,Priya Raman,SALESFORCE,2025-01-01 02:19:00
+C-1005,Lone Star Undercar Distributors,Warehouse Distributor,USA,TX,True,0.94,0.02,Marco Bellini,SALESFORCE,2025-01-01 02:49:00
+C-1006,Pacific Northwest Parts Depot,Warehouse Distributor,USA,WA,False,0.94,0.0,Jordan Lee,SALESFORCE,2025-01-01 02:25:00
+C-1007,Rocky Mountain Fleet Services,Fleet,USA,CO,False,0.94,0.0,Jordan Lee,SALESFORCE,2025-01-01 02:33:00
+C-1008,Sunbelt Auto Parts Inc.,Retail Chain,USA,GA,True,0.94,0.02,Priya Raman,SALESFORCE,2025-01-01 02:31:00
+C-1009,Mid-Atlantic Chassis Supply,Warehouse Distributor,USA,VA,False,0.94,0.0,Dana Whitfield,SALESFORCE,2025-01-01 02:53:00
+C-1010,Desert Valley Auto Parts,Warehouse Distributor,USA,AZ,False,0.94,0.0,Marco Bellini,SALESFORCE,2025-01-01 02:58:00
+C-1011,Metro Transit Maintenance Authority,Fleet,USA,IL,True,0.96,0.05,Priya Raman,SALESFORCE,2025-01-01 02:45:00
+C-1012,Bayou Parts & Service,Warehouse Distributor,USA,LA,False,0.94,0.0,Jordan Lee,SALESFORCE,2025-01-01 02:05:00
+C-1013,Northern Plains Parts Co-op,Program Group,USA,MN,False,0.94,0.0,Dana Whitfield,SALESFORCE,2025-01-01 02:16:00
+C-1014,Golden State Undercar Supply,Warehouse Distributor,USA,CA,False,0.94,0.0,Jordan Lee,SALESFORCE,2025-01-01 02:01:00
+C-1015,Ontario Automotive Wholesale,Warehouse Distributor,Canada,ON,True,0.94,0.02,Sophie Tremblay,SALESFORCE,2025-01-01 02:41:00
+C-1016,Quebec Pieces d'Auto Distribution,Warehouse Distributor,Canada,QC,False,0.94,0.0,Sophie Tremblay,SALESFORCE,2025-01-01 02:31:00
+C-1017,Prairie Fleet & Ag Parts,Fleet,Canada,AB,False,0.94,0.0,Sophie Tremblay,SALESFORCE,2025-01-01 02:56:00
+C-1018,Maritime Auto Parts Supply,Warehouse Distributor,Canada,NS,False,0.94,0.0,Sophie Tremblay,SALESFORCE,2025-01-01 02:12:00
+C-1019,BC Coastal Parts Network,Retail Chain,Canada,BC,False,0.94,0.0,Sophie Tremblay,SALESFORCE,2025-01-01 02:45:00
+C-1020,Northland Police & Fleet Upfitters,Fleet,Canada,ON,True,0.96,0.05,Sophie Tremblay,SALESFORCE,2025-01-01 02:52:00

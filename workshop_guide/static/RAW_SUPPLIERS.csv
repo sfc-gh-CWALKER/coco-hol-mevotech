@@ -1,0 +1,9 @@
+SUPPLIER_ID,SUPPLIER_NAME,COUNTRY,AVG_LEAD_TIME_DAYS,ON_TIME_DELIVERY_PCT,RECORD_SOURCE,LOAD_TS
+S-01,Ningbo Chassis Components Co.,China,75,0.93,QUANTUM_ERP,2025-01-01 02:50:00
+S-02,Zhejiang Steering Systems Ltd.,China,85,0.9,QUANTUM_ERP,2025-01-01 02:50:00
+S-03,Wuhu Forged Suspension Parts,China,90,0.88,QUANTUM_ERP,2025-01-01 02:56:00
+S-04,Chennai Driveline Industries,India,100,0.86,QUANTUM_ERP,2025-01-01 02:49:00
+S-05,Pune Precision Bearings Pvt. Ltd.,India,110,0.79,QUANTUM_ERP,2025-01-01 02:05:00
+S-06,Taichung Friction Materials,Taiwan,65,0.95,QUANTUM_ERP,2025-01-01 02:00:00
+S-07,Qingdao Ball Joint Manufacturing,China,80,0.91,QUANTUM_ERP,2025-01-01 02:47:00
+S-08,Gujarat Steel Linkages,India,95,0.89,QUANTUM_ERP,2025-01-01 02:33:00

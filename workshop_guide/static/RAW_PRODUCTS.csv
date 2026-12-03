@@ -1,0 +1,41 @@
+SKU,PRODUCT_LINE,BRAND,PRODUCT_DESCRIPTION,VEHICLE_SEGMENT,UNIT_COST,LIST_PRICE,SUPPLIER_ID,LIFECYCLE_STATUS,RECORD_SOURCE,LOAD_TS
+MVT-CA-1001,Control Arms,TTX,TTX Control Arm - Heavy Duty Fleet,Heavy Duty Fleet,87.5,166.6,S-01,Active,QUANTUM_ERP,2025-01-01 02:20:00
+MVT-CA-1008,Control Arms,Supreme,Supreme Control Arm - Heavy Duty Fleet,Heavy Duty Fleet,52.12,92.57,S-01,Active,QUANTUM_ERP,2025-01-01 02:58:00
+MVT-CA-1015,Control Arms,Original Grade,Original Grade Control Arm - Heavy Duty Fleet,Heavy Duty Fleet,44.26,92.6,S-01,Active,QUANTUM_ERP,2025-01-01 02:16:00
+MVT-CA-1022,Control Arms,TTX,TTX Control Arm - SUV/Crossover,SUV/Crossover,86.24,162.29,S-01,Active,QUANTUM_ERP,2025-01-01 02:01:00
+MVT-CA-1029,Control Arms,Supreme,Supreme Control Arm - Police/Emergency,Police/Emergency,53.1,93.07,S-01,Active,QUANTUM_ERP,2025-01-01 02:35:00
+MVT-CA-1036,Control Arms,Original Grade,Original Grade Control Arm - Police/Emergency,Police/Emergency,57.38,114.59,S-01,Active,QUANTUM_ERP,2025-01-01 02:41:00
+MVT-CA-1043,Control Arms,TTX,TTX Control Arm - Passenger Car,Passenger Car,68.08,138.71,S-01,Active,QUANTUM_ERP,2025-01-01 02:53:00
+MVT-BJ-1001,Ball Joints,TTX,TTX Ball Joint - Police/Emergency,Police/Emergency,25.22,52.58,S-07,Active,QUANTUM_ERP,2025-01-01 02:49:00
+MVT-BJ-1008,Ball Joints,Supreme,Supreme Ball Joint - Light Truck,Light Truck,22.92,45.96,S-07,Active,QUANTUM_ERP,2025-01-01 02:57:00
+MVT-BJ-1015,Ball Joints,Original Grade,Original Grade Ball Joint - Light Truck,Light Truck,23.82,47.71,S-07,Active,QUANTUM_ERP,2025-01-01 02:28:00
+MVT-BJ-1022,Ball Joints,TTX,TTX Ball Joint - Police/Emergency,Police/Emergency,30.55,54.8,S-07,Active,QUANTUM_ERP,2025-01-01 02:54:00
+MVT-BJ-1029,Ball Joints,Supreme,Supreme Ball Joint - Police/Emergency,Police/Emergency,22.59,40.24,S-07,Active,QUANTUM_ERP,2025-01-01 02:13:00
+MVT-BJ-1036,Ball Joints,Original Grade,Original Grade Ball Joint - Heavy Duty Fleet,Heavy Duty Fleet,21.5,43.34,S-07,New Release,QUANTUM_ERP,2025-01-01 02:10:00
+MVT-TR-1001,Outer Tie Rods,TTX,TTX Outer Tie Rod - Heavy Duty Fleet,Heavy Duty Fleet,20.52,35.97,S-02,Active,QUANTUM_ERP,2025-01-01 02:48:00
+MVT-TR-1008,Outer Tie Rods,Supreme,Supreme Outer Tie Rod - Heavy Duty Fleet,Heavy Duty Fleet,16.11,33.57,S-02,Active,QUANTUM_ERP,2025-01-01 02:34:00
+MVT-TR-1015,Outer Tie Rods,Original Grade,Original Grade Outer Tie Rod - SUV/Crossover,SUV/Crossover,16.77,32.06,S-02,Active,QUANTUM_ERP,2025-01-01 02:19:00
+MVT-TR-1022,Outer Tie Rods,TTX,TTX Outer Tie Rod - Light Truck,Light Truck,23.23,41.4,S-02,Active,QUANTUM_ERP,2025-01-01 02:29:00
+MVT-TR-1029,Outer Tie Rods,Supreme,Supreme Outer Tie Rod - Police/Emergency,Police/Emergency,20.4,42.3,S-02,New Release,QUANTUM_ERP,2025-01-01 02:48:00
+MVT-IT-1001,Inner Tie Rods,TTX,TTX Inner Tie Rod - Passenger Car,Passenger Car,16.71,31.32,S-02,Active,QUANTUM_ERP,2025-01-01 02:29:00
+MVT-IT-1008,Inner Tie Rods,Supreme,Supreme Inner Tie Rod - Passenger Car,Passenger Car,18.82,38.88,S-02,Active,QUANTUM_ERP,2025-01-01 02:23:00
+MVT-IT-1015,Inner Tie Rods,Original Grade,Original Grade Inner Tie Rod - Police/Emergency,Police/Emergency,17.35,33.74,S-02,Active,QUANTUM_ERP,2025-01-01 02:21:00
+MVT-IT-1022,Inner Tie Rods,TTX,TTX Inner Tie Rod - Passenger Car,Passenger Car,24.29,47.53,S-02,Active,QUANTUM_ERP,2025-01-01 02:51:00
+MVT-SL-1001,Stabilizer Links,TTX,TTX Stabilizer Link - SUV/Crossover,SUV/Crossover,14.42,24.33,S-08,Active,QUANTUM_ERP,2025-01-01 02:37:00
+MVT-SL-1008,Stabilizer Links,Supreme,Supreme Stabilizer Link - SUV/Crossover,SUV/Crossover,8.7,15.31,S-08,Active,QUANTUM_ERP,2025-01-01 02:25:00
+MVT-SL-1015,Stabilizer Links,Original Grade,Original Grade Stabilizer Link - Police/Emergency,Police/Emergency,11.3,19.24,S-08,Active,QUANTUM_ERP,2025-01-01 02:21:00
+MVT-SL-1022,Stabilizer Links,TTX,TTX Stabilizer Link - Light Truck,Light Truck,15.97,29.7,S-08,Active,QUANTUM_ERP,2025-01-01 02:17:00
+MVT-SL-1029,Stabilizer Links,Supreme,Supreme Stabilizer Link - Police/Emergency,Police/Emergency,13.24,27.49,S-08,Active,QUANTUM_ERP,2025-01-01 02:20:00
+MVT-HA-1001,Wheel Hub Assemblies,TTX,TTX Wheel Hub Assemblie - Police/Emergency,Police/Emergency,104.04,172.89,S-05,Active,QUANTUM_ERP,2025-01-01 02:33:00
+MVT-HA-1008,Wheel Hub Assemblies,Supreme,Supreme Wheel Hub Assemblie - Heavy Duty Fleet,Heavy Duty Fleet,55.57,92.85,S-05,Active,QUANTUM_ERP,2025-01-01 02:09:00
+MVT-HA-1015,Wheel Hub Assemblies,Original Grade,Original Grade Wheel Hub Assemblie - Light Truck,Light Truck,62.83,124.9,S-05,Active,QUANTUM_ERP,2025-01-01 02:20:00
+MVT-HA-1022,Wheel Hub Assemblies,TTX,TTX Wheel Hub Assemblie - SUV/Crossover,SUV/Crossover,69.4,121.32,S-05,Active,QUANTUM_ERP,2025-01-01 02:59:00
+MVT-HA-1029,Wheel Hub Assemblies,Supreme,Supreme Wheel Hub Assemblie - Police/Emergency,Police/Emergency,83.75,149.82,S-05,Active,QUANTUM_ERP,2025-01-01 02:42:00
+MVT-HA-1036,Wheel Hub Assemblies,Original Grade,Original Grade Wheel Hub Assemblie - Heavy Duty Fleet,Heavy Duty Fleet,68.6,137.09,S-05,Active,QUANTUM_ERP,2025-01-01 02:56:00
+MVT-HA-1043,Wheel Hub Assemblies,TTX,TTX Wheel Hub Assemblie - SUV/Crossover,SUV/Crossover,109.99,206.55,S-05,New Release,QUANTUM_ERP,2025-01-01 02:13:00
+MVT-BP-1001,TTX Brake Pads,TTX,TTX TTX Brake Pad - Police/Emergency,Police/Emergency,28.81,54.94,S-06,Active,QUANTUM_ERP,2025-01-01 02:19:00
+MVT-BP-1008,TTX Brake Pads,TTX,TTX TTX Brake Pad - Passenger Car,Passenger Car,22.53,38.17,S-06,Active,QUANTUM_ERP,2025-01-01 02:19:00
+MVT-BP-1015,TTX Brake Pads,TTX,TTX TTX Brake Pad - Light Truck,Light Truck,24.83,51.08,S-06,Active,QUANTUM_ERP,2025-01-01 02:54:00
+MVT-BP-1022,TTX Brake Pads,TTX,TTX TTX Brake Pad - Light Truck,Light Truck,30.37,60.71,S-06,Active,QUANTUM_ERP,2025-01-01 02:21:00
+MVT-BP-1029,TTX Brake Pads,TTX,TTX TTX Brake Pad - Passenger Car,Passenger Car,39.31,74.53,S-06,Active,QUANTUM_ERP,2025-01-01 02:29:00
+MVT-BP-1036,TTX Brake Pads,TTX,TTX TTX Brake Pad - Police/Emergency,Police/Emergency,40.34,70.19,S-06,Active,QUANTUM_ERP,2025-01-01 02:29:00
