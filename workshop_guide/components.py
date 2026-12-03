@@ -8,8 +8,8 @@ SESSION_PROMPTS = {
     5: ["Prompt 5.1", "Prompt 5.2", "Prompt 5.3"],
     6: ["Prompt 6.1", "Prompt 6.2", "Prompt 6.3"],
     7: ["Prompt 7.1", "Prompt 7.2"],
-    8: ["Prompt 8.1", "Prompt 8.2", "Prompt 8.3"],
-    9: ["Prompt 9.1"],
+    8: ["Prompt 8.1", "Prompt 8.2"],
+    9: ["Prompt 9.1", "Prompt 9.2", "Prompt 9.3", "Prompt 9.4", "Prompt 9.5"],
 }
 
 
@@ -159,10 +159,10 @@ WHERE_TO_RUN = {
     5: ("Works as-is.", "Works as-is."),
     6: ("Works as-is.", "Works as-is. Test the agent from AI & ML, then Agents."),
     7: ("Works for the policy and brief prompts.", "Required for the CoWork part of this session."),
-    8: ("Required for local skill files in ~/.snowflake/cortex/skills.",
-        "Can use skills shared through Horizon Catalog, and can create the MCP server."),
-    9: ("Optional. You can write the app locally and deploy it.",
-        "Recommended. Use CoCo inside Workspaces to write, preview and deploy the app."),
+    8: ("Used by the facilitator for the App Runtime demo ($snowflake-apps).",
+        "Required. Dashboards (/dashboard) and the Streamlit app are built in Workspaces."),
+    9: ("Required. Skills, plugins, hooks and subagents are files in a folder on your laptop.",
+        "Not used for this session. Watch a neighbour's screen if you don't have Desktop."),
 }
 
 

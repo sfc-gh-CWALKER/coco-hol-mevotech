@@ -1,7 +1,7 @@
 import streamlit as st
 
-st.title("Showcase, Q&A & Next Steps")
-st.markdown("3:40 PM. Short Snowflake-led demos of features beyond today's labs, each tied to something Mevotech has raised, followed by open Q&A and agreeing on the first pilot.")
+st.title("Wrap-up, Q&A & Next Steps")
+st.markdown("3:50 PM. Open Q&A and agreeing on the first pilot. The cards below are Snowflake-led topics tied to things Mevotech has raised: we demo whichever ones the room asks about, and cover the rest in follow-up sessions.")
 
 st.space("small")
 
@@ -33,6 +33,17 @@ DAX measures into semantic view metrics (GA August 2026). Your Power BI logic th
 without re-modeling, and Power BI keeps reading curated Gold instead of raw Data Vault.
 """)
 
+    with st.container(border=True):
+        st.markdown("#### :material/hub: Your agent in any MCP client")
+        st.markdown("""
+A **Snowflake-managed MCP server** exposes MEVO_FILL_RATE_AGENT and MEVO_KNOWLEDGE_SEARCH to any MCP-capable tool (IDEs, AI assistants, your own apps).
+Authentication is Snowflake OAuth or **External OAuth (Entra ID)**, and RBAC decides who can call each tool.
+```text
+In MEVO_HOL.ANALYTICS, create a Snowflake-managed MCP server MEVO_MCP that exposes MEVO_FILL_RATE_AGENT
+and MEVO_KNOWLEDGE_SEARCH, grant USAGE to MEVO_FINANCE, and show me the MCP server URL.
+```
+""")
+
 with c2:
     with st.container(border=True):
         st.markdown("#### :material/inventory: 7-year backups natively in Snowflake")
@@ -57,6 +68,13 @@ CREATE BACKUP SET raw_vault_monthly
 Common health-check wins: **Gen2 warehouses**, right-sizing ETL warehouses, **budgets and resource monitors**, and reviewing
 Power BI caching and query patterns. Moving Power BI from the raw layer onto Gold Dynamic Tables reduces both cost and complexity.
 Your Snowflake team will review your account's specific findings with you separately.
+
+**Take-home prompt** (run with a read-only role; review before executing anything):
+```text
+Review this Snowflake account's last 30 days: warehouse sizing and Gen2 eligibility, auto-suspend settings,
+resource monitors and budgets, inactive users, users with ACCOUNTADMIN/SECURITYADMIN, and Trust Center findings.
+Produce a prioritized list with evidence and the exact SQL for each fix. Do NOT execute any changes.
+```
 """)
 
 st.space("medium")
@@ -80,7 +98,7 @@ for title, scope, success in pilots:
 st.space("small")
 st.markdown("#### :material/school: Keep going")
 st.markdown("""
-- Everything you built today stays in your trial account. Take `MEVO_HOL`, the notebook and the skill, and repoint them at your own data.
+- Everything you built today stays in your trial account. Take `MEVO_HOL`, the notebook, the dashboard and the mevotech-bi plugin, and repoint them at your own data.
 - Ask about **AI-focused training** options with the upcoming renewal (instructor-led and on-demand, one course per person with train-the-trainer).
 - Monthly office hours with Carson and Shaw continue. Bring what you build.
 """)

@@ -63,7 +63,7 @@ with tab_desktop:
 2. Open it and add a Snowflake connection for your trial account (account identifier, username, and browser or password sign-in).
 3. Set the role to **ACCOUNTADMIN** and run a test prompt: `What account, role and warehouse am I connected to?`
 
-**Best for:** loading local CSVs (Session 1) and writing skill files to your laptop (Session 8).
+**Best for:** loading local CSVs (Session 1) and skills and plugins in a local folder (Session 9).
 """)
 
 with tab_ui:
@@ -72,7 +72,7 @@ with tab_ui:
 2. Make sure the role is **ACCOUNTADMIN** and the warehouse is set.
 3. Run the same test prompt: `What account, role and warehouse am I connected to?`
 
-**Best for:** notebooks (Session 3), Semantic Studio (Session 4), CoWork (Session 7) and Streamlit in Workspaces (Session 9). There's nothing to install.
+**Best for:** notebooks (Session 3), Semantic Studio (Session 4), CoWork (Session 7), and Dashboards and Streamlit in Workspaces (Session 8). There's nothing to install.
 """)
 
 st.info("Every prompt in this guide works in either surface. Where a step differs, the session page tells you.", icon=":material/info:")

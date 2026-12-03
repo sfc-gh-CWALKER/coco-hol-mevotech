@@ -1,7 +1,7 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter
 
-render_session_header(4, "Semantic View", "1:00 PM", "35 min", "MEVO_FILL_RATE_SV: governed business definitions of fill rate, penalty exposure and sales")
+render_session_header(4, "Semantic View", "1:00 PM", "30 min", "MEVO_FILL_RATE_SV: governed business definitions of fill rate, penalty exposure and sales")
 
 render_technologies_used([
     {"name": "Semantic View", "description": "A first-class Snowflake object (CREATE SEMANTIC VIEW) holding tables, relationships, facts, dimensions, metrics, synonyms and AI instructions. Define fill rate once and every tool uses the same definition.", "icon": "description"},

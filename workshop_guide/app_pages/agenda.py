@@ -1,7 +1,7 @@
 import streamlit as st
 
 st.title("Workshop agenda")
-st.markdown("Wednesday, December 16, 2026: 9:00 AM to 4:00 PM. Each session is about 10 minutes of concepts, a short live demo, then hands-on.")
+st.markdown("Wednesday, December 16, 2026: 9:00 AM to 4:00 PM. **Morning:** data ingestion, data engineering, and data prep, notebooks and ML. **Afternoon:** AI for the business, then Skills & Plugins for the BI team. Each session is about 10 minutes of concepts, a short live demo, then hands-on.")
 
 AGENDA = [
     ("8:45 AM", "Arrival & Coffee", None, None),
@@ -11,14 +11,14 @@ AGENDA = [
     ("10:45 AM", ":orange-badge[BREAK]", None, None),
     ("11:00 AM", "Session 3: Notebooks: Python + SQL Analytics & ML", "60 min", "3"),
     ("12:00 PM", ":orange-badge[LUNCH]", None, None),
-    ("1:00 PM", "Session 4: Semantic View (fast build on Gold)", "35 min", "4"),
-    ("1:35 PM", "Session 5: Cortex Search over contracts & case notes", "20 min", "5"),
-    ("1:55 PM", "Session 6: Cortex Agent", "25 min", "6"),
-    ("2:20 PM", "Session 7: CoWork for Finance & Supply Chain + Governance", "35 min", "7"),
-    ("2:55 PM", ":orange-badge[BREAK]", None, None),
-    ("3:05 PM", "Session 8: Skills & Plugins for the BI Team", "35 min", "8"),
-    ("3:40 PM", "Showcase, Q&A and next steps", "20 min", "S"),
-    ("Anytime", "Session 9 (optional): Streamlit Fill Rate Command Center", "30 min", "9"),
+    ("1:00 PM", "Session 4: Semantic View (fast build on Gold)", "30 min", "4"),
+    ("1:30 PM", "Session 5: Cortex Search over contracts & case notes", "20 min", "5"),
+    ("1:50 PM", "Session 6: Cortex Agent", "25 min", "6"),
+    ("2:15 PM", "Session 7: CoWork for Finance & Supply Chain + Governance", "30 min", "7"),
+    ("2:45 PM", ":orange-badge[BREAK]", None, None),
+    ("2:55 PM", "Session 8: Dashboards & Apps (Snowflake Dashboards, Streamlit, App Runtime demo)", "30 min", "8"),
+    ("3:25 PM", "Session 9: Skills & Plugins for the BI Team", "25 min", "9"),
+    ("3:50 PM", "Wrap-up, Q&A and next steps", "10 min", "S"),
 ]
 
 for time, title, duration, session_num in AGENDA:
@@ -45,7 +45,8 @@ st.markdown("""
 | **Cortex Search Service** | 1 | MEVO_KNOWLEDGE_SEARCH over contracts, case notes and supplier reports |
 | **Cortex Agent** | 1 | MEVO_FILL_RATE_AGENT with Analyst + Search + custom tool |
 | **Governance policies** | 2 | Margin masking + region row access for Finance and Supply Chain roles |
-| **CoCo Skill + MCP Server** | 1 each | mevotech-bi-standards skill and MEVO_MCP server |
+| **Dashboard + Streamlit app** | 1 each | Mevotech Fill Rate dashboard (shared into CoWork), FILL_RATE_COMMAND_CENTER |
+| **CoCo plugin** | 1 | mevotech-bi: AGENTS.md, a standards skill, a drop-protection hook and a review subagent |
 """)
 
 st.space("small")

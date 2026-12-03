@@ -54,7 +54,7 @@ st.markdown("#### What we're building")
 
 with st.container(border=True):
     st.markdown("""
-The flow follows the BI team's end-to-end workflow, **source to Bronze to Silver to Gold to AI**:
+The flow follows the BI team's end-to-end workflow, **source to Bronze to Silver to Gold to AI**. The morning (Sessions 1 to 3) is data ingestion, engineering, and prep, notebooks and ML; the afternoon (Sessions 4 to 9) is AI for the business:
 
 **1. Bronze**: land raw ERP and Salesforce extracts exactly as they arrive, with record source and load timestamp.
 
@@ -70,7 +70,9 @@ The flow follows the BI team's end-to-end workflow, **source to Bronze to Silver
 
 **7. CoWork + Governance**: the business-user experience, with finance and supply chain seeing only what they should.
 
-**8. Skills & Plugins**: teach CoCo your team's standards and expose your agent to other tools through MCP.
+**8. Dashboards & Apps**: build a Snowflake Dashboard and share it into CoWork, build a Streamlit command center, and see a full web app on Snowflake App Runtime.
+
+**9. Skills & Plugins**: teach CoCo your team's standards with AGENTS.md, a skill, and a plugin with a safety hook and a review subagent.
 """)
 
 st.space("small")

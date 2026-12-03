@@ -1,147 +1,116 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(8, "Skills & Plugins for the BI Team", "3:05 PM", "35 min", "A custom mevotech-bi-standards skill, the MEVO_MCP server, and an account health-check workflow")
+render_session_header(8, "Dashboards & Apps", "2:55 PM", "30 min", "A Fill Rate dashboard shared into CoWork, a Streamlit command center, and a look at Snowflake App Runtime")
 
 render_technologies_used([
-    {"name": "CoCo Skills", "description": "Markdown files (SKILL.md) that teach Cortex Code your team's standards and workflows. Invoke one with $skill-name. It's shared between CoCo Desktop and CLI, and can be shared to Snowsight through Horizon Catalog.", "icon": "extension"},
-    {"name": "Bundled skills", "description": "Skills that ship with CoCo for semantic views, dynamic tables, cost and security reviews and more. Run /skill list to see them.", "icon": "inventory_2"},
-    {"name": "Snowflake-managed MCP Server", "description": "Exposes your agent, search service or semantic view to any MCP client (IDEs, other AI assistants) with Snowflake OAuth or External OAuth and RBAC.", "icon": "hub"},
+    {"name": "Snowflake Dashboards (Preview)", "description": "AI-first dashboards built with CoCo in Workspaces. Shared as an artifact that opens in CoWork, where viewers ask follow-up questions on any tile. Tile queries run with the viewer's own privileges.", "icon": "dashboard"},
+    {"name": "Streamlit in Snowflake (GA)", "description": "Python data apps that run inside Snowflake, next to the data, with the viewer's governance applied.", "icon": "web"},
+    {"name": "Snowflake App Runtime (GA)", "description": "Full web apps (Next.js or Python) built and deployed by CoCo to a live URL inside Snowflake, with SSO and RBAC inherited. Not available on trial accounts, so it's a demo today.", "icon": "rocket_launch"},
 ])
 
 st.info("""
-:material/groups: **This session is for the BI developers, not end users.** A skill is how a small team scales: write your
-conventions down once, and every CoCo session follows them, whether it's a new hire, a consulting partner, or you in six months.
+:material/swap_horiz: **Power BI stays Mevotech's reporting standard.** This session shows the three ways to put the same Gold layer and agent
+in front of people inside Snowflake: a **dashboard** for a quick governed view, a **Streamlit app** for an operational tool, and a **full web app** when you need custom UI.
 """)
 
 render_split(
-    you=["Use CoCo Desktop for Step 1", "Paste 3 prompts", "Compare your result with a teammate's"],
-    coco=["Writes the mevotech-bi-standards skill", "Follows it to build a new Gold mart", "Exposes the agent through an MCP server"],
+    you=["Paste 2 prompts in Snowsight Workspaces", "Share the dashboard and open it in CoWork", "Watch the App Runtime demo"],
+    coco=["Builds a 3-tab fill-rate dashboard with filters", "Writes a Streamlit command center", "Scaffolds and deploys a web app (demo)"],
 )
 render_new_chat()
 
-render_step(1, "Write the team skill (CoCo Desktop)", 8)
-render_whats_happening("A skill is a Markdown file of your team's rules. Write it once, and CoCo follows it every time without being reminded.")
+render_step(1, "Build a fill-rate dashboard", 12)
+render_whats_happening("In Workspaces, `/dashboard` loads CoCo's dashboard skill. You describe the dashboard; CoCo writes the tiles, SQL and layout into a `.dash` file you can keep editing.")
 
-PROMPT_8_1 = """Create a Cortex Code skill for the Mevotech BI team.
+with st.container(border=True):
+    st.markdown("Open **Projects, then Workspaces** in Snowsight and paste the prompt below into the CoCo panel there. (Or choose **Create, then Dashboard**.)")
 
-Create the file ~/.snowflake/cortex/skills/mevotech-bi-standards/SKILL.md with YAML frontmatter (name: mevotech-bi-standards, description: Mevotech BI team standards for building Snowflake pipelines, marts, semantic views and agents) and these sections:
+PROMPT_8_1 = """/dashboard Build a dashboard called "Mevotech Fill Rate" on the semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV (use the Gold tables directly if a tile needs it). Treat the latest ORDER_DATE in the data as "today".
 
-# When to Use
-Any time we build or review Snowflake objects for Mevotech BI: tables, dynamic tables, views, semantic views, agents, notebooks.
+Tabs:
+1. Overview: scorecards for fill rate MTD vs the 94% target, total sales MTD, short-shipped units MTD and total penalty exposure MTD; a monthly fill-rate line for the last 18 months with a reference line at 94%; short-shipped units by product line for the last 3 months.
+2. Customers: contracted customers below their contract target this month with fill rate, target and penalty exposure, sorted by exposure.
+3. Stock risk: HIGH and MEDIUM risk SKUs from MEVO_HOL.GOLD.SKU_STOCK_RISK with supplier, weeks of cover and next promised date.
 
-# Standards
-- Layers: BRONZE = raw as-landed (never cleaned in place, keep RECORD_SOURCE and LOAD_TS); SILVER = typed, trimmed, de-duplicated (latest LOAD_TS per business key), conformed keys; GOLD = business-ready facts (FACT_*) and aggregates; ANALYTICS = semantic views, search services, agents.
-- Naming: UPPER_SNAKE_CASE; dimensions DIM_<entity>; facts FACT_<process>; aggregates <ENTITY>_<GRAIN>_<SUBJECT> (e.g. CUSTOMER_MONTHLY_FILL); booleans start with IS_ or HAS_; quantities end _QTY, money ends _VALUE / _REVENUE / _COST.
-- Dynamic tables: Silver uses TARGET_LAG = DOWNSTREAM; Gold uses '1 hour' unless the business asks for fresher; always WAREHOUSE = MEVO_WH; never SELECT *.
-- Every table and every metric column gets a COMMENT in business language.
-- Fill rate is ALWAYS SUM(SHIPPED_QTY)/SUM(ORDERED_QTY) on shipped (not open) lines. Never average line fill rates. Company target 94%; contracted customers use CONTRACT_FILL_RATE_TARGET.
-- "Today" for reporting = MAX(ORDER_DATE) in the data unless told otherwise.
-- Any table exposing UNIT_COST or GROSS_MARGIN must have ANALYTICS.MASK_COST_MARGIN applied; any customer-level Gold table must have ANALYTICS.RAP_CUSTOMER_REGION applied.
-- Cost guardrails: new warehouses XSMALL or SMALL with AUTO_SUSPEND = 60; suspend tasks created for demos.
+Add dashboard filters for REGION and PRODUCT_LINE, and a chart action so clicking a product line on the Overview filters the other tiles."""
 
-# Instructions
-1. Before writing SQL, state which layer the object belongs in and its name per the standards.
-2. Generate the SQL, execute it, then run a checklist: naming, comments, target lag, policies applied, no SELECT *.
-3. Report any standard you could not meet and why.
+render_prompt("Prompt 8.1", "Build the Fill Rate Dashboard", PROMPT_8_1)
+render_expected("A `.dash` file with 3 tabs. The fill-rate scorecard shows about 91% against 94%, and clicking a product line filters the other tiles.")
 
-Then run /skill list (or check the skills directory) and confirm the skill is available."""
-
-render_prompt("Prompt 8.1", "Create the mevotech-bi-standards Skill", PROMPT_8_1)
-render_expected("A new file ~/.snowflake/cortex/skills/mevotech-bi-standards/SKILL.md. Type `$` in the chat box and **mevotech-bi-standards** appears in the list.")
-render_troubleshoot([
-    ("The skill isn't listed", "Check the path is exactly ~/.snowflake/cortex/skills/mevotech-bi-standards/SKILL.md, then start a new chat."),
-    ("You're in Snowsight", "Snowsight can't write files to your laptop. Do this step in CoCo Desktop, or watch a neighbour's screen."),
-])
-
-render_explanation("Why this matters", """
-Your Data Vault and BI conventions currently live in people's heads. A skill puts them **in the tool**:
-
-- Skills in `~/.snowflake/cortex/skills/` are available to you in CoCo Desktop and CLI
-- Skills in a repo's `.cortex/skills/` folder are shared with everyone who clones the repo (the team standard)
-- Skills shared through **Horizon Catalog** are also available in CoCo in Snowsight
-
-Try `/skill list` to see the bundled skills too (semantic views, dynamic tables, cost and security reviews, and more).
-""")
-
-render_step(2, "Use the skill to build a new mart", 10)
-render_whats_happening("Notice the prompt says nothing about naming, lag or comments. The skill supplies those.")
-
-PROMPT_8_2 = """$mevotech-bi-standards Build a Gold dynamic table for supplier on-time delivery performance by month, using MEVO_HOL.SILVER.PURCHASE_ORDERS and DIM_SUPPLIER: POs due, POs received on time, on-time %, average days late, and units still outstanding. Then add it to MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV with a relationship to a supplier dimension and an ON_TIME_DELIVERY_PCT metric, and run the standards checklist."""
-
-render_prompt("Prompt 8.2", "Use the Skill to Build a New Mart", PROMPT_8_2)
-render_expected("GOLD.SUPPLIER_MONTHLY_DELIVERY (or similar) with TARGET_LAG '1 hour', MEVO_WH and comments, plus a checklist at the end.")
-
-render_explanation("What to look for", """
-Without being told again, CoCo should:
-- name the table per your convention (for example `GOLD.SUPPLIER_MONTHLY_DELIVERY`)
-- use `TARGET_LAG = '1 hour'` and `MEVO_WH`
-- add table and column comments
-- run the checklist at the end and report any gaps
-
-Ask a teammate to run the same prompt and compare. You should get the same structure from both, which is the point of a shared standard.
-""")
-
-render_step(3, "Expose the agent through MCP", 6)
-
-PROMPT_8_3 = """In MEVO_HOL.ANALYTICS, create a Snowflake-managed MCP server called MEVO_MCP that exposes:
-- MEVO_FILL_RATE_AGENT as a CORTEX_AGENT_RUN tool named "mevotech-fill-rate-agent" (description: governed answers on Mevotech fill rate, sales, penalty exposure, stock risk, contracts and case notes)
-- MEVO_KNOWLEDGE_SEARCH as a CORTEX_SEARCH_SERVICE_QUERY tool named "mevotech-knowledge-search"
-
-Grant USAGE on the MCP server to MEVO_FINANCE and MEVO_SUPPLY_CHAIN. Then DESCRIBE MCP SERVER MEVO_MCP and show me the MCP server URL for my account (use the org-account hostname with hyphens instead of underscores), and explain how I would connect an MCP client to it using OAuth."""
-
-render_prompt("Prompt 8.3", "Expose the Agent through an MCP Server", PROMPT_8_3)
-render_expected("MCP server MEVO_MCP created with 2 tools, USAGE granted to both roles, and a URL ending in /mcp-servers/mevo_mcp.")
-
-render_explanation("What this prompt does", """
-MCP (Model Context Protocol) is the open standard AI tools use to call external tools. With a **Snowflake-managed MCP server**:
-
-- any MCP-capable client (IDEs, AI assistants, your own apps) can call the **same governed agent**
-- authentication is Snowflake OAuth by default, with optional **External OAuth (Entra ID)**
-- RBAC decides who can list and call each tool, and every call runs with the caller's role
-
-That's the same OAuth and identity story Mevotech's cyber security team asked about, applied to AI.
-""")
-
-st.markdown("---")
-st.markdown("#### :material/health_and_safety: Live demo (Snowflake-led): \"CoCo, check the health of my account\"")
 with st.container(border=True):
     st.markdown("""
-Carson walks through how CoCo turns an account review into a conversation, covering the categories a Snowflake Proactive Health Check looks at:
+**Share it and open it in CoWork:**
+1. In Workspaces, choose **Create artifact** on the dashboard, then **Share** it with role `MEVO_FINANCE`.
+2. Open the shared link. It opens in **CoWork**.
+3. Ask a follow-up on a tile, for example: *Why is fill rate below target for Wheel Hub Assemblies this month?*
+""")
+render_troubleshoot([
+    ("`/dashboard` isn't recognized", "You're in CoCo Desktop. Dashboards are built in **Snowsight Workspaces**; open CoCo there."),
+    ("A tile errors on the semantic view", "Ask: *Rewrite that tile's SQL against MEVO_HOL.GOLD tables instead.*"),
+    ("Chart action not added", "Chart actions need tiles that query the same table or view. Ask CoCo which tiles qualify."),
+])
 
-| Area | Typical finding | What CoCo can do |
-|------|-----------------|------------------|
-| Performance | Warehouses eligible for **Gen2** | Generate and explain the `ALTER WAREHOUSE ... RESOURCE_CONSTRAINT` statements |
-| Cost | Oversized or idle warehouses | Show usage evidence and right-sizing SQL |
-| Cost | Missing **resource monitors / account budget** | Draft budgets and monitors with alert thresholds |
-| Security | **Inactive users**, system roles granted directly to users | List users, draft disable and revoke scripts for review |
-| Security | **Trust Center** findings (strong authentication / MFA) | Explain the Strong Authentication Hub steps and service-user migration |
+render_step(2, "Build a Streamlit command center", 12)
+render_whats_happening("Same Gold layer, but as an app with a chat page wired to your agent. Built-in Streamlit charts only, so it runs on a trial account without extra network access.")
 
-**Take-home prompt** (run in production with a read-only role; review before executing anything):
+PROMPT_8_2 = """In Workspaces, create a Streamlit app called FILL_RATE_COMMAND_CENTER in MEVO_HOL.ANALYTICS. If a compute pool is needed, create MEVO_APP_POOL (CPU_X64_S, min and max 1 node).
+
+Page 1 - Command Center: st.metric cards for fill rate MTD vs 94% (red if below), sales MTD and penalty exposure MTD; st.line_chart of monthly fill rate from GOLD.FACT_ORDER_LINE_FILL; st.dataframe of contracted customers below target from GOLD.CUSTOMER_MONTHLY_FILL. Use the latest ORDER_DATE as "today".
+
+Page 2 - Ask the Assistant: a chat that calls MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT, with 3 example questions as buttons.
+
+Use st.connection("snowflake"). Use only built-in Streamlit charts (no plotly or other pip packages). Generate the code and run the preview."""
+
+render_prompt("Prompt 8.2", "Build the Streamlit Command Center", PROMPT_8_2)
+render_expected("A running preview with KPI cards (fill rate in red) and a chat page that answers through the agent. The compute pool can take 2 to 5 minutes to start.")
+render_troubleshoot([
+    ("*No module named plotly*", "Ask: *Replace plotly with st.line_chart and st.bar_chart.*"),
+    ("Compute pool stuck starting", "Wait up to 5 minutes, and carry on with Step 3 while it starts."),
+    ("Chat page errors on the agent call", "Ask CoCo to call the agent with SNOWFLAKE.CORTEX.DATA_AGENT_RUN and show the error."),
+])
+
+render_step(3, "Snowflake App Runtime (facilitator demo)", 6)
+st.error(":material/do_not_touch: **Watch the facilitator's screen.** App Runtime isn't available on trial accounts, so Carson runs this from a Snowflake demo account.")
+with st.container(border=True):
+    st.markdown("""
+In **CoCo Desktop**, the `snowflake-apps` skill scaffolds a Next.js app, wires it to Snowflake data, runs it locally and deploys it to a live URL:
 ```text
-Review this Snowflake account's last 30 days: warehouse sizing and Gen2 eligibility, auto-suspend settings,
-resource monitors and budgets, inactive users, users with ACCOUNTADMIN/SECURITYADMIN, and Trust Center findings.
-Produce a prioritized list with evidence and the exact SQL for each fix. Do NOT execute any changes.
+$snowflake-apps Build a Mevotech fill-rate web app: a page listing contracted customers below target with penalty exposure,
+a drill-down per customer showing monthly fill rate and top short-shipped SKUs, and a button to ask MEVO_FILL_RATE_AGENT why.
+Query MEVO_HOL.GOLD as the signed-in user. Deploy it when it works.
 ```
+**What to notice:** one URL that stays the same across redeploys, Snowflake SSO for sign-in, and queries that run as the viewer so the Session 7 policies still apply.
 """)
 
-render_check("""Check Session 8, change nothing: confirm the mevotech-bi-standards skill file exists, GOLD.SUPPLIER_MONTHLY_DELIVERY (or the table you built) exists, and SHOW MCP SERVERS IN MEVO_HOL.ANALYTICS lists MEVO_MCP. PASS or FAIL for each.""")
+render_explanation("Dashboard, Streamlit or App Runtime: which one when?", """
+| Use | Best for | Built with |
+|-----|----------|-----------|
+| **Snowflake Dashboards** | A governed KPI view people open in CoWork and question in plain English | `/dashboard` in Workspaces |
+| **Streamlit in Snowflake** | Analyst tools, data exploration, operational apps in Python | CoCo in Workspaces or Desktop |
+| **App Runtime** | Custom UI, multi-step workflows, rich interactions (Next.js or Python) | `$snowflake-apps` in CoCo Desktop or CLI |
+
+All three run inside Snowflake's security perimeter and inherit RBAC. Power BI keeps reading the same Gold layer.
+""")
+
+render_check("""Check Session 8, change nothing: list the dashboard artifacts I can see, and confirm the Streamlit app FILL_RATE_COMMAND_CENTER exists in MEVO_HOL.ANALYTICS. PASS or FAIL for each.""")
 
 render_presenter("""
-**Timing:** budget 35 min including the 10-minute health-check demo. Do the demo while Step 2 runs.
+**Timing:** budget 30 min. Start the Streamlit prompt (Step 2) right after sharing the dashboard; the compute pool start overlaps the App Runtime demo.
 
-**The line to land:** \"CoCo knows Snowflake. It doesn't know *your* rules. A skill teaches it your rules once.\"
+**The line to land:** "One Gold layer and one agent, three ways to put them in front of people, and the same governance every time."
+
+**Prep:** have the App Runtime app pre-built and deployed in the demo account in case the live build runs long.
 """)
 
 render_key_concepts([
-    {"term": "Skill scopes", "definition": "Project (.cortex/skills/), user/global (~/.snowflake/cortex/skills/), or shared through Horizon Catalog for Snowsight. Higher-priority locations override lower ones."},
-    {"term": "Invoke with $", "definition": "Type $skill-name to load a skill into the conversation. /skill list shows what's available."},
-    {"term": "MCP tools", "definition": "Agent, Analyst, Search, SQL and custom UDF tools can all be exposed. The recommended pattern is to expose the agent as the single governed interface."},
+    {"term": "Dashboard artifact", "definition": "A read-only, shareable copy of a .dash file. Shared links open in CoWork; later changes are published to the same artifact."},
+    {"term": "Caller's rights", "definition": "Dashboard tiles, Streamlit queries and App Runtime queries can all run as the viewer, so masking and row access apply automatically."},
+    {"term": "Application service", "definition": "The App Runtime object behind a deployed web app: one stable URL, immutable versions, roll back by pointing at an older version."},
 ])
 
 render_what_you_built([
-    "mevotech-bi-standards skill encoding your layer, naming, fill-rate and governance rules",
-    "A new Gold mart and semantic view metric built to standard by the skill",
-    "MEVO_MCP server exposing the agent and search with RBAC",
-    "A take-home health-check prompt for the production account",
+    "Mevotech Fill Rate dashboard with 3 tabs, filters and a chart action, shared into CoWork",
+    "FILL_RATE_COMMAND_CENTER Streamlit app with a chat page on the agent",
+    "Seen a full web app deployed with Snowflake App Runtime",
 ])
