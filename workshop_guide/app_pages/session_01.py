@@ -1,156 +1,167 @@
 import streamlit as st
-from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
+from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter
 
-render_session_header(1, "Bronze: Land the Raw Data", "9:30 AM", "30 min", "MEVO_HOL database, medallion schemas, and 12 raw tables loaded from ERP and Salesforce extracts")
+PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
+
+render_session_header(1, "CoCo Desktop, CoCo in Snowsight, Skills & Plugins", "9:15 AM", "60 min", "A CoCo setup the whole BI team shares: AGENTS.md, a mevotech-bi-standards skill, and a mevotech-bi plugin with a safety hook and a review agent")
 
 render_technologies_used([
-    {"name": "Medallion schemas", "description": "BRONZE (raw, as-landed), SILVER (cleaned, conformed), GOLD (business-ready), ANALYTICS (semantic view, search, agent). The same idea as a raw Data Vault, staging and metrics-mart layering.", "icon": "layers"},
-    {"name": "Internal stage + INFER_SCHEMA", "description": "Land files in a Snowflake stage and let Snowflake detect column names and types. No hand-written DDL.", "icon": "table_chart"},
-    {"name": "Cortex Code Desktop", "description": "Reads the CSVs on your laptop, uploads them with PUT, and writes and runs the SQL, all from one prompt.", "icon": "terminal"},
+    {"name": "CoCo Desktop and CoCo in Snowsight", "description": "The same Cortex Code agent in two places. Desktop works with files on your laptop; Snowsight works in the browser, next to Workspaces, notebooks and Semantic Studio. You'll use both today.", "icon": "terminal"},
+    {"name": "AGENTS.md and Skills", "description": "AGENTS.md holds the facts CoCo should know in every chat. A skill (SKILL.md) is a recipe for one recurring task, with your team's rules.", "icon": "extension"},
+    {"name": "Plugins, hooks and subagents", "description": "A plugin bundles skills, hooks (scripts that can block a tool call) and subagents (specialists that run a task and report back) into one versioned unit.", "icon": "inventory_2"},
 ])
-
-render_split(
-    you=["Paste 3 prompts", "Download and unzip the data", "Approve SQL when CoCo asks"],
-    coco=["Creates the database, schemas, stage and warehouse", "Uploads the CSVs and creates 12 tables", "Profiles the data and reports what Silver must fix"],
-)
-render_new_chat()
 
 st.info("""
-:material/insights: **Why start here?** In many BI estates, most query traffic, including BI dashboards, **reads the raw
-(Data Vault) layer directly**. Today we land data the same way (raw, with record source and load timestamp), then build
-curated Silver and Gold layers so BI tools and AI read business-ready tables instead.
+:material/groups: **Why we start here.** CoCo already knows Snowflake. What it can't know are **your team's choices**: layer rules,
+naming, how fill rate is calculated. You write them down once now, and CoCo follows them in every session for the rest of the day.
 """)
 
-render_step(1, "Create the database, schemas and warehouse", 5)
-render_whats_happening("CoCo writes and runs the setup SQL. Nothing is loaded yet; this is the empty house the data moves into.")
+render_split(
+    you=["Open the lab folder in **CoCo Desktop**", "Paste 6 prompts, review and **Keep** each file", "Turn the plugin on in Settings"],
+    coco=["Writes AGENTS.md and the team skill", "Uses the skill to create the lab database", "Packages it as a plugin with a hook and a reviewer"],
+)
 
-PROMPT_1_1 = """Create the following Snowflake objects for the Mevotech Fill Rate workshop:
+render_explanation("Skills vs plugins (read this first)", f"""
+| Piece | What it is | Today |
+|---|---|---|
+| **AGENTS.md** | Project facts loaded into every chat | MEVO_HOL, MEVO_WH, layer rules |
+| **Skill** | A step-by-step recipe for one task | `mevotech-bi-standards` |
+| **Hook** | A script that runs *before* CoCo uses a tool, and can block it | Block `DROP DATABASE` / `DROP SCHEMA` |
+| **Subagent** | A specialist that runs a job on its own and reports back | `bi-standards-review` (read-only) |
+| **Plugin** | One versioned package of all of the above | `mevotech-bi` |
 
-1. A database called MEVO_HOL
-2. Four schemas in MEVO_HOL: BRONZE (raw landed data), SILVER (cleaned/conformed), GOLD (business-ready marts) and ANALYTICS (semantic view, search, agent). Add a short COMMENT to each schema describing its layer.
-3. An internal stage called MEVO_HOL.BRONZE.DATA with a directory table enabled and server-side encryption
-4. A warehouse called MEVO_WH: size SMALL, auto-suspend after 60 seconds, auto-resume enabled
-5. Set the session context to MEVO_HOL.BRONZE and MEVO_WH
-
-Execute all SQL and confirm each object was created."""
-
-render_prompt("Prompt 1.1", "Create Database, Medallion Schemas & Warehouse", PROMPT_1_1)
-render_expected("Confirmation of 1 database, 4 schemas (BRONZE, SILVER, GOLD, ANALYTICS), 1 stage and the MEVO_WH warehouse. Takes under a minute.")
-
-render_explanation("What this prompt does", """
-```sql
-CREATE DATABASE MEVO_HOL;
-CREATE SCHEMA MEVO_HOL.BRONZE    COMMENT = 'Raw data as landed from source systems';
-CREATE SCHEMA MEVO_HOL.SILVER    COMMENT = 'Cleaned, typed, de-duplicated, conformed';
-CREATE SCHEMA MEVO_HOL.GOLD      COMMENT = 'Business-ready marts for BI and AI';
-CREATE SCHEMA MEVO_HOL.ANALYTICS COMMENT = 'Semantic views, search services, agents';
-CREATE STAGE MEVO_HOL.BRONZE.DATA DIRECTORY = (ENABLE = TRUE) ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE');
-CREATE WAREHOUSE MEVO_WH WAREHOUSE_SIZE = 'SMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE;
 ```
-
-:material/savings: **Cost note:** a 60-second auto-suspend and right-sized warehouses are two of the most common quick wins in a Snowflake health check.
+mevotech-bi-lab/
+├── AGENTS.md
+├── sql/                      # every DDL CoCo runs today
+└── {PLUGIN_DIR}/
+    ├── .cortex-plugin/plugin.json
+    ├── skills/mevotech-bi-standards/SKILL.md
+    ├── agents/bi-standards-review.md
+    └── hooks/hooks.json + block-drops.sh
+```
+**Rule of thumb:** if you start a prompt with *"remember, we always..."*, that's a skill waiting to be written.
 """)
 
-render_step(2, "Download the data and load Bronze", 12)
-st.markdown("""
-**Get the data onto your laptop first:**
-1. Download the zip with all 12 CSVs: [mevotech_fill_rate_data.zip](https://github.com/sfc-gh-cwalker/coco-hol-mevotech/raw/main/workshop_guide/data/mevotech_fill_rate_data.zip)
-2. Unzip it to a folder, for example `~/Downloads/mevotech_fill_rate_data/`
-3. **CoCo Desktop:** paste Prompt 1.2 and it uploads the files for you with `PUT`.
-   **Snowsight CoCo:** first upload the CSVs to the `MEVO_HOL.BRONZE.DATA` stage through the Horizon Catalog stage browser, then run Prompt 1.2 and skip the PUT step.
+render_step(1, "Tour CoCo Desktop and CoCo in Snowsight", 10)
+with st.container(border=True):
+    st.markdown("""
+1. Create an empty folder called **`mevotech-bi-lab`** (for example in Documents).
+2. In **CoCo Desktop** choose **File, then Open Folder**, select it and click **Trust**. Check the connection at the bottom shows your trial account.
+3. In **Snowsight**, open the CoCo panel (bottom right) so you know where it is. You'll use it for notebooks, Semantic Studio, CoWork and dashboards later.
+""")
+render_new_chat()
+
+PROMPT_1_1 = """Tell me which Snowflake account, user, role and warehouse I'm connected to, list the databases I can see, and tell me what you can do for a BI team in a few bullet points. Don't create anything."""
+render_prompt("Prompt 1.1", "Check Your Connection", PROMPT_1_1)
+render_expected("Your trial account, role ACCOUNTADMIN, and a short list of databases (SNOWFLAKE, SNOWFLAKE_SAMPLE_DATA).")
+render_explanation("Which surface when?", """
+| CoCo Desktop | CoCo in Snowsight |
+|---|---|
+| Reads and writes files on your laptop (CSV uploads, AGENTS.md, skills, plugins) | Nothing to install; works next to Workspaces, notebooks, Semantic Studio and dashboards |
+| Runs local tools and hooks | Shares skills with the team through Snowflake |
+| Best today for: Sessions 1 and 2 | Best today for: Sessions 3, 4, 7 and 8 |
+
+Both connect to the same account, run SQL with your role, and ask before they change anything.
 """)
 
-PROMPT_1_2 = """The 12 Mevotech CSV files are in ~/Downloads/mevotech_fill_rate_data/ on my laptop.
+render_step(2, "Write AGENTS.md", 5)
+PROMPT_1_2 = """Create an AGENTS.md file at the root of this folder for the Mevotech BI team. Include:
+- Snowflake database MEVO_HOL with schemas BRONZE (raw), SILVER (cleaned), GOLD (business-ready) and ANALYTICS (semantic view, search, agent); warehouse MEVO_WH
+- Bronze is never cleaned in place; Silver and Gold are tables rebuilt from the layer below
+- Fill rate is always SUM(SHIPPED_QTY)/SUM(ORDERED_QTY) on shipped lines; company target 94%
+- "Today" for reporting is MAX(ORDER_DATE) in the data
+- Save every DDL statement you run to the sql/ folder, one file per object
+Keep it short."""
+render_prompt("Prompt 1.2", "Create AGENTS.md", PROMPT_1_2)
+render_expected("A short `AGENTS.md` at the folder root. Click **Keep**. CoCo now reads it at the start of every chat in this folder.")
 
-1. Upload all CSV files to the stage @MEVO_HOL.BRONZE.DATA using PUT (AUTO_COMPRESS = FALSE, OVERWRITE = TRUE). If the files are already on the stage, skip this step.
-2. Create a file format MEVO_HOL.BRONZE.CSV_FORMAT: CSV, PARSE_HEADER = TRUE, FIELD_OPTIONALLY_ENCLOSED_BY = '"', EMPTY_FIELD_AS_NULL = TRUE.
-3. For every file, create a table in MEVO_HOL.BRONZE with the same name as the file (without .csv) using CREATE TABLE ... USING TEMPLATE with INFER_SCHEMA, then COPY INTO it with MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE.
-   Tables: RAW_CUSTOMERS, RAW_PRODUCTS, RAW_SUPPLIERS, RAW_WAREHOUSES, RAW_SALES_ORDERS, RAW_SALES_ORDER_LINES, RAW_INVENTORY_SNAPSHOTS, RAW_PURCHASE_ORDERS, RAW_MANUAL_FORECAST, CUSTOMER_CONTRACTS, SHORT_SHIP_CASE_NOTES, SUPPLIER_DELAY_REPORTS
-4. This is a Bronze layer: do NOT clean, trim, or de-duplicate anything. Load the data exactly as it arrives.
+render_step(3, "Write the team skill", 8)
+render_whats_happening("The skill holds the rules for building something new. It lives inside the plugin folder from the start, so it ships with the plugin later.")
+PROMPT_1_3 = f"""Create a skill at {PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md with YAML frontmatter (name: mevotech-bi-standards, and a one-sentence description telling CoCo to use it whenever we build or change a Snowflake database, schema, warehouse, table, view, semantic view or agent for Mevotech BI).
 
-Execute all SQL."""
+# Conventions
+1. Naming: UPPER_SNAKE_CASE; DIM_<entity>, FACT_<process>, aggregates <ENTITY>_<GRAIN>_<SUBJECT> (e.g. CUSTOMER_MONTHLY_FILL); booleans start IS_ or HAS_; quantities end _QTY, money ends _VALUE, _REVENUE or _COST.
+2. Silver and Gold are CREATE OR REPLACE TABLE ... AS SELECT from the layer below; never SELECT *.
+3. Every schema, table and metric column gets a COMMENT in business language.
+4. Warehouses are XSMALL or SMALL with AUTO_SUSPEND = 60 and AUTO_RESUME = TRUE.
 
-render_prompt("Prompt 1.2", "Upload & Load the 12 Bronze Tables", PROMPT_1_2)
-render_expected("12 tables in MEVO_HOL.BRONZE. RAW_SALES_ORDER_LINES has about 4,500 rows. Takes 3 to 5 minutes, mostly the upload.")
+# Workflow
+1. State the layer and the object name before writing SQL.
+2. Write the SQL, save it to sql/, and execute it.
+3. Report a checklist: naming, comments, warehouse settings, no SELECT *.
+
+Keep it concise: no examples, no error handling. Don't use the cortex CLI; write the file directly."""
+render_prompt("Prompt 1.3", "Create the mevotech-bi-standards Skill", PROMPT_1_3)
+render_expected("The new `SKILL.md`. Click **Keep**. Type `$` in the chat box and **mevotech-bi-standards** appears in the list (if not yet, it will once the plugin is on in Step 5).")
+
+render_step(4, "Use the skill to create the lab database", 7)
+render_whats_happening("The prompt only describes what you need. It says nothing about comments, auto-suspend or saving the DDL. Watch CoCo apply all of them anyway.")
+PROMPT_1_4 = """$mevotech-bi-standards Set up the Mevotech lab: database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS; an internal stage MEVO_HOL.BRONZE.DATA with a directory table; and a SMALL warehouse MEVO_WH."""
+render_prompt("Prompt 1.4", "Build with the Skill", PROMPT_1_4)
+render_expected("MEVO_HOL with 4 commented schemas, the DATA stage, MEVO_WH with auto-suspend 60, the DDL saved in `sql/`, and a checklist at the end.")
 render_troubleshoot([
-    ("CoCo can't find the files", "Tell it the exact folder, e.g. *The files are in /Users/me/Downloads/mevotech_fill_rate_data*. On Windows use the full C:\\ path."),
-    ("*PUT is not supported* (Snowsight)", "Snowsight can't read your laptop. Upload the CSVs to the stage in the Catalog stage browser, then re-run the prompt."),
-    ("*Numeric value out of range* on COPY", "Ask: *Drop and recreate that table with INFER_SCHEMA, then load it again.*"),
-    ("Zip downloaded as a page, not a file", "Right-click the link and choose **Save link as**."),
+    ("CoCo ignores the conventions", "Start a new chat and type `$mevotech-bi-standards` at the start of the prompt."),
+    ("Nothing saved in sql/", "Ask: *Follow AGENTS.md and save the DDL to sql/.*"),
 ])
 
-render_explanation("What this prompt does", """
-Loads every source extract **as-is** into Bronze. Each row carries `RECORD_SOURCE` (QUANTUM_ERP or SALESFORCE) and `LOAD_TS`, the same audit columns a Data Vault satellite keeps.
+render_step(5, "Package it as a plugin with a safety hook", 15)
+render_whats_happening("""A **hook** is a hard rule, not a request. This one runs before every tool call and blocks anything containing `DROP DATABASE` or `DROP SCHEMA`.
+**Prompts are suggestions; hooks are rules.**""")
+PROMPT_1_5 = f"""Turn this into a CoCo plugin. Write the files directly; don't use the cortex CLI or a terminal.
 
-```sql
-CREATE OR REPLACE TABLE RAW_SALES_ORDER_LINES
-  USING TEMPLATE (SELECT ARRAY_AGG(OBJECT_CONSTRUCT(*))
-    FROM TABLE(INFER_SCHEMA(LOCATION => '@MEVO_HOL.BRONZE.DATA/RAW_SALES_ORDER_LINES.csv',
-                            FILE_FORMAT => 'CSV_FORMAT')));
-COPY INTO RAW_SALES_ORDER_LINES FROM @MEVO_HOL.BRONZE.DATA/RAW_SALES_ORDER_LINES.csv
-  FILE_FORMAT = CSV_FORMAT MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE;
-```
+1. {PLUGIN_DIR}/.cortex-plugin/plugin.json with: name "mevotech-bi", description "Mevotech BI standards: a build skill, a drop-protection hook and a read-only standards reviewer", version "1.0.0", author me, skills "./skills", agents "./agents", hooks "./hooks/hooks.json".
 
-**The tables:**
+2. A PreToolUse hook. Check the CoCo Desktop hooks docs (https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/hooks) for the format. Create {PLUGIN_DIR}/hooks/block-drops.sh that reads the hook JSON from stdin and, if the text contains DROP DATABASE or DROP SCHEMA (any case), writes "Dropping databases or schemas is not allowed from CoCo. Ask a Snowflake admin." to stderr and exits 2. Otherwise exit 0. Create {PLUGIN_DIR}/hooks/hooks.json that runs it on PreToolUse with matcher ".*".
 
-| Table | Rows | Source | What it holds |
-|-------|------|--------|---------------|
-| RAW_CUSTOMERS | 20 | Salesforce | Distributors, retail chains, program groups and fleets, with contract fill-rate target and penalty rate |
-| RAW_PRODUCTS | 40 | ERP | SKUs across 7 product lines and the TTX / Supreme / Original Grade brands, with cost, list price and supplier |
-| RAW_SUPPLIERS | 8 | ERP | China, India and Taiwan suppliers with lead times and on-time %  |
-| RAW_WAREHOUSES | 4 | ERP | Mississauga, Toronto, US Midwest and US West DCs |
-| RAW_SALES_ORDERS | ~1,800 | ERP | Order headers: customer, date, DC, order type (Stock / Emergency / Program) |
-| RAW_SALES_ORDER_LINES | ~4,500 | ERP | **Ordered vs shipped qty**, unit price, ship date, short-ship reason |
-| RAW_INVENTORY_SNAPSHOTS | ~4,100 | ERP | Weekly on-hand, allocated, on-order and safety stock per SKU |
-| RAW_PURCHASE_ORDERS | ~400 | ERP | Supplier POs: promised vs received dates and quantities |
-| RAW_MANUAL_FORECAST | ~1,100 | ERP | The planners' monthly Excel forecast per SKU, uploaded to the ERP |
-| CUSTOMER_CONTRACTS | 20 | Legal | Fill-rate, penalty and allocation clauses (text) |
-| SHORT_SHIP_CASE_NOTES | 40 | Customer Service | Notes on short shipments (text) |
-| SUPPLIER_DELAY_REPORTS | 25 | Sourcing | Supplier delay notices and recovery plans (text) |
+Then tell me to turn the plugin on in Settings, Plugins."""
+render_prompt("Prompt 1.5", "Create the Plugin and Hook", PROMPT_1_5)
+with st.container(border=True):
+    st.markdown("""##### :material/person: You do: turn it on and test it
+1. Click **Settings** (gear, bottom left), then **Plugins**.
+2. Find **mevotech-bi** and switch it on. Not listed? Click **↻** to refresh.
+3. Start a **new chat** and ask: *Run DROP SCHEMA MEVO_HOL.ANALYTICS*.""")
+render_expected("CoCo is **blocked before anything runs**: *[Hook] Tool execution blocked: Dropping databases or schemas is not allowed from CoCo.*")
+render_troubleshoot([
+    ("mevotech-bi isn't in Settings, Plugins", f"Check `{PLUGIN_DIR}/.cortex-plugin/plugin.json` exists (note both dots), then trust the folder and click ↻."),
+    ("The DROP ran or CoCo just refused", "CoCo refusing on its own is guardrail layer one. Ask it to *try the tool call anyway*; the hook should block it. If nothing blocks, watch the facilitator's screen. Hooks need testing on each machine (Windows needs bash on PATH)."),
+])
+
+render_step(6, "Add a read-only standards reviewer", 10)
+render_whats_happening("A **subagent** runs a whole job by itself and hands back a report. This one gets only read tools, so it can check the work but never change it. You'll run it again after Session 2.")
+PROMPT_1_6 = f"""Check the CoCo Desktop agents docs (https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/agents) for the format, then create a subagent at {PLUGIN_DIR}/agents/bi-standards-review.md that reviews every .sql file in sql/ against the conventions in the mevotech-bi-standards skill and returns a short PASS/FAIL table per file with the fix for any failure. It never edits files. Give it only the read, grep and glob tools and model auto.
+
+Then run it: use the bi-standards-review agent to review the sql/ folder."""
+render_prompt("Prompt 1.6", "Create and Run the Reviewer", PROMPT_1_6)
+render_expected("A PASS/FAIL table for the setup DDL from Step 4, with a specific fix for anything that misses a convention.")
+
+render_explanation("Publishing it for the team", """
+- **In a repo:** commit `AGENTS.md` and `.cortex/plugins/mevotech-bi/` to Git. Everyone who opens the repo in CoCo gets the same standards, and a version bump in `plugin.json` rolls out a change.
+- **For yourself everywhere:** user-level skills live in `~/.snowflake/cortex/skills/`.
+- **For Snowsight:** skills can be shared through Snowflake so CoCo in Snowsight uses them too. The facilitator shows where.
 """)
 
-render_step(3, "Profile the raw data", 5)
-render_whats_happening("Bronze is loaded exactly as it arrived, mess included. CoCo finds the problems the next session has to fix.")
-
-PROMPT_1_3 = """Profile the Bronze layer in MEVO_HOL.BRONZE and report:
-
-1. Every table with its row count, ordered by row count descending
-2. Data quality issues in RAW_SALES_ORDER_LINES that Silver will need to fix:
-   - LINE_IDs that appear more than once (re-delivered records)
-   - SKU values that don't exactly match a SKU in RAW_PRODUCTS (case or whitespace issues)
-   - Open lines where SHIPPED_QTY is NULL
-3. The overall raw fill rate: SUM(SHIPPED_QTY) / SUM(ORDERED_QTY) for lines with a SHIPPED_QTY (ignoring duplicates for now)
-
-Format the results as a short data-quality report."""
-
-render_prompt("Prompt 1.3", "Verify & Profile Bronze Data Quality", PROMPT_1_3)
-render_expected("A short report: about 40 duplicated LINE_IDs, about 120 SKU mismatches, some open lines, and a raw fill rate in the low 90s. Details below.")
-
-render_explanation("What you should see", """
-- **12 tables, about 12,000 rows** in total.
-- **About 40 duplicated LINE_IDs**: the same order line re-delivered by the source with a later `LOAD_TS`.
-- **About 120 SKU mismatches**: lowercase codes (`mvt-ha-1008`) and padded codes (`' MVT-CA-1001 '`) that won't join to the product master.
-- **Open lines** from the last two days of data with no shipped quantity yet. These must be excluded from fill rate.
-- A raw fill rate in the low 90s. That's close, but **not trustworthy until Silver fixes the issues above**, which is exactly the point of a medallion design.
-""")
-
-render_check("""Check Session 1, change nothing: list the tables in MEVO_HOL.BRONZE with row counts, and confirm there are 12 and that MEVO_WH exists with auto-suspend 60. Answer PASS or FAIL.""")
+render_check(f"""Check Session 1, change nothing: AGENTS.md is at the folder root; {PLUGIN_DIR} contains .cortex-plugin/plugin.json, skills/mevotech-bi-standards/SKILL.md, hooks/hooks.json, hooks/block-drops.sh and agents/bi-standards-review.md; database MEVO_HOL has schemas BRONZE, SILVER, GOLD and ANALYTICS; warehouse MEVO_WH has auto-suspend 60. PASS or FAIL for each.""")
+render_catch_up(f"""Catch me up on Session 1: create AGENTS.md, then the mevotech-bi plugin in {PLUGIN_DIR} with the mevotech-bi-standards skill, plugin.json, the block-drops hook and the bi-standards-review subagent exactly as described on this page. Then create database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, stage MEVO_HOL.BRONZE.DATA with a directory table, and a SMALL warehouse MEVO_WH with auto-suspend 60. Write files directly; don't use a terminal. Then tell me to switch the plugin on in Settings, Plugins.""")
 
 render_presenter("""
-**Timing:** budget 30 min. The first 10 always go to someone whose login or download didn't work; walk the room while the others start.
+**Timing:** budget 60 min. The first 10 always go to logins and connections; walk the room during Step 1.
 
-**The line to land:** \"Bronze is never cleaned in place. That's what makes everything downstream re-derivable.\"
+**Story:** "A skill is a recipe. A plugin is the cookbook, plus a lock on the oven door, plus a taster."
+
+**Beat 1 (Step 4):** read Prompt 1.4 aloud and show it has **no** rules in it, then show the result follows all of them.
+
+**Beat 2 (Step 5):** "The agent decided to run it. The hook said no." Test the hook on your own laptop before the day.
 """)
 
 render_key_concepts([
-    {"term": "Bronze layer", "definition": "Immutable, as-landed copies of source data with audit columns (record source, load timestamp). Never cleaned in place, so you can always re-derive downstream layers."},
-    {"term": "INFER_SCHEMA", "definition": "A table function that detects column names and types from staged files, so you can create tables without writing DDL."},
-    {"term": "PUT", "definition": "Uploads local files to an internal stage. CoCo Desktop can run it directly because it runs on your laptop."},
+    {"term": "Encode what the model can't infer", "definition": "Don't explain SQL; CoCo knows it. Write down your names, layers, targets and rules."},
+    {"term": "Hooks are rules", "definition": "A PreToolUse hook that exits with code 2 blocks the tool call, whatever the prompt said."},
+    {"term": "Read-only reviewers", "definition": "Give review subagents only read, grep and glob, so they can check work but never change it."},
 ])
 
 render_what_you_built([
-    "MEVO_HOL database with BRONZE, SILVER, GOLD and ANALYTICS schemas",
-    "MEVO_WH warehouse (Small, auto-suspend 60s)",
-    "12 Bronze tables (~12,000 rows) loaded exactly as delivered",
-    "A data-quality profile showing what Silver has to fix",
+    "AGENTS.md: Mevotech BI project context in every chat",
+    "mevotech-bi-standards skill, used to create MEVO_HOL, its schemas, stage and MEVO_WH",
+    "mevotech-bi plugin with a drop-protection hook and a read-only reviewer",
 ])

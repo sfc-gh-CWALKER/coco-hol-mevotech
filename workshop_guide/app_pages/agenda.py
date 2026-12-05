@@ -1,24 +1,23 @@
 import streamlit as st
 
 st.title("Workshop agenda")
-st.markdown("Wednesday, December 16, 2026: 9:00 AM to 4:00 PM. **Morning:** data ingestion, data engineering, and data prep, notebooks and ML. **Afternoon:** AI for the business, then Skills & Plugins for the BI team. Each session is about 10 minutes of concepts, a short live demo, then hands-on.")
+st.markdown("Wednesday, December 16, 2026: 9:00 AM to 4:00 PM. **Morning:** CoCo setup, then data ingestion, prep and ML. **Afternoon:** AI for the business. Each session is about 10 minutes of concepts, a short live demo, then hands-on.")
 
 AGENDA = [
     ("8:45 AM", "Arrival & Coffee", None, None),
-    ("9:00 AM", "Welcome, the fill-rate story, environment check", None, None),
-    ("9:30 AM", "Session 1: Bronze: Land the Raw Data", "30 min", "1"),
-    ("10:00 AM", "Session 2: Silver & Gold with Dynamic Tables + Streams", "45 min", "2"),
-    ("10:45 AM", ":orange-badge[BREAK]", None, None),
-    ("11:00 AM", "Session 3: Notebooks: Python + SQL Analytics & ML", "60 min", "3"),
+    ("9:00 AM", "Welcome: Mevotech's north star, the fill-rate problem, setup check", None, None),
+    ("9:15 AM", "Session 1: CoCo Desktop, CoCo in Snowsight, Skills & Plugins", "60 min", "1"),
+    ("10:15 AM", ":orange-badge[BREAK]", None, None),
+    ("10:25 AM", "Session 2: Land and Prepare the Data (Bronze, Silver, Gold)", "35 min", "2"),
+    ("11:00 AM", "Session 3: Notebooks, Python, SQL & ML (with Michelle Li)", "60 min", "3"),
     ("12:00 PM", ":orange-badge[LUNCH]", None, None),
-    ("1:00 PM", "Session 4: Semantic View (fast build on Gold)", "30 min", "4"),
-    ("1:30 PM", "Session 5: Cortex Search over contracts & case notes", "20 min", "5"),
-    ("1:50 PM", "Session 6: Cortex Agent", "25 min", "6"),
-    ("2:15 PM", "Session 7: CoWork for Finance & Supply Chain + Governance", "30 min", "7"),
-    ("2:45 PM", ":orange-badge[BREAK]", None, None),
-    ("2:55 PM", "Session 8: Dashboards & Apps (Snowflake Dashboards, Streamlit, App Runtime demo)", "30 min", "8"),
-    ("3:25 PM", "Session 9: Skills & Plugins for the BI Team", "25 min", "9"),
-    ("3:50 PM", "Wrap-up, Q&A and next steps", "10 min", "S"),
+    ("1:00 PM", "Session 4: Semantic Views, Ontology & Cortex Sense", "40 min", "4"),
+    ("1:40 PM", "Session 5: Cortex Search over contracts & case notes", "20 min", "5"),
+    ("2:00 PM", "Session 6: Cortex Agent", "25 min", "6"),
+    ("2:25 PM", "Session 7: CoWork for Finance & Supply Chain + Governance", "25 min", "7"),
+    ("2:50 PM", ":orange-badge[BREAK]", None, None),
+    ("3:00 PM", "Session 8: Dashboards & Apps (Snowflake Dashboards, Streamlit, App Runtime)", "30 min", "8"),
+    ("3:30 PM", "Wrap-up: Q&A, first pilot; if time, cost control and streams & tasks", "25 min", "S"),
 ]
 
 for time, title, duration, session_num in AGENDA:
@@ -38,8 +37,7 @@ st.markdown("""
 | Object Type | Count | Examples |
 |-------------|-------|---------|
 | **Bronze tables** | 12 | RAW_SALES_ORDER_LINES, RAW_CUSTOMERS, RAW_INVENTORY_SNAPSHOTS, CUSTOMER_CONTRACTS |
-| **Dynamic Tables (Silver + Gold)** | 8+ | SILVER.ORDER_LINES, GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL, GOLD.SKU_STOCK_RISK |
-| **Stream + Task** | 1 each | Red-flag short-ship alerts as new orders land |
+| **Silver + Gold tables** | 11 | SILVER.ORDER_LINES, GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL, GOLD.SKU_STOCK_RISK |
 | **Notebook** | 1 | FILL_RATE_ANALYTICS: root cause, at-risk SKUs, sales forecast |
 | **Semantic View** | 1 | MEVO_FILL_RATE_SV with fill rate, penalty exposure and MTD/YTD metrics |
 | **Cortex Search Service** | 1 | MEVO_KNOWLEDGE_SEARCH over contracts, case notes and supplier reports |
@@ -55,7 +53,7 @@ st.markdown("##### Who's in the room")
 st.markdown("""
 - **Mevotech BI team** (developers, analysts, tech lead): hands-on all day
 - **Enterprise Architecture**: listening, architecture Q&A
-- **Snowflake**: Carson Walker (Solution Engineering) and Shaw Liu (Account Executive)
+- **Snowflake**: Carson Walker (Solution Engineering), Shaw Liu (Account Executive) and Michelle Li (data scientist, Session 3)
 """)
 
 st.markdown("##### Location")

@@ -1,12 +1,12 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter
 
-render_session_header(4, "Semantic View", "1:00 PM", "30 min", "MEVO_FILL_RATE_SV: governed business definitions of fill rate, penalty exposure and sales")
+render_session_header(4, "Semantic Views, Ontology & Cortex Sense", "1:00 PM", "40 min", "MEVO_FILL_RATE_SV: governed business definitions of fill rate, penalty exposure and sales")
 
 render_technologies_used([
     {"name": "Semantic View", "description": "A first-class Snowflake object (CREATE SEMANTIC VIEW) holding tables, relationships, facts, dimensions, metrics, synonyms and AI instructions. Define fill rate once and every tool uses the same definition.", "icon": "description"},
     {"name": "Cortex Analyst", "description": "Text-to-SQL that uses the semantic view to answer natural-language questions accurately.", "icon": "chat"},
-    {"name": "Semantic Studio / Autopilot", "description": "The Snowsight authoring experience. It can also ingest an existing Power BI .pbit/.pbix file and convert its DAX measures into semantic view metrics.", "icon": "auto_fix_high"},
+    {"name": "Semantic Studio / Autopilot", "description": "The Snowsight authoring experience. Autopilot drafts a semantic view from your tables, which you then review and refine.", "icon": "auto_fix_high"},
 ])
 
 render_split(
@@ -63,7 +63,7 @@ This puts **Mevotech's business definitions in the data platform, not in each re
 - **Synonyms**: "fail rate", "fill %" and "service level" all resolve to the same metric.
 - **Penalty exposure** is only for contracted accounts.
 
-Power BI, the agent, CoWork, Teams and any MCP client all read the same definitions.
+The agent, CoWork, dashboards, Teams and any tool that reads the semantic view all use the same definitions.
 """)
 
 render_step(2, "Ask business questions", 10)
@@ -101,26 +101,34 @@ Execute all SQL, then ask: "Which high-risk SKUs are from Indian suppliers and h
 
 render_prompt("Prompt 4.3", "Expand: Stock Risk + Verified Queries", PROMPT_4_3)
 
-render_explanation("Bring your Power BI logic with you", """
-Verified queries lock in the exact SQL for your most important questions, and Analyst uses them when a similar question is asked.
+render_explanation("Going deeper: Autopilot, limits, ontology and Cortex Sense", """
+**Verified queries** lock in the exact SQL for your most important questions, and Analyst uses them when a similar question is asked.
 
-:material/swap_horiz: **For the production rollout:** Semantic View Autopilot can **ingest a Power BI `.pbit` / `.pbix` file** (GA in August 2026)
-and convert its relationships and DAX measures into semantic view metrics. You don't need to rebuild your Power BI semantic models by hand.
+**Semantic View Autopilot** drafts a semantic view for you from your tables and query history, and can start from an existing BI model file.
+You review and refine it in Semantic Studio instead of writing YAML by hand.
+
+**Know the limits** (good to know before production):
+- Querying a semantic view directly in SQL needs `AGG()` around metrics, and joins or subqueries around it are restricted. Use `SEMANTIC_VIEW(...)` for full control.
+- It models relationships you declare. If a join path isn't declared, Analyst won't invent it.
+- Accuracy comes from good descriptions, synonyms and verified queries, not from the table list alone.
+
+**Beyond semantic views (materials):** **ontology** adds business concepts and how they relate (customer, contract, SKU, supplier), and
+**Cortex Sense** gives agents and CoWork business context for questions the semantic layer doesn't cover. The facilitator covers where these fit.
 """)
 
 render_check("""Check Session 4, change nothing: DESCRIBE SEMANTIC VIEW MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV and confirm it has FILL_RATE, TOTAL_SALES and TOTAL_PENALTY_EXPOSURE metrics and includes SKU_STOCK_RISK. PASS or FAIL for each.""")
 render_catch_up("""Catch me up on Session 4: create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL and SILVER.DIM_CUSTOMER, DIM_PRODUCT, DIM_WAREHOUSE, with primary keys on the dimensions, no join_type, and metrics FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY), TOTAL_SALES = SUM(SHIPPED_REVENUE), TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE). "Today" is MAX(ORDER_DATE). Create it and DESCRIBE it.""")
 
 render_presenter("""
-**Timing:** budget 35 min. Step 1 is the slow one; Semantic Studio thinks before it writes.
+**Timing:** budget 40 min: 10 min of materials (Autopilot, limits, ontology, Cortex Sense), then hands-on. Step 1 is the slow one; Semantic Studio thinks before it writes.
 
-**The line to land:** \"Fill rate is defined once, here. Power BI, the agent and CoWork all use this definition.\"
+**The line to land:** \"Fill rate is defined once, here. The agent, CoWork, dashboards and other tools all use this definition.\"
 """)
 
 render_key_concepts([
     {"term": "Ratio of sums", "definition": "The only correct way to aggregate a rate like fill rate across lines, customers or months."},
     {"term": "Verified queries", "definition": "Curated question-and-SQL pairs stored in the semantic view. They raise accuracy and consistency for high-value questions."},
-    {"term": "Semantic layer shift-left", "definition": "Defining metrics in Snowflake instead of inside each BI file, so Power BI, agents and future tools share one definition."},
+    {"term": "Semantic layer shift-left", "definition": "Defining metrics in Snowflake instead of inside each BI file, so agents, dashboards and other tools share one definition."},
 ])
 
 render_what_you_built([

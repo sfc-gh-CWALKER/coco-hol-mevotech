@@ -1,7 +1,9 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(3, "Notebooks: Python + SQL", "11:00 AM", "60 min", "FILL_RATE_ANALYTICS notebook: trend, root cause, at-risk SKUs, and a next-quarter sales forecast")
+render_session_header(3, "Notebooks: Python, SQL & ML", "11:00 AM", "60 min", "FILL_RATE_ANALYTICS notebook: Supply Chain root cause and at-risk SKUs, Finance customer risk and a next-quarter sales forecast")
+
+st.info(""":material/school: **With Michelle Li, Snowflake data scientist.** Michelle opens with how ML works end to end in Snowflake, including a look at **ML Studio** (private preview: guided, no-code AutoML), then you build the notebook below. Use cases by business area: **Supply Chain** gets root cause and at-risk SKUs; **Finance** gets customer risk, penalty exposure and the sales forecast.""")
 
 render_technologies_used([
     {"name": "Snowflake Notebooks (Workspaces)", "description": "Python and SQL cells side by side, running inside Snowflake. No laptop setup, no data extracts, and the same RBAC as the rest of the account.", "icon": "science"},
@@ -73,7 +75,7 @@ PROMPT_3_3 = """Add an at-risk SKU section to this notebook using MEVO_HOL.GOLD.
 1. Show all HIGH and MEDIUM risk SKUs with available qty, avg weekly demand, weeks of cover, open PO qty and next promised date.
 2. In Python, for each SKU compute PROJECTED_STOCKOUT_DATE = today + weeks_of_cover (today = latest order date in the data) and flag GAP_RISK = TRUE when NEXT_PROMISED_DATE is after the projected stockout date, or when there is no open PO.
 3. Estimate the fill-rate impact: assume demand continues at the 8-week average and nothing ships during the gap. Compute units at risk and revenue at risk ($) per SKU.
-4. Write the result to a table MEVO_HOL.GOLD.SKU_GAP_RISK using Snowpark (session.write_pandas or DataFrame.save_as_table) so the agent and Power BI can use it.
+4. Write the result to a table MEVO_HOL.GOLD.SKU_GAP_RISK using Snowpark (session.write_pandas or DataFrame.save_as_table) so the agent and dashboards can use it.
 5. Add a markdown cell with the top 5 SKUs Supply Chain should expedite this week.
 
 Run all cells."""
@@ -84,7 +86,7 @@ render_expected("A table of HIGH and MEDIUM SKUs (mostly MVT-HA hub assemblies, 
 render_explanation("Why this matters", """
 Mevotech is build-to-stock with 2 to 4 month lead times, so **the fix for fill rate has to start before the order arrives**.
 This turns "we were short" into "we're going to be short on these SKUs in 3 weeks unless we expedite". Writing the result back to a Gold table means
-it's no longer a one-off analysis. It's a governed dataset that the agent in Session 6 and Power BI can both use.
+it's no longer a one-off analysis. It's a governed dataset that the agent in Session 6 and the dashboard in Session 8 can both use.
 """)
 
 render_step(5, "Next-quarter sales forecast", 15)

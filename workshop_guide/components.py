@@ -1,15 +1,14 @@
 import streamlit as st
 
 SESSION_PROMPTS = {
-    1: ["Prompt 1.1", "Prompt 1.2", "Prompt 1.3"],
+    1: ["Prompt 1.1", "Prompt 1.2", "Prompt 1.3", "Prompt 1.4", "Prompt 1.5", "Prompt 1.6"],
     2: ["Prompt 2.1", "Prompt 2.2", "Prompt 2.3", "Prompt 2.4"],
     3: ["Prompt 3.1", "Prompt 3.2", "Prompt 3.3", "Prompt 3.4"],
     4: ["Prompt 4.1", "Prompt 4.2", "Prompt 4.3"],
     5: ["Prompt 5.1", "Prompt 5.2", "Prompt 5.3"],
     6: ["Prompt 6.1", "Prompt 6.2", "Prompt 6.3"],
-    7: ["Prompt 7.1", "Prompt 7.2"],
+    7: ["Prompt 7.1"],
     8: ["Prompt 8.1", "Prompt 8.2"],
-    9: ["Prompt 9.1", "Prompt 9.2", "Prompt 9.3", "Prompt 9.4", "Prompt 9.5"],
 }
 
 
@@ -150,19 +149,18 @@ def render_session_header(
 
 
 WHERE_TO_RUN = {
-    1: ("Recommended. Reads the CSVs on your laptop and uploads them with PUT for you.",
-        "Upload the CSVs to the stage through the Catalog stage browser first, then run the prompts."),
-    2: ("Works as-is.", "Works as-is. Open the Dynamic Tables graph in Monitoring alongside the chat."),
+    1: ("Required. AGENTS.md, skills, plugins and hooks are files in a folder on your laptop.",
+        "Tour only in Step 1. Watch a neighbour's screen for the rest if you don't have Desktop."),
+    2: ("Recommended. Reads the CSVs on your laptop and uploads them with PUT, and uses your Session 1 skill.",
+        "Upload the CSVs to the stage through the Catalog stage browser first, then run the prompts without the $skill prefix."),
     3: ("Can create and run the notebook locally against your account.",
         "Recommended. Use CoCo inside the Workspaces notebook so cells are written in place."),
     4: ("Works as-is.", "Recommended. Semantic Studio opens next to CoCo so you can see the view take shape."),
     5: ("Works as-is.", "Works as-is."),
     6: ("Works as-is.", "Works as-is. Test the agent from AI & ML, then Agents."),
-    7: ("Works for the policy and brief prompts.", "Required for the CoWork part of this session."),
+    7: ("Works for the policy prompt.", "Required for the CoWork part of this session."),
     8: ("Used by the facilitator for the App Runtime demo ($snowflake-apps).",
         "Required. Dashboards (/dashboard) and the Streamlit app are built in Workspaces."),
-    9: ("Required. Skills, plugins, hooks and subagents are files in a folder on your laptop.",
-        "Not used for this session. Watch a neighbour's screen if you don't have Desktop."),
 }
 
 

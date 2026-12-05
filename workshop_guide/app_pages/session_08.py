@@ -1,7 +1,7 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(8, "Dashboards & Apps", "2:55 PM", "30 min", "A Fill Rate dashboard shared into CoWork, a Streamlit command center, and a look at Snowflake App Runtime")
+render_session_header(8, "Dashboards & Apps", "3:00 PM", "30 min", "A Fill Rate dashboard shared into CoWork, a Streamlit command center, and a look at Snowflake App Runtime")
 
 render_technologies_used([
     {"name": "Snowflake Dashboards (Preview)", "description": "AI-first dashboards built with CoCo in Workspaces. Shared as an artifact that opens in CoWork, where viewers ask follow-up questions on any tile. Tile queries run with the viewer's own privileges.", "icon": "dashboard"},
@@ -9,10 +9,7 @@ render_technologies_used([
     {"name": "Snowflake App Runtime (GA)", "description": "Full web apps (Next.js or Python) built and deployed by CoCo to a live URL inside Snowflake, with SSO and RBAC inherited. Not available on trial accounts, so it's a demo today.", "icon": "rocket_launch"},
 ])
 
-st.info("""
-:material/swap_horiz: **Power BI stays Mevotech's reporting standard.** This session shows the three ways to put the same Gold layer and agent
-in front of people inside Snowflake: a **dashboard** for a quick governed view, a **Streamlit app** for an operational tool, and a **full web app** when you need custom UI.
-""")
+st.info(""":material/swap_horiz: This session shows three Snowflake ways to put the same Gold layer and agent in front of people: a **dashboard** for a quick governed view, a **Streamlit app** for an operational tool, and a **full web app** when you need custom UI.""")
 
 render_split(
     you=["Paste 2 prompts in Snowsight Workspaces", "Share the dashboard and open it in CoWork", "Watch the App Runtime demo"],
@@ -90,7 +87,7 @@ render_explanation("Dashboard, Streamlit or App Runtime: which one when?", """
 | **Streamlit in Snowflake** | Analyst tools, data exploration, operational apps in Python | CoCo in Workspaces or Desktop |
 | **App Runtime** | Custom UI, multi-step workflows, rich interactions (Next.js or Python) | `$snowflake-apps` in CoCo Desktop or CLI |
 
-All three run inside Snowflake's security perimeter and inherit RBAC. Power BI keeps reading the same Gold layer.
+All three run inside Snowflake's security perimeter and inherit RBAC.
 """)
 
 render_check("""Check Session 8, change nothing: list the dashboard artifacts I can see, and confirm the Streamlit app FILL_RATE_COMMAND_CENTER exists in MEVO_HOL.ANALYTICS. PASS or FAIL for each.""")

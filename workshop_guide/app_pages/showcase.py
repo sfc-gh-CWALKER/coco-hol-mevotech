@@ -26,14 +26,6 @@ the same masking and row access. Microsoft stays the front door, and Snowflake s
 """)
 
     with st.container(border=True):
-        st.markdown("#### :material/bar_chart: Power BI on the semantic layer")
-        st.markdown("""
-**Power BI stays.** Semantic View Autopilot can **ingest your existing `.pbit` / `.pbix` files** and convert relationships and
-DAX measures into semantic view metrics (GA August 2026). Your Power BI logic then becomes usable by agents, CoWork and Teams
-without re-modeling, and Power BI keeps reading curated Gold instead of raw Data Vault.
-""")
-
-    with st.container(border=True):
         st.markdown("#### :material/hub: Your agent in any MCP client")
         st.markdown("""
 A **Snowflake-managed MCP server** exposes MEVO_FILL_RATE_AGENT and MEVO_KNOWLEDGE_SEARCH to any MCP-capable tool (IDEs, AI assistants, your own apps).
@@ -63,10 +55,13 @@ CREATE BACKUP SET raw_vault_monthly
 """)
 
     with st.container(border=True):
-        st.markdown("#### :material/savings: Cost & performance quick wins")
+        st.markdown("#### :material/savings: Cost control (if time)")
         st.markdown("""
-Common health-check wins: **Gen2 warehouses**, right-sizing ETL warehouses, **budgets and resource monitors**, and reviewing
-Power BI caching and query patterns. Moving Power BI from the raw layer onto Gold Dynamic Tables reduces both cost and complexity.
+Common health-check wins: **Gen2 warehouses**, right-sizing ETL warehouses, **budgets and resource monitors**, and auto-suspend on every warehouse.
+```text
+Create a resource monitor MEVO_MONTHLY with a 50-credit monthly quota that notifies at 75% and suspends MEVO_WH at 100%, and show me
+which warehouses in this account have AUTO_SUSPEND over 60 seconds. Explain each change before running it.
+```
 Your Snowflake team will review your account's specific findings with you separately.
 
 **Take-home prompt** (run with a read-only role; review before executing anything):
@@ -83,9 +78,8 @@ st.markdown("#### :material/flag: Agree on the first pilot")
 st.caption("Pick one or two with clear owners and success criteria before we leave the room.")
 
 pilots = [
-    ("Fill Rate Gold layer + agent on production data", "Repoint today's Silver/Gold Dynamic Tables at the production raw layer; MEVO_FILL_RATE_AGENT in CoWork for Finance & Supply Chain", "Agent answers the 8 CoWork questions on real data; finance signs off fill-rate and penalty definitions"),
+    ("Fill Rate Gold layer + agent on production data", "Repoint today's Silver/Gold tables at the production raw layer; MEVO_FILL_RATE_AGENT in CoWork for Finance & Supply Chain", "Agent answers the 8 CoWork questions on real data; finance signs off fill-rate and penalty definitions"),
     ("Daily red-flag brief", "Procedure + task from Session 7 on production Gold, emailed or posted to Teams at 7 AM", "Used by Supply Chain Monday reviews for 4 weeks"),
-    ("Power BI semantic model to Semantic View", "Autopilot ingestion of 1 to 2 key Power BI models", "Metrics match the Power BI numbers; the same view powers the agent"),
     ("Invoice extraction", "AI_EXTRACT on a sample of supplier invoices matched to POs", "Field accuracy target agreed with AP; hours saved per month"),
     ("Backups for compliance", "Backup policy + sets for the 7-year monthly/annual requirement", "Restore test passes; Cohesity scope reduced"),
 ]

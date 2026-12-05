@@ -54,25 +54,23 @@ st.markdown("#### What we're building")
 
 with st.container(border=True):
     st.markdown("""
-The flow follows the BI team's end-to-end workflow, **source to Bronze to Silver to Gold to AI**. The morning (Sessions 1 to 3) is data ingestion, engineering, and prep, notebooks and ML; the afternoon (Sessions 4 to 9) is AI for the business:
+The flow follows the BI team's end-to-end workflow, **source to Bronze to Silver to Gold to AI**. The morning (Sessions 1 to 3) is CoCo setup, data ingestion, prep and ML; the afternoon (Sessions 4 to 8) is AI for the business:
 
-**1. Bronze**: land raw ERP and Salesforce extracts exactly as they arrive, with record source and load timestamp.
+**1. CoCo, Skills & Plugins**: tour CoCo Desktop and CoCo in Snowsight, then set up the team's AGENTS.md, a standards skill, a safety hook and a review agent, used all day.
 
-**2. Silver & Gold with Dynamic Tables**: declarative pipelines that clean, dedupe and model fill rate, plus a Stream and Task for red-flag alerts.
+**2. Land & Prepare**: land raw ERP and Salesforce extracts in Bronze, then build Silver and Gold fill-rate tables to your standards.
 
-**3. Notebooks**: Python + SQL for fill-rate root cause, at-risk SKUs, and a next-quarter sales forecast.
+**3. Notebooks, Python & ML**: Supply Chain root cause and at-risk SKUs, Finance customer risk, and a next-quarter sales forecast.
 
-**4. Semantic View**: governed business definitions of fill rate, short-shipped units, penalty exposure and MTD/YTD sales.
+**4. Semantic Views, Ontology & Cortex Sense**: fill rate, penalty exposure, MTD/YTD and top sales defined once.
 
 **5. Cortex Search**: search over contracts, case notes and supplier delay reports.
 
-**6. Cortex Agent**: one agent that answers "what" from the numbers and "why" from the documents.
+**6. Cortex Agent**: one agent for "what", "why" and "what can we do".
 
-**7. CoWork + Governance**: the business-user experience, with finance and supply chain seeing only what they should.
+**7. CoWork + Governance**: Finance and Supply Chain ask the same question and see only what their role allows.
 
-**8. Dashboards & Apps**: build a Snowflake Dashboard and share it into CoWork, build a Streamlit command center, and see a full web app on Snowflake App Runtime.
-
-**9. Skills & Plugins**: teach CoCo your team's standards with AGENTS.md, a skill, and a plugin with a safety hook and a review subagent.
+**8. Dashboards & Apps**: a Snowflake Dashboard in CoWork, a Streamlit command center, and a look at App Runtime.
 """)
 
 st.space("small")

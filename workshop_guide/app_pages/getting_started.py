@@ -63,7 +63,7 @@ with tab_desktop:
 2. Open it and add a Snowflake connection for your trial account (account identifier, username, and browser or password sign-in).
 3. Set the role to **ACCOUNTADMIN** and run a test prompt: `What account, role and warehouse am I connected to?`
 
-**Best for:** loading local CSVs (Session 1) and skills and plugins in a local folder (Session 9).
+**Best for:** skills and plugins in a local folder (Session 1) and loading local CSVs (Session 2).
 """)
 
 with tab_ui:
