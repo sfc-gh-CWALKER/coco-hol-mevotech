@@ -1,7 +1,7 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(8, "Dashboards & Apps", "3:00 PM", "30 min", "A Fill Rate dashboard shared into CoWork, a Streamlit command center, and a look at Snowflake App Runtime")
+render_session_header(8, "Dashboards & Apps", "3:15 PM", "30 min", "A Fill Rate dashboard shared into CoWork, a Streamlit command center, and a look at Snowflake App Runtime")
 
 render_technologies_used([
     {"name": "Snowflake Dashboards (Preview)", "description": "AI-first dashboards built with CoCo in Workspaces. Shared as an artifact that opens in CoWork, where viewers ask follow-up questions on any tile. Tile queries run with the viewer's own privileges.", "icon": "dashboard"},

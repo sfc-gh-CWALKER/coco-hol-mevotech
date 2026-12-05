@@ -1,7 +1,7 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(7, "CoWork for Finance & Supply Chain + Governance", "2:35 PM", "25 min", "Two business roles, masking and row access, and the same CoWork question answered (and redacted) per role")
+render_session_header(7, "CoWork for Finance & Supply Chain + Governance", "2:45 PM", "30 min", "Two business roles, masking and row access, and the same CoWork question answered (and redacted) per role")
 
 render_technologies_used([
     {"name": "Snowflake CoWork", "description": "A conversational app for business users. They ask questions, and agents answer with tables, charts and citations. Every query runs as the user who asked.", "icon": "group"},
@@ -124,7 +124,7 @@ render_explanation("Taking it further", """
 render_check("""Check Session 7, change nothing: SHOW MASKING POLICIES and ROW ACCESS POLICIES in MEVO_HOL.ANALYTICS, confirm MASK_COST_MARGIN is on GOLD.FACT_ORDER_LINE_FILL and RAP_CUSTOMER_REGION is on GOLD.CUSTOMER_MONTHLY_FILL, and confirm roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN exist. PASS or FAIL for each.""")
 
 render_presenter("""
-**Timing:** budget 25 min: Step 1 (10), the two-role moment (5), then 4 of the 8 questions. Step 4 is for fast finishers.
+**Timing:** budget 30 min: Step 1 (10), the two-role moment (5), then 4 of the 8 questions. Step 4 is for fast finishers.
 
 **Watch out:** after this session, the row access policy also hides rows from some background jobs (for example the ML forecast trainer). Prompt 3.4 builds from Silver for the same reason.
 """)

@@ -1,7 +1,7 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter
 
-render_session_header(2, "Land and Prepare the Data", "10:25 AM", "35 min", "12 Bronze tables loaded as-is, then Silver and Gold fill-rate tables built to your team's standards")
+render_session_header(2, "Land and Prepare the Data", "10:30 AM", "30 min", "12 Bronze tables loaded as-is, then Silver and Gold fill-rate tables built to your team's standards")
 
 render_technologies_used([
     {"name": "Medallion schemas", "description": "BRONZE (raw, as-landed), SILVER (cleaned, conformed), GOLD (business-ready), ANALYTICS (semantic view, search, agent).", "icon": "layers"},
@@ -116,7 +116,7 @@ render_check("""Check Session 2, change nothing: list tables in MEVO_HOL.BRONZE,
 render_catch_up("""Catch me up on Session 2: load the 12 Mevotech CSVs from ~/Downloads/mevotech_fill_rate_data/ into MEVO_HOL.BRONZE as-is with INFER_SCHEMA, then build Silver tables DIM_CUSTOMER, DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT, ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY, and Gold tables FACT_ORDER_LINE_FILL, CUSTOMER_MONTHLY_FILL and SKU_STOCK_RISK exactly as described on this page, using $mevotech-bi-standards. Show row counts when done.""")
 
 render_presenter("""
-**Timing:** budget 35 min. Start Prompt 2.1 straight away; the upload takes the longest. Explain the 12 tables while it runs.
+**Timing:** budget 30 min. Start Prompt 2.1 straight away; the upload takes the longest. Explain the 12 tables while it runs.
 
 **The line to land:** "Bronze is never cleaned in place. That's what makes everything downstream re-derivable."
 

@@ -1,7 +1,7 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter
 
-render_session_header(4, "Semantic Views, Ontology & Cortex Sense", "1:00 PM", "40 min", "MEVO_FILL_RATE_SV: governed business definitions of fill rate, penalty exposure and sales")
+render_session_header(4, "Semantic Views, Ontology & Cortex Sense", "1:00 PM", "45 min", "MEVO_FILL_RATE_SV: governed business definitions of fill rate, penalty exposure and sales")
 
 render_technologies_used([
     {"name": "Semantic View", "description": "A first-class Snowflake object (CREATE SEMANTIC VIEW) holding tables, relationships, facts, dimensions, metrics, synonyms and AI instructions. Define fill rate once and every tool uses the same definition.", "icon": "description"},
@@ -120,7 +120,7 @@ render_check("""Check Session 4, change nothing: DESCRIBE SEMANTIC VIEW MEVO_HOL
 render_catch_up("""Catch me up on Session 4: create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL and SILVER.DIM_CUSTOMER, DIM_PRODUCT, DIM_WAREHOUSE, with primary keys on the dimensions, no join_type, and metrics FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY), TOTAL_SALES = SUM(SHIPPED_REVENUE), TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE). "Today" is MAX(ORDER_DATE). Create it and DESCRIBE it.""")
 
 render_presenter("""
-**Timing:** budget 40 min: 10 min of materials (Autopilot, limits, ontology, Cortex Sense), then hands-on. Step 1 is the slow one; Semantic Studio thinks before it writes.
+**Timing:** budget 45 min: 10 min of materials (Autopilot, limits, ontology, Cortex Sense), then hands-on. Step 1 is the slow one; Semantic Studio thinks before it writes.
 
 **The line to land:** \"Fill rate is defined once, here. The agent, CoWork, dashboards and other tools all use this definition.\"
 """)

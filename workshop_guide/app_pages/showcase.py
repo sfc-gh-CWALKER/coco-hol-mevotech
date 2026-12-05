@@ -1,7 +1,7 @@
 import streamlit as st
 
 st.title("Wrap-up, Q&A & Next Steps")
-st.markdown("3:50 PM. Open Q&A and agreeing on the first pilot. The cards below are Snowflake-led topics tied to things Mevotech has raised: we demo whichever ones the room asks about, and cover the rest in follow-up sessions.")
+st.markdown("3:45 PM. Open Q&A and agreeing on the first pilot. The cards below are Snowflake-led topics tied to things Mevotech has raised: we demo whichever ones the room asks about, and cover the rest in follow-up sessions.")
 
 st.space("small")
 
