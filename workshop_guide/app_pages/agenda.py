@@ -14,8 +14,8 @@ AGENDA = [
     ("1:00 PM", "Session 4: Semantic Views, Ontology & Cortex Sense", "40 min", "4"),
     ("1:40 PM", "Session 5: Cortex Search over contracts & case notes", "20 min", "5"),
     ("2:00 PM", "Session 6: Cortex Agent", "25 min", "6"),
-    ("2:25 PM", "Session 7: CoWork for Finance & Supply Chain + Governance", "25 min", "7"),
-    ("2:50 PM", ":orange-badge[BREAK]", None, None),
+    ("2:25 PM", ":orange-badge[BREAK]", None, None),
+    ("2:35 PM", "Session 7: CoWork for Finance & Supply Chain + Governance", "25 min", "7"),
     ("3:00 PM", "Session 8: Dashboards & Apps (Snowflake Dashboards, Streamlit, App Runtime)", "30 min", "8"),
     ("3:30 PM", "Wrap-up: Q&A, first pilot; if time, cost control and streams & tasks", "25 min", "S"),
 ]

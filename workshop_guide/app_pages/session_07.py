@@ -1,7 +1,7 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(7, "CoWork for Finance & Supply Chain + Governance", "2:25 PM", "25 min", "Two business roles, masking and row access, and the same CoWork question answered (and redacted) per role")
+render_session_header(7, "CoWork for Finance & Supply Chain + Governance", "2:35 PM", "25 min", "Two business roles, masking and row access, and the same CoWork question answered (and redacted) per role")
 
 render_technologies_used([
     {"name": "Snowflake CoWork", "description": "A conversational app for business users. They ask questions, and agents answer with tables, charts and citations. Every query runs as the user who asked.", "icon": "group"},
