@@ -120,7 +120,7 @@ render_check("""Check Session 3, change nothing: DESCRIBE SEMANTIC VIEW MEVO_HOL
 render_catch_up("""Catch me up on Session 3: create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL and SILVER.DIM_CUSTOMER, DIM_PRODUCT, DIM_WAREHOUSE, with primary keys on the dimensions, no join_type, and metrics FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY), TOTAL_SALES = SUM(SHIPPED_REVENUE), TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE). "Today" is MAX(ORDER_DATE). Create it and DESCRIBE it.""")
 
 render_presenter("""
-**Timing:** budget 45 min: 10 min of materials (Autopilot, limits, ontology, Cortex Sense), then hands-on. Step 1 is the slow one; Semantic Studio thinks before it writes.
+**Timing:** budget 45 min: about 15 min of slides (Autopilot, limits, ontology, Cortex Sense), then hands-on. Step 1 is the slow one; Semantic Studio thinks before it writes.
 
 **The line to land:** \"Fill rate is defined once, here. The agent, CoWork, dashboards and other tools all use this definition.\"
 """)

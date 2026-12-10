@@ -95,7 +95,7 @@ That's the business risk behind the number in Gold.
 render_check("""Check Session 4, change nothing: SHOW CORTEX SEARCH SERVICES IN MEVO_HOL.ANALYTICS and confirm MEVO_KNOWLEDGE_SEARCH is ACTIVE with 85 source rows. PASS or FAIL.""")
 
 render_presenter("""
-**Timing:** budget 20 min. Indexing takes a minute or two; use it to explain hybrid search.
+**Timing:** budget 15 min: about 5 min of slides, then hands-on. Indexing takes a minute or two; use it to explain hybrid search.
 
 **The line to land:** \"The numbers say what happened. The documents say why, and what the contract lets the customer do next.\"
 """)

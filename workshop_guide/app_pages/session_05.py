@@ -68,7 +68,7 @@ render_explanation("What you should find", """
 This is the analysis Supply Chain typically pieces together in Excel. Here it runs live on governed data.
 """)
 
-render_step(4, "At-risk SKUs", 12)
+render_step(4, "Optional: At-risk SKUs", 12)
 
 PROMPT_5_3 = """Add an at-risk SKU section to this notebook using MEVO_HOL.GOLD.SKU_STOCK_RISK and MEVO_HOL.SILVER.PURCHASE_ORDERS:
 
@@ -149,7 +149,7 @@ with c3:
 render_check("""Check Session 5, change nothing: confirm MEVO_HOL.GOLD.SKU_GAP_RISK, MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR and the model MEVO_HOL.GOLD.SALES_FORECAST_MODEL exist, with row counts. PASS or FAIL for each.""")
 
 render_presenter("""
-**Timing:** budget 60 min. Steps 3 and 5 are the slowest. If the room is behind at 1:45, skip Step 4 and come back to it at the end of the day.
+**Timing:** budget 60 min: about 15 min of slides with Michelle, then 45 min hands-on. Steps 3 and 5 are the slowest. Step 4 is optional; skip it unless the room is ahead.
 
 **The line to land:** \"SQL for set-based work, Python for logic and visuals, and none of the data leaves Snowflake.\"
 """)

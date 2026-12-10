@@ -93,7 +93,7 @@ All three run inside Snowflake's security perimeter and inherit RBAC.
 render_check("""Check Session 8, change nothing: list the dashboard artifacts I can see, and confirm the Streamlit app FILL_RATE_COMMAND_CENTER exists in MEVO_HOL.ANALYTICS. PASS or FAIL for each.""")
 
 render_presenter("""
-**Timing:** budget 30 min. Start the Streamlit prompt (Step 2) right after sharing the dashboard; the compute pool start overlaps the App Runtime demo.
+**Timing:** budget 30 min: about 10 min of slides, then hands-on. Start the Streamlit prompt (Step 2) right after sharing the dashboard; the compute pool start overlaps the App Runtime demo.
 
 **The line to land:** "One Gold layer and one agent, three ways to put them in front of people, and the same governance every time."
 

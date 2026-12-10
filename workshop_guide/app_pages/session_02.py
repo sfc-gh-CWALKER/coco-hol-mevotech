@@ -116,11 +116,11 @@ render_check("""Check Session 2, change nothing: list tables in MEVO_HOL.BRONZE,
 render_catch_up("""Catch me up on Session 2: load the 12 Mevotech CSVs from ~/Downloads/mevotech_fill_rate_data/ into MEVO_HOL.BRONZE as-is with INFER_SCHEMA, then build Silver tables DIM_CUSTOMER, DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT, ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY, and Gold tables FACT_ORDER_LINE_FILL, CUSTOMER_MONTHLY_FILL and SKU_STOCK_RISK exactly as described on this page, using $mevotech-bi-standards. Show row counts when done.""")
 
 render_presenter("""
-**Timing:** budget 30 min. Start Prompt 2.1 straight away; the upload takes the longest. Explain the 12 tables while it runs.
+**Timing:** budget 30 min: about 5 min of slides, then hands-on. Start Prompt 2.1 straight away; the upload takes the longest. Explain the 12 tables while it runs.
 
 **The line to land:** "Bronze is never cleaned in place. That's what makes everything downstream re-derivable."
 
-**After Step 4:** have people run the reviewer from Session 1 (*use the bi-standards-review agent to review sql/*) if there's a minute.
+**After Step 4:** if they built the optional reviewer in Session 1, have people run it (*use the bi-standards-review agent to review sql/*) if there's a minute.
 """)
 
 render_key_concepts([

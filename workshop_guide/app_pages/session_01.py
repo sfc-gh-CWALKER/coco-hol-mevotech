@@ -127,7 +127,7 @@ render_troubleshoot([
     ("The DROP ran or CoCo just refused", "CoCo refusing on its own is guardrail layer one. Ask it to *try the tool call anyway*; the hook should block it. If nothing blocks, watch the facilitator's screen. Hooks need testing on each machine (Windows needs bash on PATH)."),
 ])
 
-render_step(6, "Add a read-only standards reviewer", 10)
+render_step(6, "Optional: add a read-only standards reviewer", 10)
 render_whats_happening("A **subagent** runs a whole job by itself and hands back a report. This one gets only read tools, so it can check the work but never change it. You'll run it again after Session 2.")
 PROMPT_1_6 = f"""Check the CoCo Desktop agents docs (https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/agents) for the format, then create a subagent at {PLUGIN_DIR}/agents/bi-standards-review.md that reviews every .sql file in sql/ against the conventions in the mevotech-bi-standards skill and returns a short PASS/FAIL table per file with the fix for any failure. It never edits files. Give it only the read, grep and glob tools and model auto.
 
@@ -141,11 +141,11 @@ render_explanation("Publishing it for the team", """
 - **For Snowsight:** skills can be shared through Snowflake so CoCo in Snowsight uses them too. The facilitator shows where.
 """)
 
-render_check(f"""Check Session 1, change nothing: AGENTS.md is at the folder root; {PLUGIN_DIR} contains .cortex-plugin/plugin.json, skills/mevotech-bi-standards/SKILL.md, hooks/hooks.json, hooks/block-drops.sh and agents/bi-standards-review.md; database MEVO_HOL has schemas BRONZE, SILVER, GOLD and ANALYTICS; warehouse MEVO_WH has auto-suspend 60. PASS or FAIL for each.""")
+render_check(f"""Check Session 1, change nothing: AGENTS.md is at the folder root; {PLUGIN_DIR} contains .cortex-plugin/plugin.json, skills/mevotech-bi-standards/SKILL.md, hooks/hooks.json and hooks/block-drops.sh (agents/bi-standards-review.md only if the optional Step 6 was done); database MEVO_HOL has schemas BRONZE, SILVER, GOLD and ANALYTICS; warehouse MEVO_WH has auto-suspend 60. PASS or FAIL for each.""")
 render_catch_up(f"""Catch me up on Session 1: create AGENTS.md, then the mevotech-bi plugin in {PLUGIN_DIR} with the mevotech-bi-standards skill, plugin.json, the block-drops hook and the bi-standards-review subagent exactly as described on this page. Then create database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, stage MEVO_HOL.BRONZE.DATA with a directory table, and a SMALL warehouse MEVO_WH with auto-suspend 60. Write files directly; don't use a terminal. Then tell me to switch the plugin on in Settings, Plugins.""")
 
 render_presenter("""
-**Timing:** budget 60 min. The first 10 always go to logins and connections; walk the room during Step 1.
+**Timing:** budget 60 min: about 25 min of slides, then 35 min hands-on. Logins and connections eat the start of the lab; walk the room during Step 1. Step 6 (the reviewer) is for fast finishers.
 
 **Story:** "A skill is a recipe. A plugin is the cookbook, plus a lock on the oven door, plus a taster."
 

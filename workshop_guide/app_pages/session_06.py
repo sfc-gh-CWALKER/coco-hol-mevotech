@@ -116,7 +116,7 @@ This is how Mevotech-specific business rules (allocation, credits, expedite cost
 render_check("""Check Session 6, change nothing: DESCRIBE AGENT MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT and list its tools. Confirm it has Analyst, Search and FILL_RATE_RECOVERY. PASS or FAIL.""")
 
 render_presenter("""
-**Timing:** budget 25 min. Agent answers are slower than SQL; fill the wait by opening the trace in Snowsight (AI & ML, then Agents).
+**Timing:** budget 30 min: about 8 min of slides, then hands-on. Agent answers are slower than SQL; fill the wait by opening the trace in Snowsight (AI & ML, then Agents).
 
 **The line to land:** \"Build it once, govern it once. CoWork, Teams and MCP all call this object.\"
 """)
