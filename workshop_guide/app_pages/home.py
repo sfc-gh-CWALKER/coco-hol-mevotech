@@ -6,7 +6,7 @@ st.markdown("A hands-on Snowflake day for the Mevotech BI team, built around the
 st.space("small")
 
 col1, col2, col3 = st.columns(3)
-col1.metric("Sessions", "8", help="Morning: CoCo, data and ML. Afternoon: AI for the business")
+col1.metric("Sessions", "8", help="Morning: CoCo, data, semantic views and search. Afternoon: ML, agent, CoWork and apps")
 col2.metric("Prompts", "26", help="Copy-and-paste prompts across all sessions")
 col3.metric("Duration", "Full day", help="9:00 AM to 4:00 PM")
 
@@ -33,11 +33,11 @@ with st.container(border=True):
     st.markdown("""
 | # | Your ask | Where it's covered |
 |---|---|---|
-| 1 | CoWork for Finance and Supply Chain: top sales, MTD, YTD, with BI in control | Sessions 4, 6, 7 |
-| 2 | Notebooks with Python and SQL, with use cases by business area | Session 3 |
+| 1 | CoWork for Finance and Supply Chain: top sales, MTD, YTD, with BI in control | Sessions 3, 6, 7 |
+| 2 | Notebooks with Python and SQL, with use cases by business area | Session 5 |
 | 3 | Skills for the BI team | Session 1 |
-| 4 | An ML model or agent on sales data (next quarter's sales) | Sessions 3, 6 |
-| 5 | Semantic views in more depth | Session 4 |
+| 4 | An ML model or agent on sales data (next quarter's sales) | Sessions 5, 6 |
+| 5 | Semantic views in more depth | Session 3 |
 | 6 | Data governance and cost control | Session 7; cost control at the end if time |
 """)
 
@@ -51,11 +51,11 @@ with st.container(border=True):
 
 **2. Land & Prepare** (10:30): land raw ERP and Salesforce extracts in Bronze, then build Silver and Gold fill-rate tables to your standards.
 
-**3. Notebooks, Python & ML** (11:00, with Michelle Li): Supply Chain root cause and at-risk SKUs, Finance customer risk, and a next-quarter sales forecast.
+**3. Semantic Views, Ontology & Cortex Sense** (11:00): fill rate, penalty exposure, MTD/YTD and top sales defined once.
 
-**4. Semantic Views, Ontology & Cortex Sense** (1:00): fill rate, penalty exposure, MTD/YTD and top sales defined once.
+**4. Cortex Search** (11:45): search over contracts, case notes and supplier delay reports.
 
-**5. Cortex Search** (1:45): search over contracts, case notes and supplier delay reports.
+**5. Notebooks, Python & ML** (1:00, with Michelle Li): Supply Chain root cause and at-risk SKUs, Finance customer risk, and a next-quarter sales forecast.
 
 **6. Cortex Agent** (2:00): one agent for "what", "why" and "what can we do".
 

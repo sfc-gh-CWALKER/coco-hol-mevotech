@@ -1,168 +1,138 @@
 import streamlit as st
-from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
+from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter
 
-render_session_header(3, "Notebooks: Python, SQL & ML", "11:00 AM", "60 min", "FILL_RATE_ANALYTICS notebook: Supply Chain root cause and at-risk SKUs, Finance customer risk and a next-quarter sales forecast")
-
-st.info(""":material/school: **With Michelle Li, Snowflake data scientist.** Michelle opens with how ML works end to end in Snowflake, including a look at **ML Studio** (private preview: guided, no-code AutoML), then you build the notebook below. Use cases by business area: **Supply Chain** gets root cause and at-risk SKUs; **Finance** gets customer risk, penalty exposure and the sales forecast.""")
+render_session_header(3, "Semantic Views, Ontology & Cortex Sense", "11:00 AM", "45 min", "MEVO_FILL_RATE_SV: governed business definitions of fill rate, penalty exposure and sales")
 
 render_technologies_used([
-    {"name": "Snowflake Notebooks (Workspaces)", "description": "Python and SQL cells side by side, running inside Snowflake. No laptop setup, no data extracts, and the same RBAC as the rest of the account.", "icon": "science"},
-    {"name": "Snowpark for Python", "description": "A DataFrame API that pushes work down into Snowflake. Pull only the small result into pandas when you need it.", "icon": "code"},
-    {"name": "Snowflake ML FORECAST", "description": "A built-in time-series model (SNOWFLAKE.ML.FORECAST). One SQL call trains and predicts many series at once, with prediction intervals.", "icon": "trending_up"},
+    {"name": "Semantic View", "description": "A first-class Snowflake object (CREATE SEMANTIC VIEW) holding tables, relationships, facts, dimensions, metrics, synonyms and AI instructions. Define fill rate once and every tool uses the same definition.", "icon": "description"},
+    {"name": "Cortex Analyst", "description": "Text-to-SQL that uses the semantic view to answer natural-language questions accurately.", "icon": "chat"},
+    {"name": "Semantic Studio / Autopilot", "description": "The Snowsight authoring experience. Autopilot drafts a semantic view from your tables, which you then review and refine.", "icon": "auto_fix_high"},
 ])
 
 render_split(
-    you=["Create a notebook in Workspaces", "Paste 4 prompts into CoCo inside the notebook", "Read the code and charts"],
-    coco=["Writes and runs SQL and Python cells", "Finds the root cause and at-risk SKUs", "Trains a forecast model and plots next quarter"],
+    you=["Paste 3 prompts", "Review the semantic view CoCo proposes", "Ask business questions"],
+    coco=["Builds MEVO_FILL_RATE_SV with metrics and synonyms", "Answers questions through Cortex Analyst", "Adds stock risk and verified queries"],
 )
+render_new_chat()
 
-st.markdown("---")
-render_step(1, "Create the notebook", 3)
-with st.container(border=True):
-    st.markdown("""
-In Snowsight, go to **Projects, then Workspaces**, and choose **+ Add new, then Notebook**. Name it `FILL_RATE_ANALYTICS` and select warehouse `MEVO_WH`.
-Open the **Cortex Code** panel inside the workspace and paste each prompt below. CoCo writes and runs the cells for you.
-
-:material/lightbulb: Read the code CoCo writes. The goal is for the team to leave knowing *how* Python and SQL work together here, not just that they do.
+st.info("""
+:material/bolt: **Fast track.** The team already knows semantic views, so this session is about building one quickly **on Gold**
+with CoCo, and getting fill-rate business rules right so the agent and CoWork give trustworthy answers.
 """)
 
-render_step(2, "Fill-rate trend", 10)
+render_step(1, "Create the semantic view", 12)
+render_whats_happening("`/semantic_studio` loads CoCo's semantic-view skill. It may ask a few questions or show a draft before creating it; answer and approve.")
 
-PROMPT_3_1 = """In this notebook, using data in MEVO_HOL.GOLD:
+PROMPT_3_1 = """/semantic_studio In MEVO_HOL.ANALYTICS, create a semantic view called MEVO_FILL_RATE_SV for use with Cortex Analyst. It should cover these tables: MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL, MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL, MEVO_HOL.SILVER.DIM_CUSTOMER, MEVO_HOL.SILVER.DIM_PRODUCT, MEVO_HOL.SILVER.DIM_WAREHOUSE.
 
-1. Add a Python cell that gets the active Snowpark session and sets the context to MEVO_HOL.GOLD and warehouse MEVO_WH.
-2. Add a SQL cell that computes the network fill rate by month from FACT_ORDER_LINE_FILL (SUM(SHIPPED_QTY)/SUM(ORDERED_QTY)), plus ordered units and shipped revenue.
-3. Add a Python cell that turns that result into a pandas DataFrame and plots monthly fill rate as a line with a horizontal 94% target line. Highlight the months below target.
-4. Add a markdown cell summarizing the trend in 3 bullets.
+Include:
+- Relationships between the tables following these rules:
+  - Do NOT specify join_type. Omit it entirely (the proto enum doesn't accept string values like many_to_one)
+  - Convention: left_table = fact/many side, right_table = dimension/one side (put the table with many rows as left_table)
+  - Define primary_key.columns on dimension tables (DIM_CUSTOMER on CUSTOMER_ID, DIM_PRODUCT on SKU, DIM_WAREHOUSE on WAREHOUSE_ID) so the engine knows the "one" side
+  - Use this template for each relationship:
+    relationships:
+      - name: <descriptive_name>
+        left_table: <FACT_TABLE>
+        right_table: <DIMENSION_TABLE>
+        relationship_columns:
+          - left_column: <FK_COLUMN>
+            right_column: <PK_COLUMN>
+  - Relationships needed: FACT_ORDER_LINE_FILL.CUSTOMER_ID -> DIM_CUSTOMER.CUSTOMER_ID, FACT_ORDER_LINE_FILL.SKU -> DIM_PRODUCT.SKU, FACT_ORDER_LINE_FILL.WAREHOUSE_ID -> DIM_WAREHOUSE.WAREHOUSE_ID, CUSTOMER_MONTHLY_FILL.CUSTOMER_ID -> DIM_CUSTOMER.CUSTOMER_ID
+- Facts for key numeric columns: ORDERED_QTY, SHIPPED_QTY, SHORT_QTY, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN, UNIT_PRICE, UNIT_COST, PENALTY_EXPOSURE, UNITS_BELOW_TARGET
+- Dimensions for categorical columns: ORDER_DATE, ORDER_MONTH, ORDER_TYPE, SHORT_SHIP_REASON, IS_SAME_DAY_SHIP, CUSTOMER_NAME, CHANNEL, COUNTRY, REGION, IS_CONTRACTED, ACCOUNT_MANAGER, PRODUCT_LINE, BRAND, VEHICLE_SEGMENT, SUPPLIER_NAME, SUPPLIER_COUNTRY, WAREHOUSE_NAME
+- Add useful SYNONYMS (fill rate: "fill %", "order fill", "service level", "fail rate", "ship rate"; short-shipped units: "shorts", "short ships", "backorders"; shipped revenue: "sales", "net sales"; customer: "account", "distributor"; product line: "category"; TTX: "TTX brakes")
+- Metrics: FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY); SHORT_SHIPPED_UNITS = SUM(SHORT_QTY); TOTAL_SALES = SUM(SHIPPED_REVENUE); GROSS_MARGIN_PCT = SUM(GROSS_MARGIN)/SUM(SHIPPED_REVENUE); SAME_DAY_SHIP_RATE = share of lines with IS_SAME_DAY_SHIP; LOST_SALES_VALUE = SUM(SHORT_VALUE); ORDER_COUNT = COUNT(DISTINCT ORDER_ID); TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE) from CUSTOMER_MONTHLY_FILL; CUSTOMERS_BELOW_TARGET = count of distinct customers where IS_BELOW_TARGET
+- An AI_SQL_GENERATION instruction with domain context: Mevotech is a build-to-stock automotive aftermarket parts manufacturer. Fill rate is units shipped / units ordered; the company target is 94% and contracted customers have their own CONTRACT_FILL_RATE_TARGET (95-96%). Below target is a red flag. Always compute fill rate as a ratio of sums, never an average of line fill rates. "Today" is the latest ORDER_DATE in the data, so MTD, YTD and "this month" are relative to MAX(ORDER_DATE), not CURRENT_DATE. Penalty exposure only applies to contracted customers. Format fill rate as a percentage with one decimal.
 
-Run all cells."""
+Execute the SQL and confirm with DESCRIBE SEMANTIC VIEW."""
 
-render_prompt("Prompt 3.1", "Set Up & Fill-Rate Trend", PROMPT_3_1)
-render_expected("A line chart with a 94% target line, two spring dips and a slide below target from August 2026, plus a 3-bullet summary.")
-
-render_explanation("What this shows", """
-The pattern SQL and Python share: **SQL for set-based work, Python for logic and visuals**. A SQL cell's result can be referenced in the next Python cell.
-Expect two spring dips (suspension season) and a sustained slide below 94% since August 2026.
-""")
-
-render_step(3, "Root cause", 15)
-
-PROMPT_3_2 = """Add a root-cause analysis section to this notebook using MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL joined to MEVO_HOL.SILVER.DIM_PRODUCT and DIM_CUSTOMER:
-
-1. Short-shipped units and short value ($) by SHORT_SHIP_REASON and PRODUCT_LINE for the last 4 months of data. Show it as a heatmap or stacked bar.
-2. A Pareto chart of SKUs by short-shipped units: which SKUs account for 80% of all short units since August 2026?
-3. Short units by supplier (name and country), to show whether one supplier is driving the problem.
-4. A drill-down on customer C-1004 (Keystone Fleet Parts Co.): monthly fill rate vs its 95% target, and its top 5 short-shipped SKUs.
-5. A markdown cell: "Top 3 root causes of the fill-rate decline" with the supporting numbers.
-
-Run all cells."""
-
-render_prompt("Prompt 3.2", "Fill-Rate Root Cause", PROMPT_3_2)
-render_expected("SUPPLIER_DELAY on Wheel Hub Assemblies from Pune Precision Bearings dominates the Pareto, and Keystone's monthly fill rate sits well under 95%.")
-
-render_explanation("What you should find", """
-- **SUPPLIER_DELAY** on **Wheel Hub Assemblies** from **Pune Precision Bearings (India)** dominates short units since August 2026.
-- **TTX Brake Pads** are a secondary hotspot (demand outpacing supply).
-- Keystone's order mix is heavy on hub assemblies and emergency orders, which is why a contracted account is taking the biggest hit.
-
-This is the analysis Supply Chain typically pieces together in Excel. Here it runs live on governed data.
-""")
-
-render_step(4, "At-risk SKUs", 12)
-
-PROMPT_3_3 = """Add an at-risk SKU section to this notebook using MEVO_HOL.GOLD.SKU_STOCK_RISK and MEVO_HOL.SILVER.PURCHASE_ORDERS:
-
-1. Show all HIGH and MEDIUM risk SKUs with available qty, avg weekly demand, weeks of cover, open PO qty and next promised date.
-2. In Python, for each SKU compute PROJECTED_STOCKOUT_DATE = today + weeks_of_cover (today = latest order date in the data) and flag GAP_RISK = TRUE when NEXT_PROMISED_DATE is after the projected stockout date, or when there is no open PO.
-3. Estimate the fill-rate impact: assume demand continues at the 8-week average and nothing ships during the gap. Compute units at risk and revenue at risk ($) per SKU.
-4. Write the result to a table MEVO_HOL.GOLD.SKU_GAP_RISK using Snowpark (session.write_pandas or DataFrame.save_as_table) so the agent and dashboards can use it.
-5. Add a markdown cell with the top 5 SKUs Supply Chain should expedite this week.
-
-Run all cells."""
-
-render_prompt("Prompt 3.3", "At-Risk SKUs (Stock vs Demand vs Open POs)", PROMPT_3_3)
-render_expected("A table of HIGH and MEDIUM SKUs (mostly MVT-HA hub assemblies, about 1 to 2 weeks of cover) and a new table GOLD.SKU_GAP_RISK.")
-
-render_explanation("Why this matters", """
-Mevotech is build-to-stock with 2 to 4 month lead times, so **the fix for fill rate has to start before the order arrives**.
-This turns "we were short" into "we're going to be short on these SKUs in 3 weeks unless we expedite". Writing the result back to a Gold table means
-it's no longer a one-off analysis. It's a governed dataset that the agent in Session 6 and the dashboard in Session 8 can both use.
-""")
-
-render_step(5, "Next-quarter sales forecast", 15)
-render_whats_happening("One SQL statement trains a model per product line. Training takes about a minute and the forecast about 30 seconds.")
-
-PROMPT_3_4 = """Add a sales forecasting section to this notebook:
-
-1. Create a view MEVO_HOL.GOLD.WEEKLY_SALES_BY_LINE with weekly ORDERED_VALUE (ordered qty x unit price) by PRODUCT_LINE from MEVO_HOL.SILVER.ORDER_LINES joined to MEVO_HOL.SILVER.DIM_PRODUCT. Cast DATE_TRUNC('week', ORDER_DATE) to TIMESTAMP_NTZ and exclude the final, partial week of data.
-2. Train a multi-series SNOWFLAKE.ML.FORECAST model called MEVO_HOL.GOLD.SALES_FORECAST_MODEL on that view (series = PRODUCT_LINE, timestamp = week, target = ORDERED_VALUE).
-3. Forecast the next 13 weeks (next quarter) with a 90% prediction interval and save the results to MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR.
-4. In Python, plot actuals plus forecast with the interval band for Wheel Hub Assemblies and Control Arms.
-5. Show total forecast sales by product line for the next quarter, and call SHOW_EVALUATION_METRICS() on the model.
-6. Add a markdown cell explaining what the model does and does not account for (e.g., it learns seasonality from history but doesn't know about supplier delays or price changes unless we add them as features).
-
-Run all cells."""
-
-render_prompt("Prompt 3.4", "Next-Quarter Sales Forecast with ML FORECAST", PROMPT_3_4)
-render_expected("SALES_FORECAST_MODEL created, 13 weeks x 7 product lines in SALES_FORECAST_NEXT_QTR, and a chart with an interval band.")
+render_prompt("Prompt 3.1", "Create the Semantic View", PROMPT_3_1)
+render_expected("DESCRIBE SEMANTIC VIEW lists 5 tables, the FILL_RATE and TOTAL_PENALTY_EXPOSURE metrics, and the synonyms. Takes 5 to 10 minutes.")
 render_troubleshoot([
-    ("*input_data is empty*", "A row access policy is hiding rows from the trainer (happens if Session 7 already ran). Build the view from SILVER tables, as the prompt says."),
-    ("Timestamp type error", "Ask: *Cast the week column to TIMESTAMP_NTZ and retrain.*"),
-    ("A cell fails on a missing package", "Ask CoCo to use only pandas and matplotlib, which ship with notebooks."),
+    ("Error about join_type", "Ask: *Remove join_type from every relationship and recreate.*"),
+    ("*primary key* error on a relationship", "Ask: *Add primary keys on DIM_CUSTOMER, DIM_PRODUCT and DIM_WAREHOUSE and recreate.*"),
+    ("CoCo asks lots of questions", "Reply: *Use the defaults from my prompt and create it.*"),
 ])
 
-render_explanation("Positioning: a sales forecast, not a demand-planning replacement", """
-This answers "how much will we sell next quarter by product line?" from history, in one SQL call, with intervals.
+render_explanation("What this prompt does", """
+This puts **Mevotech's business definitions in the data platform, not in each report**:
 
-It's intentionally **not** the full supply-chain demand plan (that's a separate demand-planning workstream). The building blocks are the same, though:
-you can add exogenous features (customer-shared forecasts, promotions, supplier lead times) as extra columns,
-or bring your own model with Snowpark ML and the Model Registry.
+- **Fill rate** is always a ratio of sums. Averaging line-level fill rates would overweight small orders and give the wrong answer.
+- **"Today"** is anchored to the latest order date, so MTD and YTD are correct whenever you run it.
+- **Synonyms**: "fail rate", "fill %" and "service level" all resolve to the same metric.
+- **Penalty exposure** is only for contracted accounts.
+
+The agent, CoWork, dashboards, Teams and any tool that reads the semantic view all use the same definitions.
 """)
 
-st.markdown("---")
-st.markdown("#### :material/menu_book: Notebook use-case menu for Mevotech")
-st.caption("The team asked which business areas notebooks fit. Here are ideas the team can take back, all built on the same pattern you just used.")
+render_step(2, "Ask business questions", 10)
 
-c1, c2, c3 = st.columns(3)
-with c1:
-    with st.container(border=True):
-        st.markdown("""**Sales**
-- Customer churn / at-risk scoring (order frequency, fill-rate experience, case notes)
-- Price elasticity and discount leakage by channel
-- Cross-sell: which product lines are bought together by distributors
-- Program-group performance vs. rebate tiers""")
-with c2:
-    with st.container(border=True):
-        st.markdown("""**Supply Chain**
-- Supplier lead-time variability and on-time scoring
-- Safety-stock optimization by SKU and season
-- Stockout-risk early warning (Prompt 3.3, productionized)
-- Forecast accuracy: planner Excel vs. ML vs. actuals""")
-with c3:
-    with st.container(border=True):
-        st.markdown("""**Finance**
-- Fill-rate penalty accrual and forecast by contract
-- Margin leakage: freight, emergency orders, credits
-- Revenue and gross-profit forecasting by line
-- Inventory carrying cost and excess / obsolete stock""")
+PROMPT_3_2 = """Ask Cortex Analyst these questions using MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV:
 
-render_check("""Check Session 3, change nothing: confirm MEVO_HOL.GOLD.SKU_GAP_RISK, MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR and the model MEVO_HOL.GOLD.SALES_FORECAST_MODEL exist, with row counts. PASS or FAIL for each.""")
+1. What is our fill rate month to date versus the 94% target?
+2. Which contracted customers are below their contract target this month, and what is our total penalty exposure?
+3. What are the top 5 SKUs by short-shipped units in the last 3 months, and which supplier makes each one?
+4. Show total sales and fill rate by product line for 2026 year to date, compared to the same period in 2025.
+
+Show the generated SQL and results for each."""
+
+render_prompt("Prompt 3.2", "Test with Business Questions", PROMPT_3_2)
+render_expected("MTD fill rate around 91% vs 94%, about 5 contracted customers below target, and Pune Precision hub assemblies at the top of the SKU list.")
+
+render_explanation("What each question validates", """
+1. **MTD logic** anchored to the latest order date, and the 94% target from the instructions
+2. **A cross-fact join** (CUSTOMER_MONTHLY_FILL with DIM_CUSTOMER) and contracted-only penalty logic
+3. **Ranking with a fact-to-dimension hop** (SKU to supplier)
+4. **Period-over-period** comparison, which is the question finance asks most often
+
+:material/lightbulb: You can also try these in Snowsight under **AI & ML, then Cortex Analyst**, selecting `MEVO_FILL_RATE_SV`.
+""")
+
+render_step(3, "Expand with stock risk and verified queries", 10)
+
+PROMPT_3_3 = """Expand MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV:
+
+1. Add MEVO_HOL.GOLD.SKU_STOCK_RISK as a table with a relationship SKU_STOCK_RISK.SKU -> DIM_PRODUCT.SKU, with dimensions RISK_TIER and NEXT_PROMISED_DATE, facts WEEKS_OF_COVER, AVAILABLE_QTY and OPEN_PO_QTY, and a metric HIGH_RISK_SKU_COUNT.
+2. Add 3 verified queries (questions with their exact SQL) for: "fill rate MTD vs target", "contracted customers below target this month with penalty exposure", and "high-risk SKUs by supplier".
+3. Add a custom instruction: when a user asks "why" fill rate is low, break it down by SHORT_SHIP_REASON and PRODUCT_LINE.
+
+Execute all SQL, then ask: "Which high-risk SKUs are from Indian suppliers and how many units did they short-ship last month?" """
+
+render_prompt("Prompt 3.3", "Expand: Stock Risk + Verified Queries", PROMPT_3_3)
+
+render_explanation("Going deeper: Autopilot, limits, ontology and Cortex Sense", """
+**Verified queries** lock in the exact SQL for your most important questions, and Analyst uses them when a similar question is asked.
+
+**Semantic View Autopilot** drafts a semantic view for you from your tables and query history, and can start from an existing BI model file.
+You review and refine it in Semantic Studio instead of writing YAML by hand.
+
+**Know the limits** (good to know before production):
+- Querying a semantic view directly in SQL needs `AGG()` around metrics, and joins or subqueries around it are restricted. Use `SEMANTIC_VIEW(...)` for full control.
+- It models relationships you declare. If a join path isn't declared, Analyst won't invent it.
+- Accuracy comes from good descriptions, synonyms and verified queries, not from the table list alone.
+
+**Beyond semantic views (materials):** **ontology** adds business concepts and how they relate (customer, contract, SKU, supplier), and
+**Cortex Sense** gives agents and CoWork business context for questions the semantic layer doesn't cover. The facilitator covers where these fit.
+""")
+
+render_check("""Check Session 3, change nothing: DESCRIBE SEMANTIC VIEW MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV and confirm it has FILL_RATE, TOTAL_SALES and TOTAL_PENALTY_EXPOSURE metrics and includes SKU_STOCK_RISK. PASS or FAIL for each.""")
+render_catch_up("""Catch me up on Session 3: create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL and SILVER.DIM_CUSTOMER, DIM_PRODUCT, DIM_WAREHOUSE, with primary keys on the dimensions, no join_type, and metrics FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY), TOTAL_SALES = SUM(SHIPPED_REVENUE), TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE). "Today" is MAX(ORDER_DATE). Create it and DESCRIBE it.""")
 
 render_presenter("""
-**Timing:** budget 60 min. Steps 3 and 5 are the slowest. If the room is behind at 11:45, skip Step 4 and come back to it after lunch.
+**Timing:** budget 45 min: 10 min of materials (Autopilot, limits, ontology, Cortex Sense), then hands-on. Step 1 is the slow one; Semantic Studio thinks before it writes.
 
-**The line to land:** \"SQL for set-based work, Python for logic and visuals, and none of the data leaves Snowflake.\"
+**The line to land:** \"Fill rate is defined once, here. The agent, CoWork, dashboards and other tools all use this definition.\"
 """)
 
 render_key_concepts([
-    {"term": "SQL + Python cells", "definition": "Notebook cells can be SQL or Python and pass results to each other, so each step uses whichever language suits it."},
-    {"term": "Snowpark DataFrame", "definition": "Lazily evaluated and executed in Snowflake. Call .to_pandas() only on small, aggregated results."},
-    {"term": "ML FORECAST", "definition": "A gradient-boosting time-series model with automatic seasonality. It supports multiple series and exogenous features, and returns prediction intervals."},
-    {"term": "Write-back", "definition": "Saving notebook results to a table (save_as_table) turns an analysis into a reusable, governed data product."},
+    {"term": "Ratio of sums", "definition": "The only correct way to aggregate a rate like fill rate across lines, customers or months."},
+    {"term": "Verified queries", "definition": "Curated question-and-SQL pairs stored in the semantic view. They raise accuracy and consistency for high-value questions."},
+    {"term": "Semantic layer shift-left", "definition": "Defining metrics in Snowflake instead of inside each BI file, so agents, dashboards and other tools share one definition."},
 ])
 
 render_what_you_built([
-    "FILL_RATE_ANALYTICS notebook with trend, root cause, at-risk SKU and forecast sections",
-    "GOLD.SKU_GAP_RISK: expedite list written back from Python",
-    "GOLD.SALES_FORECAST_MODEL + SALES_FORECAST_NEXT_QTR: 13-week forecast by product line",
+    "MEVO_FILL_RATE_SV with 5 tables, fill-rate, sales and penalty metrics, and synonyms",
+    "Validated MTD, penalty, SKU and year-over-year questions",
+    "Expanded with SKU stock risk and verified queries",
 ])

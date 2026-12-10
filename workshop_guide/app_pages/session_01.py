@@ -60,7 +60,7 @@ render_explanation("Which surface when?", """
 |---|---|
 | Reads and writes files on your laptop (CSV uploads, AGENTS.md, skills, plugins) | Nothing to install; works next to Workspaces, notebooks, Semantic Studio and dashboards |
 | Runs local tools and hooks | Shares skills with the team through Snowflake |
-| Best today for: Sessions 1 and 2 | Best today for: Sessions 3, 4, 7 and 8 |
+| Best today for: Sessions 1 and 2 | Best today for: Sessions 5, 4, 7 and 8 |
 
 Both connect to the same account, run SQL with your role, and ask before they change anything.
 """)

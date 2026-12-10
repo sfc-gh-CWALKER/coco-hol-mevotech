@@ -1,138 +1,113 @@
 import streamlit as st
-from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter
+from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(4, "Semantic Views, Ontology & Cortex Sense", "1:00 PM", "45 min", "MEVO_FILL_RATE_SV: governed business definitions of fill rate, penalty exposure and sales")
+render_session_header(4, "Cortex Search", "11:45 AM", "15 min", "MEVO_KNOWLEDGE_SEARCH over contracts, short-ship case notes and supplier delay reports")
 
 render_technologies_used([
-    {"name": "Semantic View", "description": "A first-class Snowflake object (CREATE SEMANTIC VIEW) holding tables, relationships, facts, dimensions, metrics, synonyms and AI instructions. Define fill rate once and every tool uses the same definition.", "icon": "description"},
-    {"name": "Cortex Analyst", "description": "Text-to-SQL that uses the semantic view to answer natural-language questions accurately.", "icon": "chat"},
-    {"name": "Semantic Studio / Autopilot", "description": "The Snowsight authoring experience. Autopilot drafts a semantic view from your tables, which you then review and refine.", "icon": "auto_fix_high"},
+    {"name": "Cortex Search Service", "description": "A managed hybrid search engine (vector + keyword + reranking) created with one SQL statement. It embeds, indexes and refreshes automatically.", "icon": "search"},
+    {"name": "RAG (Retrieval Augmented Generation)", "description": "Retrieve the most relevant documents, then have an LLM answer only from them, with citations.", "icon": "hub"},
+    {"name": "SEARCH_PREVIEW", "description": "A SQL function to query a search service, with filters on attributes such as document type or customer.", "icon": "preview"},
 ])
 
 render_split(
-    you=["Paste 3 prompts", "Review the semantic view CoCo proposes", "Ask business questions"],
-    coco=["Builds MEVO_FILL_RATE_SV with metrics and synonyms", "Answers questions through Cortex Analyst", "Adds stock risk and verified queries"],
+    you=["Paste 3 prompts", "Compare search results"],
+    coco=["Combines contracts, case notes and supplier reports into one table", "Creates a search service", "Answers a Keystone question with citations"],
 )
 render_new_chat()
 
-st.info("""
-:material/bolt: **Fast track.** The team already knows semantic views, so this session is about building one quickly **on Gold**
-with CoCo, and getting fill-rate business rules right so the agent and CoWork give trustworthy answers.
+render_step(1, "Create the search service", 8)
+
+PROMPT_4_1 = """In MEVO_HOL.ANALYTICS:
+
+1. First, create a unified text table for search called MEVO_KNOWLEDGE_BASE (columns: DOC_ID, DOC_TYPE, CONTENT, METADATA_CATEGORY, METADATA_PRIORITY, CUSTOMER_ID, DOC_DATE) that combines:
+   - MEVO_HOL.BRONZE.CUSTOMER_CONTRACTS: DOC_ID, DOC_TYPE = 'CONTRACT', CONTENT = DOC_TYPE || ': ' || CONTENT, METADATA_CATEGORY = the contract DOC_TYPE, METADATA_PRIORITY = 'High', CUSTOMER_ID, DOC_DATE = EFFECTIVE_DATE
+   - MEVO_HOL.BRONZE.SHORT_SHIP_CASE_NOTES: DOC_ID = CASE_ID, DOC_TYPE = 'CASE_NOTE', CONTENT = 'SKU ' || SKU || ' order ' || ORDER_ID || ': ' || CASE_NOTE, METADATA_CATEGORY = REASON_CODE, METADATA_PRIORITY = PRIORITY, CUSTOMER_ID, DOC_DATE = CASE_DATE
+   - MEVO_HOL.BRONZE.SUPPLIER_DELAY_REPORTS: DOC_ID = REPORT_ID, DOC_TYPE = 'SUPPLIER_REPORT', CONTENT = REPORT_TEXT, METADATA_CATEGORY = SUPPLIER_ID, METADATA_PRIORITY = 'Medium', CUSTOMER_ID = NULL, DOC_DATE = PROMISED_DATE
+
+2. Then create a Cortex Search Service:
+   CREATE OR REPLACE CORTEX SEARCH SERVICE MEVO_KNOWLEDGE_SEARCH
+     ON content
+     ATTRIBUTES metadata_category, metadata_priority, doc_type, customer_id
+     WAREHOUSE = MEVO_WH
+     TARGET_LAG = '1 hour'
+     EMBEDDING_MODEL = 'snowflake-arctic-embed-l-v2.0'
+     AS (
+       SELECT doc_id, doc_type, content, metadata_category, metadata_priority, customer_id, doc_date
+       FROM MEVO_KNOWLEDGE_BASE
+     );
+
+Execute all SQL. Then verify with SHOW CORTEX SEARCH SERVICES."""
+
+render_prompt("Prompt 4.1", "Create the Cortex Search Service", PROMPT_4_1)
+render_expected("MEVO_KNOWLEDGE_BASE with 85 rows, and MEVO_KNOWLEDGE_SEARCH showing indexing_state ACTIVE (1 to 2 minutes).")
+
+render_explanation("What this prompt does", """
+Puts the "why" behind the numbers into one searchable corpus: **contract terms** (what we promised), **case notes** (what customers experienced),
+and **supplier reports** (what's coming). The search service re-indexes automatically as new notes land.
 """)
 
-render_step(1, "Create the semantic view", 12)
-render_whats_happening("`/semantic_studio` loads CoCo's semantic-view skill. It may ask a few questions or show a draft before creating it; answer and approve.")
+render_step(2, "Search it", 4)
 
-PROMPT_4_1 = """/semantic_studio In MEVO_HOL.ANALYTICS, create a semantic view called MEVO_FILL_RATE_SV for use with Cortex Analyst. It should cover these tables: MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL, MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL, MEVO_HOL.SILVER.DIM_CUSTOMER, MEVO_HOL.SILVER.DIM_PRODUCT, MEVO_HOL.SILVER.DIM_WAREHOUSE.
+PROMPT_4_2 = """In MEVO_HOL.ANALYTICS, query MEVO_KNOWLEDGE_SEARCH using SEARCH_PREVIEW:
 
-Include:
-- Relationships between the tables following these rules:
-  - Do NOT specify join_type. Omit it entirely (the proto enum doesn't accept string values like many_to_one)
-  - Convention: left_table = fact/many side, right_table = dimension/one side (put the table with many rows as left_table)
-  - Define primary_key.columns on dimension tables (DIM_CUSTOMER on CUSTOMER_ID, DIM_PRODUCT on SKU, DIM_WAREHOUSE on WAREHOUSE_ID) so the engine knows the "one" side
-  - Use this template for each relationship:
-    relationships:
-      - name: <descriptive_name>
-        left_table: <FACT_TABLE>
-        right_table: <DIMENSION_TABLE>
-        relationship_columns:
-          - left_column: <FK_COLUMN>
-            right_column: <PK_COLUMN>
-  - Relationships needed: FACT_ORDER_LINE_FILL.CUSTOMER_ID -> DIM_CUSTOMER.CUSTOMER_ID, FACT_ORDER_LINE_FILL.SKU -> DIM_PRODUCT.SKU, FACT_ORDER_LINE_FILL.WAREHOUSE_ID -> DIM_WAREHOUSE.WAREHOUSE_ID, CUSTOMER_MONTHLY_FILL.CUSTOMER_ID -> DIM_CUSTOMER.CUSTOMER_ID
-- Facts for key numeric columns: ORDERED_QTY, SHIPPED_QTY, SHORT_QTY, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN, UNIT_PRICE, UNIT_COST, PENALTY_EXPOSURE, UNITS_BELOW_TARGET
-- Dimensions for categorical columns: ORDER_DATE, ORDER_MONTH, ORDER_TYPE, SHORT_SHIP_REASON, IS_SAME_DAY_SHIP, CUSTOMER_NAME, CHANNEL, COUNTRY, REGION, IS_CONTRACTED, ACCOUNT_MANAGER, PRODUCT_LINE, BRAND, VEHICLE_SEGMENT, SUPPLIER_NAME, SUPPLIER_COUNTRY, WAREHOUSE_NAME
-- Add useful SYNONYMS (fill rate: "fill %", "order fill", "service level", "fail rate", "ship rate"; short-shipped units: "shorts", "short ships", "backorders"; shipped revenue: "sales", "net sales"; customer: "account", "distributor"; product line: "category"; TTX: "TTX brakes")
-- Metrics: FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY); SHORT_SHIPPED_UNITS = SUM(SHORT_QTY); TOTAL_SALES = SUM(SHIPPED_REVENUE); GROSS_MARGIN_PCT = SUM(GROSS_MARGIN)/SUM(SHIPPED_REVENUE); SAME_DAY_SHIP_RATE = share of lines with IS_SAME_DAY_SHIP; LOST_SALES_VALUE = SUM(SHORT_VALUE); ORDER_COUNT = COUNT(DISTINCT ORDER_ID); TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE) from CUSTOMER_MONTHLY_FILL; CUSTOMERS_BELOW_TARGET = count of distinct customers where IS_BELOW_TARGET
-- An AI_SQL_GENERATION instruction with domain context: Mevotech is a build-to-stock automotive aftermarket parts manufacturer. Fill rate is units shipped / units ordered; the company target is 94% and contracted customers have their own CONTRACT_FILL_RATE_TARGET (95-96%). Below target is a red flag. Always compute fill rate as a ratio of sums, never an average of line fill rates. "Today" is the latest ORDER_DATE in the data, so MTD, YTD and "this month" are relative to MAX(ORDER_DATE), not CURRENT_DATE. Penalty exposure only applies to contracted customers. Format fill rate as a percentage with one decimal.
+1. "fill rate penalty credit below target" filtered to doc_type = 'CONTRACT'
+2. "hub assembly shipment held at port supplier delay" (no filter)
+3. "customer frustrated considering another supplier" filtered to doc_type = 'CASE_NOTE'
+4. "allocation priority when stock is insufficient"
 
-Execute the SQL and confirm with DESCRIBE SEMANTIC VIEW."""
+Execute all searches and show the top 3 results for each, with doc_id and doc_type."""
 
-render_prompt("Prompt 4.1", "Create the Semantic View", PROMPT_4_1)
-render_expected("DESCRIBE SEMANTIC VIEW lists 5 tables, the FILL_RATE and TOTAL_PENALTY_EXPOSURE metrics, and the synonyms. Takes 5 to 10 minutes.")
+render_prompt("Prompt 4.2", "Query the Search Service", PROMPT_4_2)
+render_expected("Contract penalty clauses for search 1, Pune hub-assembly case notes and supplier reports for search 2, and the allocation policy CTR-POL-02 for search 4.")
+
+render_step(3, "Answer a question from the documents (RAG)", 6)
+render_whats_happening("Search finds Keystone's documents; AI_COMPLETE writes an answer using only those documents and cites them.")
+
+render_explanation("What each search tests", """
+1. **Filtered semantic search**: finds penalty clauses even when the wording differs ("credit" vs "penalty")
+2. **Cross-document search**: returns both case notes and supplier reports about the Pune delay
+3. **Sentiment-style retrieval**: surfaces churn-risk language in case notes, which is the reputation risk for non-contracted customers
+4. **Policy lookup**: the internal allocation policy that explains ALLOCATION short-ship reasons
+""")
+
+PROMPT_4_3 = """In MEVO_HOL.ANALYTICS, implement a RAG pattern:
+
+1. Question: "What are the fill-rate penalty terms in Keystone Fleet Parts Co.'s contract, and what short-ship problems has Keystone reported recently?"
+
+2. Retrieve the top 8 documents from MEVO_KNOWLEDGE_SEARCH using the full question as the search query, filtered to customer_id = 'C-1004', then pass them to AI_COMPLETE() with instructions to answer ONLY from the provided documents, cite doc_ids, and structure the answer as: 1) Contract obligations and penalty terms, 2) Recent short-ship issues and root causes, 3) Escalation triggers we are close to, 4) Recommended actions.
+
+Use claude-sonnet-4-6 as the model. Execute and show the RAG response."""
+
+render_prompt("Prompt 4.3", "RAG: Contract + Case Notes for Keystone", PROMPT_4_3)
+render_expected("8 documents retrieved and a 4-section answer citing CTR-004 (95% target, 4% credit), CTR-004-A (3% quarterly cap) and Keystone's CASE ids.")
 render_troubleshoot([
-    ("Error about join_type", "Ask: *Remove join_type from every relationship and recreate.*"),
-    ("*primary key* error on a relationship", "Ask: *Add primary keys on DIM_CUSTOMER, DIM_PRODUCT and DIM_WAREHOUSE and recreate.*"),
-    ("CoCo asks lots of questions", "Reply: *Use the defaults from my prompt and create it.*"),
+    ("*Column ... was not indexed*", "Only request columns the service returns: DOC_ID, DOC_TYPE, CONTENT, CUSTOMER_ID, DOC_DATE."),
+    ("Search returns 0 results", "Indexing may still be running. Wait a minute and check SHOW CORTEX SEARCH SERVICES."),
+    ("Model not available", "Cross-region inference isn't on. Run the ALTER ACCOUNT from Getting Started, Step 3."),
 ])
 
 render_explanation("What this prompt does", """
-This puts **Mevotech's business definitions in the data platform, not in each report**:
-
-- **Fill rate** is always a ratio of sums. Averaging line-level fill rates would overweight small orders and give the wrong answer.
-- **"Today"** is anchored to the latest order date, so MTD and YTD are correct whenever you run it.
-- **Synonyms**: "fail rate", "fill %" and "service level" all resolve to the same metric.
-- **Penalty exposure** is only for contracted accounts.
-
-The agent, CoWork, dashboards, Teams and any tool that reads the semantic view all use the same definitions.
+Implements the full **RAG** pattern on unstructured text: retrieve, then generate a grounded, cited answer.
+Notice the contract escalation clause: **three consecutive months below target lets Keystone re-source without penalty**.
+That's the business risk behind the number in Gold.
 """)
 
-render_step(2, "Ask business questions", 10)
-
-PROMPT_4_2 = """Ask Cortex Analyst these questions using MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV:
-
-1. What is our fill rate month to date versus the 94% target?
-2. Which contracted customers are below their contract target this month, and what is our total penalty exposure?
-3. What are the top 5 SKUs by short-shipped units in the last 3 months, and which supplier makes each one?
-4. Show total sales and fill rate by product line for 2026 year to date, compared to the same period in 2025.
-
-Show the generated SQL and results for each."""
-
-render_prompt("Prompt 4.2", "Test with Business Questions", PROMPT_4_2)
-render_expected("MTD fill rate around 91% vs 94%, about 5 contracted customers below target, and Pune Precision hub assemblies at the top of the SKU list.")
-
-render_explanation("What each question validates", """
-1. **MTD logic** anchored to the latest order date, and the 94% target from the instructions
-2. **A cross-fact join** (CUSTOMER_MONTHLY_FILL with DIM_CUSTOMER) and contracted-only penalty logic
-3. **Ranking with a fact-to-dimension hop** (SKU to supplier)
-4. **Period-over-period** comparison, which is the question finance asks most often
-
-:material/lightbulb: You can also try these in Snowsight under **AI & ML, then Cortex Analyst**, selecting `MEVO_FILL_RATE_SV`.
-""")
-
-render_step(3, "Expand with stock risk and verified queries", 10)
-
-PROMPT_4_3 = """Expand MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV:
-
-1. Add MEVO_HOL.GOLD.SKU_STOCK_RISK as a table with a relationship SKU_STOCK_RISK.SKU -> DIM_PRODUCT.SKU, with dimensions RISK_TIER and NEXT_PROMISED_DATE, facts WEEKS_OF_COVER, AVAILABLE_QTY and OPEN_PO_QTY, and a metric HIGH_RISK_SKU_COUNT.
-2. Add 3 verified queries (questions with their exact SQL) for: "fill rate MTD vs target", "contracted customers below target this month with penalty exposure", and "high-risk SKUs by supplier".
-3. Add a custom instruction: when a user asks "why" fill rate is low, break it down by SHORT_SHIP_REASON and PRODUCT_LINE.
-
-Execute all SQL, then ask: "Which high-risk SKUs are from Indian suppliers and how many units did they short-ship last month?" """
-
-render_prompt("Prompt 4.3", "Expand: Stock Risk + Verified Queries", PROMPT_4_3)
-
-render_explanation("Going deeper: Autopilot, limits, ontology and Cortex Sense", """
-**Verified queries** lock in the exact SQL for your most important questions, and Analyst uses them when a similar question is asked.
-
-**Semantic View Autopilot** drafts a semantic view for you from your tables and query history, and can start from an existing BI model file.
-You review and refine it in Semantic Studio instead of writing YAML by hand.
-
-**Know the limits** (good to know before production):
-- Querying a semantic view directly in SQL needs `AGG()` around metrics, and joins or subqueries around it are restricted. Use `SEMANTIC_VIEW(...)` for full control.
-- It models relationships you declare. If a join path isn't declared, Analyst won't invent it.
-- Accuracy comes from good descriptions, synonyms and verified queries, not from the table list alone.
-
-**Beyond semantic views (materials):** **ontology** adds business concepts and how they relate (customer, contract, SKU, supplier), and
-**Cortex Sense** gives agents and CoWork business context for questions the semantic layer doesn't cover. The facilitator covers where these fit.
-""")
-
-render_check("""Check Session 4, change nothing: DESCRIBE SEMANTIC VIEW MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV and confirm it has FILL_RATE, TOTAL_SALES and TOTAL_PENALTY_EXPOSURE metrics and includes SKU_STOCK_RISK. PASS or FAIL for each.""")
-render_catch_up("""Catch me up on Session 4: create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL and SILVER.DIM_CUSTOMER, DIM_PRODUCT, DIM_WAREHOUSE, with primary keys on the dimensions, no join_type, and metrics FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY), TOTAL_SALES = SUM(SHIPPED_REVENUE), TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE). "Today" is MAX(ORDER_DATE). Create it and DESCRIBE it.""")
+render_check("""Check Session 4, change nothing: SHOW CORTEX SEARCH SERVICES IN MEVO_HOL.ANALYTICS and confirm MEVO_KNOWLEDGE_SEARCH is ACTIVE with 85 source rows. PASS or FAIL.""")
 
 render_presenter("""
-**Timing:** budget 45 min: 10 min of materials (Autopilot, limits, ontology, Cortex Sense), then hands-on. Step 1 is the slow one; Semantic Studio thinks before it writes.
+**Timing:** budget 20 min. Indexing takes a minute or two; use it to explain hybrid search.
 
-**The line to land:** \"Fill rate is defined once, here. The agent, CoWork, dashboards and other tools all use this definition.\"
+**The line to land:** \"The numbers say what happened. The documents say why, and what the contract lets the customer do next.\"
 """)
 
 render_key_concepts([
-    {"term": "Ratio of sums", "definition": "The only correct way to aggregate a rate like fill rate across lines, customers or months."},
-    {"term": "Verified queries", "definition": "Curated question-and-SQL pairs stored in the semantic view. They raise accuracy and consistency for high-value questions."},
-    {"term": "Semantic layer shift-left", "definition": "Defining metrics in Snowflake instead of inside each BI file, so agents, dashboards and other tools share one definition."},
+    {"term": "Hybrid search", "definition": "Combines semantic (vector) similarity with keyword matching and reranking. It works better than either alone on business text."},
+    {"term": "Attributes and filters", "definition": "Columns declared as ATTRIBUTES can be filtered at query time, e.g. only CONTRACT documents or only one customer."},
+    {"term": "Grounded generation", "definition": "Instructing the LLM to answer only from retrieved documents and cite them, which reduces hallucination."},
 ])
 
 render_what_you_built([
-    "MEVO_FILL_RATE_SV with 5 tables, fill-rate, sales and penalty metrics, and synonyms",
-    "Validated MTD, penalty, SKU and year-over-year questions",
-    "Expanded with SKU stock risk and verified queries",
+    "MEVO_KNOWLEDGE_BASE: 85 contract, case-note and supplier documents",
+    "MEVO_KNOWLEDGE_SEARCH: hybrid search service with filters",
+    "A RAG answer on Keystone's contract risk with citations",
 ])

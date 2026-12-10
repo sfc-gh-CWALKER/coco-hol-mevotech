@@ -1,113 +1,168 @@
 import streamlit as st
 from components import render_session_header, render_prompt, render_explanation, render_technologies_used, render_key_concepts, render_what_you_built, render_step, render_split, render_new_chat, render_whats_happening, render_expected, render_troubleshoot, render_check, render_presenter
 
-render_session_header(5, "Cortex Search", "1:45 PM", "15 min", "MEVO_KNOWLEDGE_SEARCH over contracts, short-ship case notes and supplier delay reports")
+render_session_header(5, "Notebooks: Python, SQL & ML", "1:00 PM", "60 min", "FILL_RATE_ANALYTICS notebook: Supply Chain root cause and at-risk SKUs, Finance customer risk and a next-quarter sales forecast")
+
+st.info(""":material/school: **With Michelle Li, Snowflake data scientist.** Michelle opens with how ML works end to end in Snowflake, including a look at **ML Studio** (private preview: guided, no-code AutoML), then you build the notebook below. Use cases by business area: **Supply Chain** gets root cause and at-risk SKUs; **Finance** gets customer risk, penalty exposure and the sales forecast.""")
 
 render_technologies_used([
-    {"name": "Cortex Search Service", "description": "A managed hybrid search engine (vector + keyword + reranking) created with one SQL statement. It embeds, indexes and refreshes automatically.", "icon": "search"},
-    {"name": "RAG (Retrieval Augmented Generation)", "description": "Retrieve the most relevant documents, then have an LLM answer only from them, with citations.", "icon": "hub"},
-    {"name": "SEARCH_PREVIEW", "description": "A SQL function to query a search service, with filters on attributes such as document type or customer.", "icon": "preview"},
+    {"name": "Snowflake Notebooks (Workspaces)", "description": "Python and SQL cells side by side, running inside Snowflake. No laptop setup, no data extracts, and the same RBAC as the rest of the account.", "icon": "science"},
+    {"name": "Snowpark for Python", "description": "A DataFrame API that pushes work down into Snowflake. Pull only the small result into pandas when you need it.", "icon": "code"},
+    {"name": "Snowflake ML FORECAST", "description": "A built-in time-series model (SNOWFLAKE.ML.FORECAST). One SQL call trains and predicts many series at once, with prediction intervals.", "icon": "trending_up"},
 ])
 
 render_split(
-    you=["Paste 3 prompts", "Compare search results"],
-    coco=["Combines contracts, case notes and supplier reports into one table", "Creates a search service", "Answers a Keystone question with citations"],
+    you=["Create a notebook in Workspaces", "Paste 4 prompts into CoCo inside the notebook", "Read the code and charts"],
+    coco=["Writes and runs SQL and Python cells", "Finds the root cause and at-risk SKUs", "Trains a forecast model and plots next quarter"],
 )
-render_new_chat()
 
-render_step(1, "Create the search service", 8)
+st.markdown("---")
+render_step(1, "Create the notebook", 3)
+with st.container(border=True):
+    st.markdown("""
+In Snowsight, go to **Projects, then Workspaces**, and choose **+ Add new, then Notebook**. Name it `FILL_RATE_ANALYTICS` and select warehouse `MEVO_WH`.
+Open the **Cortex Code** panel inside the workspace and paste each prompt below. CoCo writes and runs the cells for you.
 
-PROMPT_5_1 = """In MEVO_HOL.ANALYTICS:
-
-1. First, create a unified text table for search called MEVO_KNOWLEDGE_BASE (columns: DOC_ID, DOC_TYPE, CONTENT, METADATA_CATEGORY, METADATA_PRIORITY, CUSTOMER_ID, DOC_DATE) that combines:
-   - MEVO_HOL.BRONZE.CUSTOMER_CONTRACTS: DOC_ID, DOC_TYPE = 'CONTRACT', CONTENT = DOC_TYPE || ': ' || CONTENT, METADATA_CATEGORY = the contract DOC_TYPE, METADATA_PRIORITY = 'High', CUSTOMER_ID, DOC_DATE = EFFECTIVE_DATE
-   - MEVO_HOL.BRONZE.SHORT_SHIP_CASE_NOTES: DOC_ID = CASE_ID, DOC_TYPE = 'CASE_NOTE', CONTENT = 'SKU ' || SKU || ' order ' || ORDER_ID || ': ' || CASE_NOTE, METADATA_CATEGORY = REASON_CODE, METADATA_PRIORITY = PRIORITY, CUSTOMER_ID, DOC_DATE = CASE_DATE
-   - MEVO_HOL.BRONZE.SUPPLIER_DELAY_REPORTS: DOC_ID = REPORT_ID, DOC_TYPE = 'SUPPLIER_REPORT', CONTENT = REPORT_TEXT, METADATA_CATEGORY = SUPPLIER_ID, METADATA_PRIORITY = 'Medium', CUSTOMER_ID = NULL, DOC_DATE = PROMISED_DATE
-
-2. Then create a Cortex Search Service:
-   CREATE OR REPLACE CORTEX SEARCH SERVICE MEVO_KNOWLEDGE_SEARCH
-     ON content
-     ATTRIBUTES metadata_category, metadata_priority, doc_type, customer_id
-     WAREHOUSE = MEVO_WH
-     TARGET_LAG = '1 hour'
-     EMBEDDING_MODEL = 'snowflake-arctic-embed-l-v2.0'
-     AS (
-       SELECT doc_id, doc_type, content, metadata_category, metadata_priority, customer_id, doc_date
-       FROM MEVO_KNOWLEDGE_BASE
-     );
-
-Execute all SQL. Then verify with SHOW CORTEX SEARCH SERVICES."""
-
-render_prompt("Prompt 5.1", "Create the Cortex Search Service", PROMPT_5_1)
-render_expected("MEVO_KNOWLEDGE_BASE with 85 rows, and MEVO_KNOWLEDGE_SEARCH showing indexing_state ACTIVE (1 to 2 minutes).")
-
-render_explanation("What this prompt does", """
-Puts the "why" behind the numbers into one searchable corpus: **contract terms** (what we promised), **case notes** (what customers experienced),
-and **supplier reports** (what's coming). The search service re-indexes automatically as new notes land.
+:material/lightbulb: Read the code CoCo writes. The goal is for the team to leave knowing *how* Python and SQL work together here, not just that they do.
 """)
 
-render_step(2, "Search it", 4)
+render_step(2, "Fill-rate trend", 10)
 
-PROMPT_5_2 = """In MEVO_HOL.ANALYTICS, query MEVO_KNOWLEDGE_SEARCH using SEARCH_PREVIEW:
+PROMPT_5_1 = """In this notebook, using data in MEVO_HOL.GOLD:
 
-1. "fill rate penalty credit below target" filtered to doc_type = 'CONTRACT'
-2. "hub assembly shipment held at port supplier delay" (no filter)
-3. "customer frustrated considering another supplier" filtered to doc_type = 'CASE_NOTE'
-4. "allocation priority when stock is insufficient"
+1. Add a Python cell that gets the active Snowpark session and sets the context to MEVO_HOL.GOLD and warehouse MEVO_WH.
+2. Add a SQL cell that computes the network fill rate by month from FACT_ORDER_LINE_FILL (SUM(SHIPPED_QTY)/SUM(ORDERED_QTY)), plus ordered units and shipped revenue.
+3. Add a Python cell that turns that result into a pandas DataFrame and plots monthly fill rate as a line with a horizontal 94% target line. Highlight the months below target.
+4. Add a markdown cell summarizing the trend in 3 bullets.
 
-Execute all searches and show the top 3 results for each, with doc_id and doc_type."""
+Run all cells."""
 
-render_prompt("Prompt 5.2", "Query the Search Service", PROMPT_5_2)
-render_expected("Contract penalty clauses for search 1, Pune hub-assembly case notes and supplier reports for search 2, and the allocation policy CTR-POL-02 for search 4.")
+render_prompt("Prompt 5.1", "Set Up & Fill-Rate Trend", PROMPT_5_1)
+render_expected("A line chart with a 94% target line, two spring dips and a slide below target from August 2026, plus a 3-bullet summary.")
 
-render_step(3, "Answer a question from the documents (RAG)", 6)
-render_whats_happening("Search finds Keystone's documents; AI_COMPLETE writes an answer using only those documents and cites them.")
-
-render_explanation("What each search tests", """
-1. **Filtered semantic search**: finds penalty clauses even when the wording differs ("credit" vs "penalty")
-2. **Cross-document search**: returns both case notes and supplier reports about the Pune delay
-3. **Sentiment-style retrieval**: surfaces churn-risk language in case notes, which is the reputation risk for non-contracted customers
-4. **Policy lookup**: the internal allocation policy that explains ALLOCATION short-ship reasons
+render_explanation("What this shows", """
+The pattern SQL and Python share: **SQL for set-based work, Python for logic and visuals**. A SQL cell's result can be referenced in the next Python cell.
+Expect two spring dips (suspension season) and a sustained slide below 94% since August 2026.
 """)
 
-PROMPT_5_3 = """In MEVO_HOL.ANALYTICS, implement a RAG pattern:
+render_step(3, "Root cause", 15)
 
-1. Question: "What are the fill-rate penalty terms in Keystone Fleet Parts Co.'s contract, and what short-ship problems has Keystone reported recently?"
+PROMPT_5_2 = """Add a root-cause analysis section to this notebook using MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL joined to MEVO_HOL.SILVER.DIM_PRODUCT and DIM_CUSTOMER:
 
-2. Retrieve the top 8 documents from MEVO_KNOWLEDGE_SEARCH using the full question as the search query, filtered to customer_id = 'C-1004', then pass them to AI_COMPLETE() with instructions to answer ONLY from the provided documents, cite doc_ids, and structure the answer as: 1) Contract obligations and penalty terms, 2) Recent short-ship issues and root causes, 3) Escalation triggers we are close to, 4) Recommended actions.
+1. Short-shipped units and short value ($) by SHORT_SHIP_REASON and PRODUCT_LINE for the last 4 months of data. Show it as a heatmap or stacked bar.
+2. A Pareto chart of SKUs by short-shipped units: which SKUs account for 80% of all short units since August 2026?
+3. Short units by supplier (name and country), to show whether one supplier is driving the problem.
+4. A drill-down on customer C-1004 (Keystone Fleet Parts Co.): monthly fill rate vs its 95% target, and its top 5 short-shipped SKUs.
+5. A markdown cell: "Top 3 root causes of the fill-rate decline" with the supporting numbers.
 
-Use claude-sonnet-4-6 as the model. Execute and show the RAG response."""
+Run all cells."""
 
-render_prompt("Prompt 5.3", "RAG: Contract + Case Notes for Keystone", PROMPT_5_3)
-render_expected("8 documents retrieved and a 4-section answer citing CTR-004 (95% target, 4% credit), CTR-004-A (3% quarterly cap) and Keystone's CASE ids.")
+render_prompt("Prompt 5.2", "Fill-Rate Root Cause", PROMPT_5_2)
+render_expected("SUPPLIER_DELAY on Wheel Hub Assemblies from Pune Precision Bearings dominates the Pareto, and Keystone's monthly fill rate sits well under 95%.")
+
+render_explanation("What you should find", """
+- **SUPPLIER_DELAY** on **Wheel Hub Assemblies** from **Pune Precision Bearings (India)** dominates short units since August 2026.
+- **TTX Brake Pads** are a secondary hotspot (demand outpacing supply).
+- Keystone's order mix is heavy on hub assemblies and emergency orders, which is why a contracted account is taking the biggest hit.
+
+This is the analysis Supply Chain typically pieces together in Excel. Here it runs live on governed data.
+""")
+
+render_step(4, "At-risk SKUs", 12)
+
+PROMPT_5_3 = """Add an at-risk SKU section to this notebook using MEVO_HOL.GOLD.SKU_STOCK_RISK and MEVO_HOL.SILVER.PURCHASE_ORDERS:
+
+1. Show all HIGH and MEDIUM risk SKUs with available qty, avg weekly demand, weeks of cover, open PO qty and next promised date.
+2. In Python, for each SKU compute PROJECTED_STOCKOUT_DATE = today + weeks_of_cover (today = latest order date in the data) and flag GAP_RISK = TRUE when NEXT_PROMISED_DATE is after the projected stockout date, or when there is no open PO.
+3. Estimate the fill-rate impact: assume demand continues at the 8-week average and nothing ships during the gap. Compute units at risk and revenue at risk ($) per SKU.
+4. Write the result to a table MEVO_HOL.GOLD.SKU_GAP_RISK using Snowpark (session.write_pandas or DataFrame.save_as_table) so the agent and dashboards can use it.
+5. Add a markdown cell with the top 5 SKUs Supply Chain should expedite this week.
+
+Run all cells."""
+
+render_prompt("Prompt 5.3", "At-Risk SKUs (Stock vs Demand vs Open POs)", PROMPT_5_3)
+render_expected("A table of HIGH and MEDIUM SKUs (mostly MVT-HA hub assemblies, about 1 to 2 weeks of cover) and a new table GOLD.SKU_GAP_RISK.")
+
+render_explanation("Why this matters", """
+Mevotech is build-to-stock with 2 to 4 month lead times, so **the fix for fill rate has to start before the order arrives**.
+This turns "we were short" into "we're going to be short on these SKUs in 3 weeks unless we expedite". Writing the result back to a Gold table means
+it's no longer a one-off analysis. It's a governed dataset that the agent in Session 6 and the dashboard in Session 8 can both use.
+""")
+
+render_step(5, "Next-quarter sales forecast", 15)
+render_whats_happening("One SQL statement trains a model per product line. Training takes about a minute and the forecast about 30 seconds.")
+
+PROMPT_5_4 = """Add a sales forecasting section to this notebook:
+
+1. Create a view MEVO_HOL.GOLD.WEEKLY_SALES_BY_LINE with weekly ORDERED_VALUE (ordered qty x unit price) by PRODUCT_LINE from MEVO_HOL.SILVER.ORDER_LINES joined to MEVO_HOL.SILVER.DIM_PRODUCT. Cast DATE_TRUNC('week', ORDER_DATE) to TIMESTAMP_NTZ and exclude the final, partial week of data.
+2. Train a multi-series SNOWFLAKE.ML.FORECAST model called MEVO_HOL.GOLD.SALES_FORECAST_MODEL on that view (series = PRODUCT_LINE, timestamp = week, target = ORDERED_VALUE).
+3. Forecast the next 13 weeks (next quarter) with a 90% prediction interval and save the results to MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR.
+4. In Python, plot actuals plus forecast with the interval band for Wheel Hub Assemblies and Control Arms.
+5. Show total forecast sales by product line for the next quarter, and call SHOW_EVALUATION_METRICS() on the model.
+6. Add a markdown cell explaining what the model does and does not account for (e.g., it learns seasonality from history but doesn't know about supplier delays or price changes unless we add them as features).
+
+Run all cells."""
+
+render_prompt("Prompt 5.4", "Next-Quarter Sales Forecast with ML FORECAST", PROMPT_5_4)
+render_expected("SALES_FORECAST_MODEL created, 13 weeks x 7 product lines in SALES_FORECAST_NEXT_QTR, and a chart with an interval band.")
 render_troubleshoot([
-    ("*Column ... was not indexed*", "Only request columns the service returns: DOC_ID, DOC_TYPE, CONTENT, CUSTOMER_ID, DOC_DATE."),
-    ("Search returns 0 results", "Indexing may still be running. Wait a minute and check SHOW CORTEX SEARCH SERVICES."),
-    ("Model not available", "Cross-region inference isn't on. Run the ALTER ACCOUNT from Getting Started, Step 3."),
+    ("*input_data is empty*", "A row access policy is hiding rows from the trainer (happens if Session 7 already ran). Build the view from SILVER tables, as the prompt says."),
+    ("Timestamp type error", "Ask: *Cast the week column to TIMESTAMP_NTZ and retrain.*"),
+    ("A cell fails on a missing package", "Ask CoCo to use only pandas and matplotlib, which ship with notebooks."),
 ])
 
-render_explanation("What this prompt does", """
-Implements the full **RAG** pattern on unstructured text: retrieve, then generate a grounded, cited answer.
-Notice the contract escalation clause: **three consecutive months below target lets Keystone re-source without penalty**.
-That's the business risk behind the number in Gold.
+render_explanation("Positioning: a sales forecast, not a demand-planning replacement", """
+This answers "how much will we sell next quarter by product line?" from history, in one SQL call, with intervals.
+
+It's intentionally **not** the full supply-chain demand plan (that's a separate demand-planning workstream). The building blocks are the same, though:
+you can add exogenous features (customer-shared forecasts, promotions, supplier lead times) as extra columns,
+or bring your own model with Snowpark ML and the Model Registry.
 """)
 
-render_check("""Check Session 5, change nothing: SHOW CORTEX SEARCH SERVICES IN MEVO_HOL.ANALYTICS and confirm MEVO_KNOWLEDGE_SEARCH is ACTIVE with 85 source rows. PASS or FAIL.""")
+st.markdown("---")
+st.markdown("#### :material/menu_book: Notebook use-case menu for Mevotech")
+st.caption("The team asked which business areas notebooks fit. Here are ideas the team can take back, all built on the same pattern you just used.")
+
+c1, c2, c3 = st.columns(3)
+with c1:
+    with st.container(border=True):
+        st.markdown("""**Sales**
+- Customer churn / at-risk scoring (order frequency, fill-rate experience, case notes)
+- Price elasticity and discount leakage by channel
+- Cross-sell: which product lines are bought together by distributors
+- Program-group performance vs. rebate tiers""")
+with c2:
+    with st.container(border=True):
+        st.markdown("""**Supply Chain**
+- Supplier lead-time variability and on-time scoring
+- Safety-stock optimization by SKU and season
+- Stockout-risk early warning (Prompt 5.3, productionized)
+- Forecast accuracy: planner Excel vs. ML vs. actuals""")
+with c3:
+    with st.container(border=True):
+        st.markdown("""**Finance**
+- Fill-rate penalty accrual and forecast by contract
+- Margin leakage: freight, emergency orders, credits
+- Revenue and gross-profit forecasting by line
+- Inventory carrying cost and excess / obsolete stock""")
+
+render_check("""Check Session 5, change nothing: confirm MEVO_HOL.GOLD.SKU_GAP_RISK, MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR and the model MEVO_HOL.GOLD.SALES_FORECAST_MODEL exist, with row counts. PASS or FAIL for each.""")
 
 render_presenter("""
-**Timing:** budget 20 min. Indexing takes a minute or two; use it to explain hybrid search.
+**Timing:** budget 60 min. Steps 3 and 5 are the slowest. If the room is behind at 1:45, skip Step 4 and come back to it at the end of the day.
 
-**The line to land:** \"The numbers say what happened. The documents say why, and what the contract lets the customer do next.\"
+**The line to land:** \"SQL for set-based work, Python for logic and visuals, and none of the data leaves Snowflake.\"
 """)
 
 render_key_concepts([
-    {"term": "Hybrid search", "definition": "Combines semantic (vector) similarity with keyword matching and reranking. It works better than either alone on business text."},
-    {"term": "Attributes and filters", "definition": "Columns declared as ATTRIBUTES can be filtered at query time, e.g. only CONTRACT documents or only one customer."},
-    {"term": "Grounded generation", "definition": "Instructing the LLM to answer only from retrieved documents and cite them, which reduces hallucination."},
+    {"term": "SQL + Python cells", "definition": "Notebook cells can be SQL or Python and pass results to each other, so each step uses whichever language suits it."},
+    {"term": "Snowpark DataFrame", "definition": "Lazily evaluated and executed in Snowflake. Call .to_pandas() only on small, aggregated results."},
+    {"term": "ML FORECAST", "definition": "A gradient-boosting time-series model with automatic seasonality. It supports multiple series and exogenous features, and returns prediction intervals."},
+    {"term": "Write-back", "definition": "Saving notebook results to a table (save_as_table) turns an analysis into a reusable, governed data product."},
 ])
 
 render_what_you_built([
-    "MEVO_KNOWLEDGE_BASE: 85 contract, case-note and supplier documents",
-    "MEVO_KNOWLEDGE_SEARCH: hybrid search service with filters",
-    "A RAG answer on Keystone's contract risk with citations",
+    "FILL_RATE_ANALYTICS notebook with trend, root cause, at-risk SKU and forecast sections",
+    "GOLD.SKU_GAP_RISK: expedite list written back from Python",
+    "GOLD.SALES_FORECAST_MODEL + SALES_FORECAST_NEXT_QTR: 13-week forecast by product line",
 ])

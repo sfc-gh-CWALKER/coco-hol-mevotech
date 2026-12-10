@@ -101,7 +101,7 @@ render_prompt("Prompt 6.3", "Agent with a Custom Recovery Tool", PROMPT_6_3)
 render_expected("The agent calls Analyst, then FILL_RATE_RECOVERY, then Search, and says even 100% in December doesn't get Keystone back to 95%.")
 render_troubleshoot([
     ("Agent creation fails on the tool spec", "Ask: *Show the CREATE AGENT error and fix the tool_resources section.*"),
-    ("Agent answers without numbers", "The semantic view must exist (Session 4). Run the Session 4 check."),
+    ("Agent answers without numbers", "The semantic view must exist (Session 3). Run the Session 3 check."),
     ("Agent never calls the UDF", "Ask it directly: *Use the FILL_RATE_RECOVERY tool for this.*"),
 ])
 

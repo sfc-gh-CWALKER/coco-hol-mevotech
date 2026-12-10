@@ -30,14 +30,14 @@ page = st.navigation(
             st.Page("app_pages/getting_started.py", title="Getting Started", icon=":material/rocket_launch:"),
             st.Page("app_pages/agenda.py", title="Agenda", icon=":material/calendar_today:"),
         ],
-        "Morning: CoCo, Data & ML": [
+        "Morning: CoCo, Data & Semantics": [
             st.Page("app_pages/session_01.py", title=_title(1, "CoCo, Skills & Plugins"), icon=":material/extension:"),
             st.Page("app_pages/session_02.py", title=_title(2, "Land & Prepare the Data"), icon=":material/database:"),
-            st.Page("app_pages/session_03.py", title=_title(3, "Notebooks, Python & ML"), icon=":material/science:"),
+            st.Page("app_pages/session_03.py", title=_title(3, "Semantic Views"), icon=":material/chat:"),
+            st.Page("app_pages/session_04.py", title=_title(4, "Cortex Search"), icon=":material/search:"),
         ],
-        "Afternoon: AI for the Business": [
-            st.Page("app_pages/session_04.py", title=_title(4, "Semantic Views"), icon=":material/chat:"),
-            st.Page("app_pages/session_05.py", title=_title(5, "Cortex Search"), icon=":material/search:"),
+        "Afternoon: ML & AI for the Business": [
+            st.Page("app_pages/session_05.py", title=_title(5, "Notebooks, Python & ML"), icon=":material/science:"),
             st.Page("app_pages/session_06.py", title=_title(6, "Cortex Agent"), icon=":material/smart_toy:"),
             st.Page("app_pages/session_07.py", title=_title(7, "CoWork + Governance"), icon=":material/group:"),
             st.Page("app_pages/session_08.py", title=_title(8, "Dashboards & Apps"), icon=":material/dashboard:"),

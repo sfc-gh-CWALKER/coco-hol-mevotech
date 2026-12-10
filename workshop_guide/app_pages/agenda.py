@@ -1,7 +1,7 @@
 import streamlit as st
 
 st.title("Workshop agenda")
-st.markdown("Wednesday, December 16, 2026: 9:00 AM to 4:00 PM. **Morning:** CoCo setup, then data ingestion, prep and ML. **Afternoon:** AI for the business. Each session is about 10 minutes of concepts, a short live demo, then hands-on.")
+st.markdown("Wednesday, December 16, 2026: 9:00 AM to 4:00 PM. **Morning:** CoCo setup, data ingestion and prep, then semantic views and search. **Afternoon:** ML with Michelle Li, then the agent, CoWork and apps. Each session is about 10 minutes of concepts, a short live demo, then hands-on.")
 
 AGENDA = [
     ("8:45 AM", "Arrival & Coffee", None, None),
@@ -9,10 +9,10 @@ AGENDA = [
     ("9:15 AM", "Session 1: CoCo Desktop, CoCo in Snowsight, Skills & Plugins", "60 min", "1"),
     ("10:15 AM", ":orange-badge[BREAK]", None, None),
     ("10:30 AM", "Session 2: Land and Prepare the Data (Bronze, Silver, Gold)", "30 min", "2"),
-    ("11:00 AM", "Session 3: Notebooks, Python, SQL & ML (with Michelle Li)", "60 min", "3"),
+    ("11:00 AM", "Session 3: Semantic Views, Ontology & Cortex Sense", "45 min", "3"),
+    ("11:45 AM", "Session 4: Cortex Search over contracts & case notes", "15 min", "4"),
     ("12:00 PM", ":orange-badge[LUNCH]", None, None),
-    ("1:00 PM", "Session 4: Semantic Views, Ontology & Cortex Sense", "45 min", "4"),
-    ("1:45 PM", "Session 5: Cortex Search over contracts & case notes", "15 min", "5"),
+    ("1:00 PM", "Session 5: Notebooks, Python, SQL & ML (with Michelle Li)", "60 min", "5"),
     ("2:00 PM", "Session 6: Cortex Agent", "30 min", "6"),
     ("2:30 PM", ":orange-badge[BREAK]", None, None),
     ("2:45 PM", "Session 7: CoWork for Finance & Supply Chain + Governance", "30 min", "7"),
@@ -53,7 +53,7 @@ st.markdown("##### Who's in the room")
 st.markdown("""
 - **Mevotech BI team** (developers, analysts, tech lead): hands-on all day
 - **Enterprise Architecture**: listening, architecture Q&A
-- **Snowflake**: Carson Walker (Solution Engineering), Shaw Liu (Account Executive) and Michelle Li (data scientist, Session 3)
+- **Snowflake**: Carson Walker (Solution Engineering), Shaw Liu (Account Executive) and Michelle Li (data scientist, Session 5)
 """)
 
 st.markdown("##### Location")

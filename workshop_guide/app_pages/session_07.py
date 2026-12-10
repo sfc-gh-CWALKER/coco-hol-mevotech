@@ -126,7 +126,7 @@ render_check("""Check Session 7, change nothing: SHOW MASKING POLICIES and ROW A
 render_presenter("""
 **Timing:** budget 30 min: Step 1 (10), the two-role moment (5), then 4 of the 8 questions. Step 4 is for fast finishers.
 
-**Watch out:** after this session, the row access policy also hides rows from some background jobs (for example the ML forecast trainer). Prompt 3.4 builds from Silver for the same reason.
+**Watch out:** after this session, the row access policy also hides rows from some background jobs (for example the ML forecast trainer). Prompt 5.4 builds from Silver for the same reason.
 """)
 
 render_key_concepts([
