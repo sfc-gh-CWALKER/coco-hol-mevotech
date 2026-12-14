@@ -104,7 +104,7 @@ with st.container(border=True):
     st.markdown("""**Before the first prompt (2 min)**
 1. Download the lab data: **[mevotech_fill_rate_data.zip](https://github.com/sfc-gh-cwalker/coco-hol-mevotech/raw/main/workshop_guide/data/mevotech_fill_rate_data.zip)** (right-click, *Save link as* if it opens as a page), and unzip it to `~/Downloads/mevotech_fill_rate_data/` (12 CSV files).
 2. Create an empty folder such as `~/mevotech-lab`. In **CoCo Desktop** choose **File, then Open Folder**, select it and click **Trust**. AGENTS.md, the skill and the `sql/` folder will be written here.
-3. Check the connection at the bottom of CoCo Desktop shows **your trial account** and role **ACCOUNTADMIN**.
+3. Check the connection at the bottom of CoCo Desktop shows **your trial account** and role **ACCOUNTADMIN**. Your Snowsight URL should contain **east-us.azure** (see Getting Started, Step 3).
 
 No Desktop? Use **CoCo in Snowsight** (Projects, Workspaces). Upload the 12 CSVs to the stage through **Catalog, then Database Explorer** after Prompt L1.0b creates it, and skip the file-based Steps 1 and 2 (watch a neighbour).""")
 
