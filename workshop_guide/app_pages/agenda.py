@@ -1,23 +1,19 @@
 import streamlit as st
 
 st.title("Workshop agenda")
-st.markdown("Wednesday, December 16, 2026: 9:00 AM to 4:00 PM. **Morning:** CoCo setup, data ingestion and prep, then semantic views and search. **Afternoon:** ML with Michelle Li, then the agent, CoWork and apps. Each session is about 10 minutes of concepts, a short live demo, then hands-on.")
+st.markdown("Wednesday, December 16, 2026: 9:00 AM to 4:00 PM. **Morning:** an hour of materials, then a 90-minute hands-on lab on CoCo, semantic views and agents. **Afternoon:** an hour on ML with Michelle Li, then a 60-minute hands-on lab on notebooks and forecasting, on the same data. The day closes with AI for BI.")
 
 AGENDA = [
     ("8:45 AM", "Arrival & Coffee", None, None),
     ("9:00 AM", "Welcome: Mevotech's north star, the fill-rate problem, setup check", None, None),
-    ("9:15 AM", "Session 1: CoCo Desktop, CoCo in Snowsight, Skills & Plugins", "60 min", "1"),
+    ("9:15 AM", "AI for the Data Platform Team: CoCo, skills, plugins, data engineering and semantic layers (materials)", "60 min", "M"),
     ("10:15 AM", ":orange-badge[BREAK]", None, None),
-    ("10:30 AM", "Session 2: Land and Prepare the Data (Bronze, Silver, Gold)", "30 min", "2"),
-    ("11:00 AM", "Session 3: Semantic Views, Ontology & Cortex Sense", "45 min", "3"),
-    ("11:45 AM", "Session 4: Cortex Search over contracts & case notes", "15 min", "4"),
+    ("10:30 AM", "Lab 1: Build the Fill-Rate Assistant (CoCo, skills, Gold, semantic view, search, agent, governance)", "90 min", "L1"),
     ("12:00 PM", ":orange-badge[LUNCH]", None, None),
-    ("1:00 PM", "Session 5: Notebooks, Python, SQL & ML (with Michelle Li)", "60 min", "5"),
-    ("2:00 PM", "Session 6: Cortex Agent", "30 min", "6"),
-    ("2:30 PM", ":orange-badge[BREAK]", None, None),
-    ("2:45 PM", "Session 7: CoWork for Finance & Supply Chain + Governance", "30 min", "7"),
-    ("3:15 PM", "Session 8: Dashboards & Apps (Snowflake Dashboards, Streamlit, App Runtime)", "30 min", "8"),
-    ("3:45 PM", "Wrap-up: Q&A, first pilot; if time, cost control and streams & tasks", "15 min", "S"),
+    ("1:00 PM", "ML in Snowflake with Michelle Li (materials and ML Studio demo)", "60 min", "M"),
+    ("2:00 PM", "Lab 2: Predict Next Quarter's Sales (notebook, forecast, test vs planners, plug into the agent)", "60 min", "L2"),
+    ("3:00 PM", "AI for BI: CoWork, Cortex Sense and Snowflake Dashboards (materials and demo)", "60 min", "M"),
+    ("4:00 PM", "Questions & next steps", None, None),
 ]
 
 for time, title, duration, session_num in AGENDA:

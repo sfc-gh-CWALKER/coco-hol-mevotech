@@ -6,8 +6,8 @@ st.markdown("A hands-on Snowflake day for the Mevotech BI team, built around the
 st.space("small")
 
 col1, col2, col3 = st.columns(3)
-col1.metric("Sessions", "8", help="Morning: CoCo, data, semantic views and search. Afternoon: ML, agent, CoWork and apps")
-col2.metric("Prompts", "26", help="Copy-and-paste prompts across all sessions")
+col1.metric("Hands-on labs", "2", help="Lab 1 (90 min): CoCo, semantic views, agent. Lab 2 (60 min): notebooks and ML forecasting")
+col2.metric("Lab prompts", "20", help="Copy-and-paste prompts across both labs")
 col3.metric("Duration", "Full day", help="9:00 AM to 4:00 PM")
 
 st.space("medium")
@@ -33,12 +33,12 @@ with st.container(border=True):
     st.markdown("""
 | # | Your ask | Where it's covered |
 |---|---|---|
-| 1 | CoWork for Finance and Supply Chain: top sales, MTD, YTD, with BI in control | Sessions 3, 6, 7 |
-| 2 | Notebooks with Python and SQL, with use cases by business area | Session 5 |
-| 3 | Skills for the BI team | Session 1 |
-| 4 | An ML model or agent on sales data (next quarter's sales) | Sessions 5, 6 |
-| 5 | Semantic views in more depth | Session 3 |
-| 6 | Data governance and cost control | Session 7; cost control at the end if time |
+| 1 | CoWork for Finance and Supply Chain: top sales, MTD, YTD, with BI in control | Lab 1, Steps 4, 6, 7 |
+| 2 | Notebooks with Python and SQL, with use cases by business area | Lab 2, Steps 0 to 2 |
+| 3 | Skills for the BI team | Lab 1, Steps 1 and 2 |
+| 4 | An ML model or agent on sales data (next quarter's sales) | Lab 2, Steps 3 to 7 |
+| 5 | Semantic views in more depth | Lab 1, Step 4 |
+| 6 | Data governance and cost control | Lab 1, Step 7; cost control at the end if time |
 """)
 
 st.markdown("#### 3. The day, end to end")
@@ -47,24 +47,18 @@ with st.container(border=True):
 **ERP and Salesforce files → Bronze → Silver and Gold**, then Gold feeds two branches:
 **Notebook: root cause, risk and ML forecast**, and **Semantic view → Search + Agent → CoWork → Dashboard and app**.
 
-**1. CoCo, Skills & Plugins** (9:15): tour CoCo Desktop and CoCo in Snowsight, then set up the team's AGENTS.md, a standards skill, a safety hook and a review agent, used all day.
+**9:15 Materials: AI for the data platform team.** CoCo, skills and plugins, data engineering, semantic layers.
 
-**2. Land & Prepare** (10:30): land raw ERP and Salesforce extracts in Bronze, then build Silver and Gold fill-rate tables to your standards.
+**10:30 Lab 1: Build the Fill-Rate Assistant (90 min).** Team AGENTS.md, a standards skill and a safety-hook plugin; Gold fill-rate tables built with the skill; a semantic view with synonyms and verified queries; search over contracts and case notes; an agent; and masking and row access so Finance and Supply Chain get different answers to the same CoWork question.
 
-**3. Semantic Views, Ontology & Cortex Sense** (11:00): fill rate, penalty exposure, MTD/YTD and top sales defined once.
+**1:00 Materials: ML in Snowflake with Michelle Li.** The ML lifecycle, notebooks, ML Studio.
 
-**4. Cortex Search** (11:45): search over contracts, case notes and supplier delay reports.
+**2:00 Lab 2: Predict Next Quarter's Sales (60 min).** A notebook on the same Gold data: fill-rate trend and root cause, then a forecast tested against the planners' Excel forecast, combined with it, saved to Gold and added to the morning's agent.
 
-**5. Notebooks, Python & ML** (1:00, with Michelle Li): Supply Chain root cause and at-risk SKUs, Finance customer risk, and a next-quarter sales forecast.
+**3:00 Materials and demo: AI for BI.** CoWork, Cortex Sense and Snowflake Dashboards on what you built.
 
-**6. Cortex Agent** (2:00): one agent for "what", "why" and "what can we do".
-
-**7. CoWork + Governance** (2:45): Finance and Supply Chain ask the same question and see only what their role allows.
-
-**8. Dashboards & Apps** (3:15): a Snowflake Dashboard in CoWork, a Streamlit command center, and a look at App Runtime.
-
-**Format:** every session starts with a short set of materials, then moves straight into hands-on, with numbered prompts you copy into CoCo.
-Every session builds on the one before, so run them in order; each has a catch-up prompt if you fall behind.
+**Format:** an hour of materials, then a hands-on lab, twice. In the labs you copy numbered prompts into CoCo.
+Lab 2 builds on Lab 1, and every lab step shows the quickstart it's based on. The numbered session pages under **Reference modules** go deeper on each topic.
 """)
 
 st.markdown("#### 4. What we're hoping to show")
