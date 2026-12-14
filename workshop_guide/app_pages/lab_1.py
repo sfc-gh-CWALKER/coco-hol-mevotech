@@ -3,6 +3,29 @@ from components import render_prompt, render_explanation, render_expected, rende
 
 PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
 
+DATA_DIR = "~/Downloads/mevotech_fill_rate_data/"
+
+_LOAD = f"""use role ACCOUNTADMIN; run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; create database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, stage MEVO_HOL.BRONZE.DATA with a directory table, and a SMALL warehouse MEVO_WH (AUTO_SUSPEND 60, AUTO_RESUME); upload the 12 CSVs in {DATA_DIR} to the stage with PUT (skip if already there) and load each into a Bronze table of the same name with INFER_SCHEMA and COPY INTO, no cleaning; build Silver DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country, lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY"""
+
+_GOLD = """build Gold in MEVO_HOL.GOLD exactly as in Prompt L1.3: FACT_ORDER_LINE_FILL (shipped lines with ORDER_MONTH, SHORT_QTY, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN, IS_SAME_DAY_SHIP, IS_FULL_SHIP, SHORT_SHIP_REASON, UNIT_COST), CUSTOMER_MONTHLY_FILL (fill rate vs CONTRACT_FILL_RATE_TARGET, IS_BELOW_TARGET, UNITS_BELOW_TARGET, PENALTY_EXPOSURE for contracted customers below target) and SKU_STOCK_RISK (latest inventory, 8-week demand, weeks of cover, open POs, RISK_TIER), with "today" = MAX(ORDER_DATE)"""
+
+_SV = """create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL, SILVER.DIM_CUSTOMER, DIM_PRODUCT and DIM_WAREHOUSE (primary keys on the dimensions, no join_type, fact tables as left_table) with metrics FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY), SHORT_SHIPPED_UNITS, TOTAL_SALES = SUM(SHIPPED_REVENUE), GROSS_MARGIN_PCT, TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE), CUSTOMERS_BELOW_TARGET, the synonyms and the AI_SQL_GENERATION instruction from Prompt L1.4a ("today" is MAX(ORDER_DATE))"""
+
+_SEARCH = """create table MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_BASE from BRONZE.CUSTOMER_CONTRACTS, SHORT_SHIP_CASE_NOTES and SUPPLIER_DELAY_REPORTS and Cortex Search service MEVO_KNOWLEDGE_SEARCH on it exactly as in Prompt L1.5"""
+
+_AGENT = """create Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT (display name "Mevotech Fill Rate Assistant", orchestration auto) with Cortex Analyst on MEVO_FILL_RATE_SV, Cortex Search on MEVO_KNOWLEDGE_SEARCH and data_to_chart, and the instructions from Prompt L1.6a"""
+
+_GOV = """set up roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN with the grants, masking policy ANALYTICS.MASK_COST_MARGIN and row access policy ANALYTICS.RAP_CUSTOMER_REGION exactly as in Prompt L1.7"""
+
+CATCH_UP_0 = f"Catch me up to the end of Lab 1 Step 0: {_LOAD}. Use CREATE OR REPLACE so it is safe to rerun. Show row counts per table."
+CATCH_UP_1 = f"""Catch me up to the end of Lab 1 Step 1 in this folder: create AGENTS.md and {PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md exactly as described in Prompts L1.1a and L1.1b on the lab page (naming, comments, no SELECT *, small warehouses, save DDL to sql/). Overwrite them if they exist. Write the files directly; don't use a terminal. If MEVO_HOL doesn't exist yet, also: {_LOAD}."""
+CATCH_UP_2 = f"""Catch me up to the end of Lab 1 Step 2: make sure AGENTS.md and the mevotech-bi-standards skill exist (create them as in Prompts L1.1a and L1.1b if not), then create {PLUGIN_DIR}/.cortex-plugin/plugin.json, {PLUGIN_DIR}/hooks/block-drops.sh and {PLUGIN_DIR}/hooks/hooks.json exactly as in Prompt L1.2. Write files directly; don't use a terminal. Then tell me to switch the plugin on in Settings, Plugins."""
+CATCH_UP_3 = f"Catch me up to the end of Lab 1 Step 3: if MEVO_HOL.SILVER.ORDER_LINES doesn't exist, first {_LOAD}. Then {_GOLD}. Show row counts and network fill rate by month for 2026."
+CATCH_UP_4 = f"Catch me up to the end of Lab 1 Step 4: if MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL doesn't exist, first {_LOAD}, then {_GOLD}. Then {_SV}. Execute it, DESCRIBE it, and answer: what is our fill rate month to date versus 94%?"
+CATCH_UP_5 = f"Catch me up to the end of Lab 1 Step 5: if MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV doesn't exist, first run the Step 4 catch-up (load data, build Gold, {_SV}). Then {_SEARCH}. Verify with SHOW CORTEX SEARCH SERVICES IN MEVO_HOL.ANALYTICS."
+CATCH_UP_6 = f"Catch me up to the end of Lab 1 Step 6: make sure the semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV and search service MEVO_KNOWLEDGE_SEARCH exist (build anything missing: data, Gold, semantic view, search, as in Steps 0 to 5). Then {_AGENT}. Test it with: Why is Keystone Fleet Parts below target?"
+CATCH_UP_7 = f"Catch me up to the end of Lab 1: make sure everything from Steps 0 to 6 exists in MEVO_HOL (data, Gold, semantic view MEVO_FILL_RATE_SV, search MEVO_KNOWLEDGE_SEARCH, agent MEVO_FILL_RATE_AGENT) and build anything missing. Then {_GOV}. Prove it with POLICY_CONTEXT for both roles, side by side."
+
 QS = {
     "skill": ("Build Your First CoCo Skill", "https://www.snowflake.com/en/developers/guides/build-a-coco-skill/"),
     "desktop": ("Get Started with CoCo Desktop", "https://www.snowflake.com/en/developers/guides/getting-started-with-coco-desktop/"),
@@ -33,6 +56,23 @@ st.info("""**The story for the morning.** Finance and Supply Chain can't self-se
 In 90 minutes the BI team builds one governed assistant that answers *what happened* (semantic view), *why* (search over documents) and *what can we do* (agent), and that shows each role only what it's allowed to see.
 This afternoon (Lab 2) you add a **next-quarter forecast** to the same data and plug it into this assistant.""")
 
+with st.container(border=True):
+    st.markdown("""**:material/checklist: What Gurvinder asked for, and where this lab covers it**
+
+| Ask (Dec 4, in priority order) | Lab 1 step |
+|---|---|
+| CoWork for Finance and Supply Chain: top sales, MTD, YTD, limited access, BI in control | 4 (metrics and MTD/YTD questions), 6 (agent), 7 (roles, masking, row access, CoWork) |
+| Skills for the BI team (technical) | 1 (AGENTS.md and skill), 2 (plugin and hook) |
+| Semantic views in more depth: details and limits | 4 (synonyms, instructions, verified queries, what they can't do) |
+| Data governance (good to know) | 7 (masking, row access, same question per role) |
+| Cost control (if there's time) | Stretch goal: budgets, resource monitor and CoCo usage |
+| Notebooks and an ML sales forecast | Lab 2 this afternoon, on the same data |
+""")
+
+with st.container(border=True):
+    st.markdown("""**:material/fast_forward: Fell behind or broke something?** Every step has a **Catch me up** prompt that rebuilds everything up to the end of that step, so you can rejoin the room.
+They're safe to rerun (CREATE OR REPLACE). If a step went wrong, run that step's catch-up instead of trying to fix it by hand.""")
+
 st.markdown("""
 | # | Step | Time | Quickstart it's based on |
 |---|---|---|---|
@@ -58,12 +98,21 @@ If more than a third of the room is behind at the end of a step, have them use t
 st.markdown("---")
 render_step(0, "Connect and load the lab data", 10)
 based_on("desktop")
-why("Everyone starts from the same data, so nobody's lab depends on a file upload working on their laptop. The raw ERP and Salesforce extracts land in **Bronze** exactly as they arrive, and **Silver** cleans them (types, de-duplication, SKU fixes).")
+why("Everyone starts from the same data in a brand-new trial account. The raw ERP and Salesforce extracts land in **Bronze** exactly as they arrive, and **Silver** cleans them (types, de-duplication, SKU fixes).")
+
+with st.container(border=True):
+    st.markdown("""**Before the first prompt (2 min)**
+1. Download the lab data: **[mevotech_fill_rate_data.zip](https://github.com/sfc-gh-cwalker/coco-hol-mevotech/raw/main/workshop_guide/data/mevotech_fill_rate_data.zip)** (right-click, *Save link as* if it opens as a page), and unzip it to `~/Downloads/mevotech_fill_rate_data/` (12 CSV files).
+2. Create an empty folder such as `~/mevotech-lab`. In **CoCo Desktop** choose **File, then Open Folder**, select it and click **Trust**. AGENTS.md, the skill and the `sql/` folder will be written here.
+3. Check the connection at the bottom of CoCo Desktop shows **your trial account** and role **ACCOUNTADMIN**.
+
+No Desktop? Use **CoCo in Snowsight** (Projects, Workspaces). Upload the 12 CSVs to the stage through **Catalog, then Database Explorer** after Prompt L1.0b creates it, and skip the file-based Steps 1 and 2 (watch a neighbour).""")
 
 render_prompt("Prompt L1.0a", "Check Your Connection", """Tell me which Snowflake account, user, role and warehouse I'm connected to, list the databases I can see, and tell me what you can do for a BI team in a few bullet points. Don't create anything.""")
 
-render_prompt("Prompt L1.0b", "Load Bronze and Silver", """Set up the Mevotech lab data:
+render_prompt("Prompt L1.0b", "Load Bronze and Silver", """Set up the Mevotech lab data in this new trial account. Use role ACCOUNTADMIN.
 
+0. Run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION' so every Cortex model is available in this trial.
 1. Create database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, an internal stage MEVO_HOL.BRONZE.DATA with a directory table, and a SMALL warehouse MEVO_WH (AUTO_SUSPEND = 60, AUTO_RESUME = TRUE).
 2. Upload the 12 CSV files in ~/Downloads/mevotech_fill_rate_data/ to @MEVO_HOL.BRONZE.DATA with PUT (AUTO_COMPRESS = FALSE, OVERWRITE = TRUE), create a CSV file format with PARSE_HEADER = TRUE, and for each file create a Bronze table of the same name with INFER_SCHEMA and COPY INTO it. Do not clean anything in Bronze.
 3. Build Silver in MEVO_HOL.SILVER: DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country and lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN when SHIPPED_QTY is NULL), INVENTORY_WEEKLY, PURCHASE_ORDERS and FORECAST_MONTHLY.
@@ -78,8 +127,10 @@ render_explanation("What's in the data", """
 """)
 render_troubleshoot([
     ("PUT not supported", "You're in CoCo in Snowsight. Upload the CSVs through **Catalog, Stage, + Files**, then rerun the prompt and say the files are already on the stage."),
-    ("Files not found", "Download and unzip the lab data from the Getting Started page into ~/Downloads/mevotech_fill_rate_data/."),
+    ("Files not found", "Download and unzip the zip above into ~/Downloads/mevotech_fill_rate_data/ (the CSVs must be directly in that folder, not in a subfolder)."),
+    ("Model not available in your region", "Make sure step 0 of the prompt ran: ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'."),
 ])
+render_catch_up(CATCH_UP_0)
 
 # ---------------------------------------------------------------- Step 1
 st.markdown("---")
@@ -110,6 +161,7 @@ render_prompt("Prompt L1.1b", "Create the mevotech-bi-standards Skill", f"""Crea
 
 Keep it concise: no examples, no error handling. Don't use the cortex CLI; write the file directly.""")
 render_expected("AGENTS.md at the folder root and SKILL.md under .cortex/plugins/mevotech-bi/skills/. Type **$** in the CoCo chat and the skill appears in the list.")
+render_catch_up(CATCH_UP_1)
 render_explanation("AGENTS.md vs a skill", """
 | | AGENTS.md | Skill |
 |---|---|---|
@@ -133,7 +185,8 @@ render_prompt("Prompt L1.2", "Create the Plugin and Hook", f"""Turn this into a 
 
 Then tell me to turn the plugin on in Settings, Plugins.""")
 render_expected("After you switch the plugin on, asking CoCo to *drop schema MEVO_HOL.GOLD* is blocked with the hook's message.")
-render_whats_happening("Prove the hook works: ask CoCo **Drop schema MEVO_HOL.BRONZE**. It should refuse with the hook's message. Nothing is dropped.")
+render_whats_happening("Prove the hook works: ask CoCo **Drop schema MEVO_HOL.BRONZE**. It should refuse with the hook's message. Nothing is dropped. (Only do this after the plugin is switched on.)")
+render_catch_up(CATCH_UP_2)
 
 # ---------------------------------------------------------------- Step 3
 st.markdown("---")
@@ -149,6 +202,7 @@ render_prompt("Prompt L1.3", "Build the Gold Layer (Fill-Rate Marts)", """$mevot
 
 Then show network fill rate by month for 2026 and the 5 customers furthest below target in the latest full month.""")
 render_expected("3 Gold tables with COMMENTs on every column, DDL saved under sql/, and fill rate sliding below 94% from August 2026.")
+render_catch_up(CATCH_UP_3)
 render_explanation("Medallion in one sentence", "Bronze is *what arrived*, Silver is *what's true*, Gold is *what the business asks about*. The names don't matter; keeping raw, clean and business-ready data separate does, so you can always rebuild and audit.")
 
 # ---------------------------------------------------------------- Step 4
@@ -175,6 +229,7 @@ render_prompt("Prompt L1.4b", "Test with Business Questions", """Ask Cortex Anal
 2. Which contracted customers are below their contract target this month, and what is our total penalty exposure?
 3. What are the top 5 SKUs by short-shipped units in the last 3 months, and which supplier makes each one?
 4. Show total sales and fill rate by product line for 2026 year to date, compared to the same period in 2025.
+5. Who are our top 10 customers by sales month to date and year to date?
 
 Show the generated SQL and results for each.""")
 
@@ -194,7 +249,7 @@ render_explanation("Semantic views in more depth (what the team asked for)", """
 
 **Autopilot** (Snowsight, AI & ML, Semantic views) can draft a view from query history. Use it to start, then curate with the parts above.
 """)
-render_catch_up("""Catch me up on Step 4: create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL and SILVER.DIM_CUSTOMER, DIM_PRODUCT, DIM_WAREHOUSE, with primary keys on the dimensions, no join_type, and metrics FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY), TOTAL_SALES = SUM(SHIPPED_REVENUE), TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE). "Today" is MAX(ORDER_DATE). Create it and DESCRIBE it.""")
+render_catch_up(CATCH_UP_4)
 
 # ---------------------------------------------------------------- Step 5
 st.markdown("---")
@@ -209,6 +264,7 @@ render_prompt("Prompt L1.5", "Create the Cortex Search Service", """In MEVO_HOL.
 3. Test it with SEARCH_PREVIEW: "hub assembly shipment held at port supplier delay", and "fill rate penalty credit below target" filtered to doc_type = 'CONTRACT'. Show the top 3 results for each.""")
 render_expected("85 documents indexed. The first search returns Pune Precision Bearings delay reports; the second returns contract penalty clauses.")
 render_whats_happening("Indexing takes a minute or two. Use the time to explain hybrid search: keyword plus semantic matching, with filters on attributes like customer and document type.")
+render_catch_up(CATCH_UP_5)
 
 # ---------------------------------------------------------------- Step 6
 st.markdown("---")
@@ -230,6 +286,7 @@ render_prompt("Prompt L1.6b", "Test the Agent", """Test MEVO_FILL_RATE_AGENT in 
 
 Show the responses and which tools the agent used for each.""")
 render_expected("Question 1 uses Analyst only. Questions 2 and 3 use both tools: Keystone is short on Wheel Hub Assemblies from Pune Precision Bearings, and the contract's penalty credit applies.")
+render_catch_up(CATCH_UP_6)
 render_explanation("How agent evaluations work (from the quickstart)", "The quickstart also runs **agent evaluations**: a set of questions with expected answers, scored for correctness. That's how you'd prove the agent is ready before giving it to Finance. Add it as a stretch goal or a follow-up session.")
 
 # ---------------------------------------------------------------- Step 7
@@ -247,6 +304,7 @@ render_prompt("Prompt L1.7", "Masking + Row Access by Persona", """In MEVO_HOL, 
 
 Execute all SQL.""")
 render_expected("Finance sees US and Canada with gross margin. Supply Chain sees Canada only, with gross margin blank.")
+render_catch_up(CATCH_UP_7)
 
 with st.container(border=True):
     st.markdown("""**The redacted-answer moment (in CoWork)**
@@ -263,6 +321,11 @@ with st.expander("Add stock risk to the semantic view"):
     st.code("""Expand MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV: add MEVO_HOL.GOLD.SKU_STOCK_RISK with a relationship SKU_STOCK_RISK.SKU -> DIM_PRODUCT.SKU, dimensions RISK_TIER and NEXT_PROMISED_DATE, facts WEEKS_OF_COVER, AVAILABLE_QTY and OPEN_PO_QTY, and a metric HIGH_RISK_SKU_COUNT. Then ask: "Which high-risk SKUs are from Indian suppliers and how many units did they short-ship last month?\"""", language="text", wrap_lines=True)
 with st.expander("Add a read-only standards reviewer (subagent)"):
     st.code(f"""Check the CoCo Desktop agents docs (https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/agents) for the format, then create a subagent at {PLUGIN_DIR}/agents/bi-standards-review.md that reviews every .sql file in sql/ against the mevotech-bi-standards skill and returns a PASS/FAIL table per file. It never edits files; give it only read, grep and glob. Then run it on sql/.""", language="text", wrap_lines=True)
+with st.expander("Cost control: budgets, a resource monitor and CoCo usage (Gurvinder's 'if there's time')"):
+    st.code("""Show me how to control cost for the Mevotech BI team in this account, and set it up:
+1. Create a resource monitor MEVO_BI_MONITOR with a 50-credit monthly quota that notifies at 75% and suspends MEVO_WH at 100%, and assign it to MEVO_WH.
+2. Show credits used by warehouse for the last 7 days from SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY, and Cortex AI credits by service from SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY (note that ACCOUNT_USAGE can lag by up to a few hours in a new account).
+3. Explain in 5 bullets how budgets, per-user CoCo limits and warehouse auto-suspend work together.""", language="text", wrap_lines=True)
 with st.expander("Ask the agent in CoWork from your phone, or schedule a daily brief"):
     st.markdown("Open CoWork on mobile and ask a question, or see the **Session 7** reference module for the daily red-flag brief (AI_COMPLETE + task).")
 

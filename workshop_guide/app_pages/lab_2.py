@@ -1,5 +1,5 @@
 import streamlit as st
-from components import render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_presenter, render_whats_happening, render_step
+from components import render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
 
 QS = {
     "ingest": ("Data Ingestion, Transformation & Delivery with CoCo", "https://www.snowflake.com/en/developers/guides/data-ingestion-transformation-delivery-coco/"),
@@ -11,6 +11,22 @@ QS = {
     "agents": ("Building AI Agents with CoCo and CoWork", "https://www.snowflake.com/en/developers/guides/building-ai-agents-with-cortex-code-and-cowork/"),
 }
 DOCS = "https://docs.snowflake.com/en/user-guide/ml-functions/forecasting"
+
+RESET = """Get my trial account ready for Lab 2, building anything that's missing (safe to rerun):
+1. Use role ACCOUNTADMIN. If database MEVO_HOL or table MEVO_HOL.SILVER.ORDER_LINES doesn't exist: create MEVO_HOL (schemas BRONZE, SILVER, GOLD, ANALYTICS), a SMALL warehouse MEVO_WH (AUTO_SUSPEND 60), stage MEVO_HOL.BRONZE.DATA, upload the 12 CSVs in ~/Downloads/mevotech_fill_rate_data/ with PUT, load each into a Bronze table with INFER_SCHEMA and COPY INTO, then build Silver DIM_CUSTOMER (with REGION), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name and country), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS and FORECAST_MONTHLY.
+2. If MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL doesn't exist, build it: one row per shipped order line with ORDER_MONTH, ORDERED_QTY, SHIPPED_QTY, SHORT_QTY, UNIT_PRICE, UNIT_COST, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN, SHORT_SHIP_REASON, joined to DIM_PRODUCT.
+3. Show row counts for SILVER.ORDER_LINES, SILVER.FORECAST_MONTHLY and GOLD.FACT_ORDER_LINE_FILL."""
+
+_SERIES = "create view MEVO_HOL.GOLD.MONTHLY_SALES_BY_LINE (PRODUCT_LINE, MONTH = DATE_TRUNC('month', ORDER_DATE)::TIMESTAMP_NTZ, ORDERED_VALUE = SUM(ORDERED_QTY * UNIT_PRICE) from SILVER.ORDER_LINES joined to SILVER.DIM_PRODUCT, excluding the latest partial month) and MEVO_HOL.GOLD.MONTHLY_SALES_TRAIN (all but the last 3 months)"
+_BACKTEST = "train SNOWFLAKE.ML.FORECAST MEVO_HOL.GOLD.SALES_BACKTEST_MODEL(INPUT_DATA => TABLE(MEVO_HOL.GOLD.MONTHLY_SALES_TRAIN), SERIES_COLNAME => 'PRODUCT_LINE', TIMESTAMP_COLNAME => 'MONTH', TARGET_COLNAME => 'ORDERED_VALUE') and save CREATE OR REPLACE TABLE MEVO_HOL.GOLD.SALES_BACKTEST AS SELECT * FROM TABLE(MEVO_HOL.GOLD.SALES_BACKTEST_MODEL!FORECAST(FORECASTING_PERIODS => 3, CONFIG_OBJECT => {'prediction_interval': 0.9}))"
+_PLAN = "create view MEVO_HOL.GOLD.MONTHLY_SALES_WITH_PLAN (PRODUCT_LINE, MONTH, ORDERED_VALUE, PLANNER_VALUE = SUM(FORECAST_QTY * LIST_PRICE) from SILVER.FORECAST_MONTHLY joined to DIM_PRODUCT, inner-joined on PRODUCT_LINE and MONTH), train SNOWFLAKE.ML.FORECAST MEVO_HOL.GOLD.SALES_PLAN_MODEL on all but its last 3 months, forecast the last 3 months with INPUT_DATA => TABLE(<view of PRODUCT_LINE, MONTH, PLANNER_VALUE for those months>), SERIES_COLNAME => 'PRODUCT_LINE', TIMESTAMP_COLNAME => 'MONTH', and save it to MEVO_HOL.GOLD.SALES_PLAN_BACKTEST"
+_FINAL = "train MEVO_HOL.GOLD.SALES_FORECAST_MODEL on all of MONTHLY_SALES_WITH_PLAN, forecast every planner month after the last month of actuals (Dec 2026 to Mar 2027) with a 90% interval, and save it as MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR (PRODUCT_LINE, FORECAST_MONTH, FORECAST_VALUE, LOWER_BOUND, UPPER_BOUND)"
+
+CU_3 = f"Catch me up to the end of Lab 2 Step 3 (use ACCOUNTADMIN): {_SERIES}; then {_BACKTEST}. Show the forecast rows."
+CU_4 = f"Catch me up to the end of Lab 2 Step 4: if MEVO_HOL.GOLD.SALES_BACKTEST doesn't exist, first {_SERIES} and {_BACKTEST}. Then show MAPE per product line for the ML backtest and for the planner forecast (SUM(FORECAST_QTY * LIST_PRICE) from SILVER.FORECAST_MONTHLY) against actuals for the 3 holdout months, side by side."
+CU_5 = f"Catch me up to the end of Lab 2 Step 5: if MEVO_HOL.GOLD.MONTHLY_SALES_BY_LINE doesn't exist, first {_SERIES} and {_BACKTEST}. Then {_PLAN}. Show MAPE for ML only, ML + planner and planner only, per product line."
+CU_6 = f"Catch me up to the end of Lab 2 Step 6: if MEVO_HOL.GOLD.MONTHLY_SALES_WITH_PLAN doesn't exist, first create it as described in Step 5. Then {_FINAL}. Show the Q1 2027 total by product line."
+CU_7 = f"Catch me up to the end of Lab 2: make sure MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR exists (if not: {_FINAL}, building MONTHLY_SALES_WITH_PLAN first if needed). If semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV or agent MEVO_FILL_RATE_AGENT is missing, run Lab 1's Step 6 catch-up first. Then do Prompt L2.7."
 
 
 def based_on(*keys):
@@ -30,6 +46,22 @@ c2.markdown(":material/construction: **Building:** a FILL_RATE_ANALYTICS noteboo
 st.info("""**The story for the afternoon.** This morning you built governed Gold data and an assistant that explains the past. Finance's question is *how much will we sell next quarter?*, and today planners answer it in Excel.
 In this lab you analyse fill rate in a notebook, train a forecast in one SQL call, **test it fairly against the planners' Excel forecast**, combine the two, and hand the result to this morning's agent.
 Same database (MEVO_HOL), same tables, same semantic view.""")
+
+with st.container(border=True):
+    st.markdown("""**:material/checklist: What Gurvinder asked for, and where this lab covers it**
+
+| Ask | Lab 2 step |
+|---|---|
+| Notebooks with Python and SQL | 0 to 2 (SQL and Python cells side by side) |
+| Use cases by business area | 2 (Supply Chain: root cause by reason, line, supplier), 4 to 6 (Finance: next-quarter sales); more ideas in the Session 5 reference module |
+| An ML model on sales data: next quarter's sales | 3 to 6 (train, test on a held-out quarter, beat or join the planners, forecast Q1 2027) |
+| An agent on sales data | 7 (the morning's agent answers questions about the forecast) |
+""")
+
+with st.container(border=True):
+    st.markdown("**:material/restart_alt: Lab 1 didn't finish, or this is a fresh account?** Run this first. It builds only what Lab 2 needs (data, Silver and the Gold fact table) and skips anything that already exists.")
+    st.code(RESET, language="text", wrap_lines=True)
+    st.caption("Every step below also has its own **Catch me up** prompt.")
 
 st.markdown("""
 | # | Step | Time | Quickstart it's based on |
@@ -131,6 +163,7 @@ render_troubleshoot([
     ("Unknown function or syntax with SYSTEM$REFERENCE", "The older quickstarts use SYSTEM$REFERENCE. The current syntax is INPUT_DATA => TABLE(view_name)."),
     ("A cell fails on a missing package", "Ask CoCo to use only pandas and matplotlib, which ship with notebooks."),
 ])
+render_catch_up(CU_3)
 
 # ---------------------------------------------------------------- Step 4
 st.markdown("---")
@@ -152,6 +185,7 @@ render_explanation("Reading the metrics", """
 - **COVERAGE_INTERVAL:** how often actuals fell inside the prediction band. Low coverage means the band is too narrow.
 
 An honest result here (planners win on most lines) is a good thing: it sets up the next step.""")
+render_catch_up(CU_4)
 
 # ---------------------------------------------------------------- Step 5
 st.markdown("---")
@@ -172,6 +206,7 @@ render_explanation("What you just did", """This is the pattern for demand planni
 - More features: open PO quantity, supplier lead time, promotions, price changes.
 - Per-SKU forecasts for the top 50 SKUs (SERIES_COLNAME on SKU).
 - Retrain weekly with a task (see the stretch goals).""")
+render_catch_up(CU_5)
 
 # ---------------------------------------------------------------- Step 6
 st.markdown("---")
@@ -188,6 +223,7 @@ render_prompt("Prompt L2.6", "Final Model and Q1 2027 Forecast", """Add a final 
 Run all cells.""")
 render_expected("SALES_FORECAST_NEXT_QTR with 28 rows (7 lines x 4 months). Control Arms leads Q1 2027 at about $3.6M.")
 render_explanation("Talk track: read the forecast critically", "Some lines (Wheel Hub, TTX) come out well below recent quarters because the planners' future numbers pull them down. Ask the room: *is that a real planned reduction, or a stale Excel tab?* That conversation is exactly why the forecast belongs in governed data that everyone can see.")
+render_catch_up(CU_6)
 
 # ---------------------------------------------------------------- Step 7
 st.markdown("---")
@@ -200,6 +236,7 @@ render_prompt("Prompt L2.7", "Add the Forecast to the Semantic View and Ask the 
 
 Show the answers and the tools used.""")
 render_expected("The agent answers the forecast question from the new table, then combines forecast, fill rate and stock risk in one answer. Try the same question in CoWork as MEVO_FINANCE.")
+render_catch_up(CU_7)
 
 # ---------------------------------------------------------------- Stretch
 st.markdown("---")
