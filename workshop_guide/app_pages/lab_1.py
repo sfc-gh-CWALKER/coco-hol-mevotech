@@ -18,8 +18,8 @@ _AGENT = """create Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT (display
 _GOV = """set up roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN with the grants, masking policy ANALYTICS.MASK_COST_MARGIN and row access policy ANALYTICS.RAP_CUSTOMER_REGION exactly as in Prompt L1.7, detaching any existing policies first so it is safe to rerun"""
 
 CATCH_UP_0 = f"Catch me up to the end of Lab 1 Step 0: {_LOAD}. Use CREATE OR REPLACE so it is safe to rerun. Show row counts per table."
-CATCH_UP_1 = f"""Catch me up to the end of Lab 1 Step 1 in this folder: create AGENTS.md and {PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md exactly as described in Prompts L1.1a and L1.1b on the lab page (naming, comments, no SELECT *, small warehouses, save DDL to sql/). Overwrite them if they exist. Write the files directly; don't use a terminal. If MEVO_HOL doesn't exist yet, also: {_LOAD}."""
-CATCH_UP_2 = f"""Catch me up to the end of Lab 1 Step 2: make sure AGENTS.md and the mevotech-bi-standards skill exist (create them as in Prompts L1.1a and L1.1b if not), then create {PLUGIN_DIR}/.cortex-plugin/plugin.json, {PLUGIN_DIR}/hooks/block-drops.sh and {PLUGIN_DIR}/hooks/hooks.json exactly as in Prompt L1.2. Write files directly; don't use a terminal. Then tell me to switch the plugin on in Settings, Plugins."""
+CATCH_UP_1 = f"""Catch me up to the end of Lab 1 Step 1 in this folder: create AGENTS.md, {PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md and the manifest {PLUGIN_DIR}/.cortex-plugin/plugin.json (name mevotech-bi, version 1.0.0, skills ["skills"]) exactly as described in Prompts L1.1a and L1.1b on the lab page (naming, comments, no SELECT *, small warehouses, save DDL to sql/). Overwrite them if they exist. Write the files directly; don't use a terminal. If MEVO_HOL doesn't exist yet, also: {_LOAD}."""
+CATCH_UP_2 = f"""Catch me up to the end of Lab 1 Step 2: make sure AGENTS.md and the mevotech-bi-standards skill exist (create them as in Prompts L1.1a and L1.1b if not), then create {PLUGIN_DIR}/.cortex-plugin/plugin.json, {PLUGIN_DIR}/hooks/block-drops.sh and {PLUGIN_DIR}/hooks/hooks.json exactly as in Prompt L1.2. Write files directly; don't use a terminal. Then tell me to check the plugin is on in Agent Settings, Plugins, and click refresh."""
 CATCH_UP_3 = f"Catch me up to the end of Lab 1 Step 3: if MEVO_HOL.SILVER.ORDER_LINES doesn't exist, first {_LOAD}. Then {_GOLD}. Show row counts and network fill rate by month for 2026."
 CATCH_UP_4 = f"Catch me up to the end of Lab 1 Step 4: if MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL doesn't exist, first {_LOAD}, then {_GOLD}. Then {_SV}. Execute it, DESCRIBE it, and answer: what is our fill rate month to date versus 94%?"
 CATCH_UP_5 = f"Catch me up to the end of Lab 1 Step 5: if MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV doesn't exist, first run the Step 4 catch-up (load data, build Gold, {_SV}). Then {_SEARCH}. Verify with SHOW CORTEX SEARCH SERVICES IN MEVO_HOL.ANALYTICS."
@@ -228,8 +228,18 @@ render_prompt("Prompt L1.1b", "Create the mevotech-bi-standards Skill", f"""Crea
 2. Write the SQL so it is safe to rerun (CREATE OR REPLACE for tables and views, IF NOT EXISTS for databases, schemas and warehouses), save it to sql/, and execute it.
 3. Report a checklist: naming, comments, warehouse settings, no SELECT *.
 
-Keep it concise: no examples, no error handling. Don't use the cortex CLI; write the file directly.""")
-render_expected("AGENTS.md at the folder root and SKILL.md under .cortex/plugins/mevotech-bi/skills/. Type **$** in the CoCo chat and the skill appears in the list.")
+Keep it concise: no examples, no error handling.
+
+CoCo only discovers skills inside a plugin that has a manifest, so also create (or overwrite) {PLUGIN_DIR}/.cortex-plugin/plugin.json with: name "mevotech-bi", version "1.0.0", description "Mevotech BI standards", skills ["skills"].
+
+Don't use the cortex CLI or a terminal; write the files directly.""")
+render_expected("AGENTS.md at the folder root, plus `.cortex/plugins/mevotech-bi/` containing `.cortex-plugin/plugin.json` and `skills/mevotech-bi-standards/SKILL.md`.")
+with st.container(border=True):
+    st.markdown("""**:material/visibility: Check the skill shows up (1 min)**
+1. In CoCo Desktop open **Agent Settings** (left sidebar), then **Plugins**. You should see **mevotech-bi** with source **Project**. Switch it **on** if it's off.
+2. Open the **Skills** tab: **mevotech-bi-standards** is listed. Or type **$** in the chat and it appears in the list.
+3. Not there? Click the **refresh (↻)** button in Plugins. Check you clicked **Trust** when you opened the folder: project plugins stay off in untrusted folders. Also check the manifest is at `.cortex/plugins/mevotech-bi/.cortex-plugin/plugin.json` (note the dot folders).""")
+    st.caption("Docs: [Plugins in CoCo Desktop](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/plugins) · [Skills in CoCo Desktop](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/skills)")
 render_catch_up(CATCH_UP_1)
 render_explanation("AGENTS.md vs a skill", """
 | | AGENTS.md | Skill |
@@ -245,14 +255,15 @@ The quickstart also shows the built-in **skill-development** skill, which interv
 st.markdown("---")
 render_step(2, "Package it as a plugin with a safety hook", 8)
 based_on("skill")
-why("A **plugin** bundles skills, hooks and agents into one versioned package the whole team installs. The **hook** is a guard-rail that runs before every tool call. Here it blocks DROP DATABASE and DROP SCHEMA, whatever the prompt says.")
+why("Step 1 already made a small plugin (a manifest plus the skill). A **plugin** bundles skills, hooks and agents into one versioned package the whole team installs, and you can publish it to the Plugins Catalog for everyone.")
+why("Now add the second piece. The **hook** is a guard-rail that runs before every tool call. Here it blocks DROP DATABASE and DROP SCHEMA, whatever the prompt says.")
 
-render_prompt("Prompt L1.2", "Create the Plugin and Hook", f"""Turn this into a CoCo plugin. Write the files directly (overwrite them if they exist); don't use the cortex CLI or a terminal.
+render_prompt("Prompt L1.2", "Add the Safety Hook to the Plugin", f"""Add a safety hook to the mevotech-bi plugin. Write the files directly (overwrite them if they exist); don't use the cortex CLI or a terminal.
 
-1. {PLUGIN_DIR}/.cortex-plugin/plugin.json with: name "mevotech-bi", description "Mevotech BI standards: a build skill and a drop-protection hook", version "1.0.0", author me, skills "./skills", hooks "./hooks/hooks.json".
+1. Update {PLUGIN_DIR}/.cortex-plugin/plugin.json (create it if missing): name "mevotech-bi", description "Mevotech BI standards: a build skill and a drop-protection hook", version "1.1.0", author me, skills ["skills"], and point hooks at the hooks config below.
 2. A PreToolUse hook. Check the CoCo Desktop hooks docs (https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/hooks) for the format. Create {PLUGIN_DIR}/hooks/block-drops.sh that reads the hook JSON from stdin and, if the text contains DROP DATABASE or DROP SCHEMA (any case), writes "Dropping databases or schemas is not allowed from CoCo. Ask a Snowflake admin." to stderr and exits 2. Otherwise exit 0. Create {PLUGIN_DIR}/hooks/hooks.json that runs it on PreToolUse with matcher ".*".
 
-Then tell me to turn the plugin on in Settings, Plugins.""")
+Then tell me to check the plugin is on in Agent Settings, Plugins, and to click refresh there.""")
 render_expected("After you switch the plugin on, asking CoCo to *drop schema MEVO_HOL.GOLD* is blocked with the hook's message.")
 render_whats_happening("Prove the hook works: ask CoCo **Drop schema MEVO_HOL.BRONZE**. It should refuse with the hook's message. Nothing is dropped. (Only do this after the plugin is switched on.)")
 render_catch_up(CATCH_UP_2)
