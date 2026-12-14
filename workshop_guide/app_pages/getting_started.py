@@ -23,6 +23,7 @@ st.space("small")
 st.markdown("#### Step 1: Sign up for a free trial")
 
 with st.container(border=True):
+    shot("signup_page1.png", "Page 1 of 2: name, work email, why you're signing up, then Continue")
     st.markdown("""
 1. Go to **[signup.snowflake.com](https://signup.snowflake.com/?t=8629ac8b122657069780490c28c835e823134298a59c31ee3ba5fcc00d12c58a)** and enter your name and Mevotech email on page 1.
 2. **Skip** any optional questions about your role, use case or how you heard about Snowflake. Choose **Skip** or **Continue** without answering.
@@ -75,8 +76,12 @@ It looks like this, with your own account in place of `el12049`:
 
 Check it contains **east-us.azure**. If it says anything else (for example `us-east-2` or `aws`), you signed up on the wrong cloud or region. Sign up again with the settings in Step 1.
 
-Also note your **account identifier** (bottom-left account menu, then **Connect a tool to Snowflake**). You need it to connect CoCo Desktop in Step 5.
+Also note your **account identifier**. You need it to connect CoCo Desktop in Step 5:
+1. Click **your name** in the bottom-left corner of Snowsight.
+2. Choose **Connect a tool to Snowflake**.
+3. Copy the **Account identifier** (it looks like `ORGNAME-ACCOUNTNAME`). Also note your **login name** (the username you just created).
 """)
+    shot("snowsight_connect_tool_menu.png", "Click your name (bottom left), then Connect a tool to Snowflake")
 
 st.space("small")
 
@@ -102,11 +107,26 @@ tab_desktop, tab_ui = st.tabs([":material/laptop_mac: CoCo Desktop", ":material/
 with tab_desktop:
     st.markdown("""
 1. Install **Cortex Code Desktop** using the download link in the pre-workshop email from your Snowflake team.
-2. Open it and add a Snowflake connection for your trial account (account identifier, username, and browser or password sign-in).
-3. Set the role to **ACCOUNTADMIN** and run a test prompt: `What account, role and warehouse am I connected to?`
+2. **Create a connection to your trial account.** CoCo Desktop doesn't know about your new account until you add it. On first launch (or from the connection picker at the bottom of the window, then **Add connection**), the **Sign in to Snowflake** form opens:
 
-**Best for:** skills and plugins in a local folder (Session 1) and loading local CSVs (Session 2).
+| Field | Enter |
+|---|---|
+| **Account identifier** | The identifier you copied in Step 3 (`ORGNAME-ACCOUNTNAME`) |
+| **Connection name** | Leave blank (auto-generated) or type `mevotech-trial` |
+| **Username** | The username you created at activation |
+| **Authentication** | Change **Local OAuth** to **Password** |
+| **Password** | Your trial password |
+
+3. Click **Sign in**. The bottom of CoCo Desktop should now show your trial account.
+4. Set the role to **ACCOUNTADMIN** and run a test prompt: `What account, role and warehouse am I connected to?`
+
+**Best for:** skills, plugins and hooks in a local folder, and loading the local CSV files (Lab 1, Steps 0 to 3).
 """)
+    c1, c2 = st.columns(2)
+    with c1:
+        shot("coco_connection_form.png", "The Sign in to Snowflake form (default: Local OAuth)")
+    with c2:
+        shot("coco_connection_password.png", "Change Authentication to Password and enter your password")
 
 with tab_ui:
     st.markdown("""
@@ -114,7 +134,7 @@ with tab_ui:
 2. Make sure the role is **ACCOUNTADMIN** and the warehouse is set.
 3. Run the same test prompt: `What account, role and warehouse am I connected to?`
 
-**Best for:** notebooks (Session 5), Semantic Studio (Session 3), CoWork (Session 7), and Dashboards and Streamlit in Workspaces (Session 8). There's nothing to install.
+**Best for:** notebooks (Lab 2), Semantic Studio (Lab 1 Step 4), CoWork (Lab 1 Step 7), and Dashboards (Lab 3). There's nothing to install.
 """)
 
 st.info("Every prompt in this guide works in either surface. Where a step differs, the session page tells you.", icon=":material/info:")

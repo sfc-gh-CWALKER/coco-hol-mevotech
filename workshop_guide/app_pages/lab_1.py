@@ -61,10 +61,10 @@ with st.container(border=True):
 
 | Ask (Dec 4, in priority order) | Lab 1 step |
 |---|---|
-| CoWork for Finance and Supply Chain: top sales, MTD, YTD, limited access, BI in control | 4 (metrics and MTD/YTD questions), 6 (agent), 7 (roles, masking, row access, CoWork) |
+| CoWork for Finance and Supply Chain: top sales, MTD, YTD, limited access, BI in control | 4 (metrics and MTD/YTD questions), 6 (agent), 7 (CoWork questions), 8 (roles, masking, row access) |
 | Skills for the BI team (technical) | 1 (AGENTS.md and skill), 2 (plugin and hook) |
 | Semantic views in more depth: details and limits | 4 (synonyms, instructions, verified queries, what they can't do) |
-| Data governance (good to know) | 7 (masking, row access, same question per role) |
+| Data governance (good to know) | 8 (masking, row access, same question per role) |
 | Cost control (if there's time) | Stretch goal: budgets, resource monitor and CoCo usage |
 | Notebooks and an ML sales forecast | Lab 2 this afternoon, on the same data |
 """)
@@ -80,10 +80,11 @@ st.markdown("""
 | 1 | Team setup: AGENTS.md and the standards skill | 12 min | Build Your First CoCo Skill |
 | 2 | Package it as a plugin with a safety hook | 8 min | Build Your First CoCo Skill |
 | 3 | Build the Gold fill-rate tables with the skill | 10 min | Data Ingestion, Transformation & Delivery |
-| 4 | Create and test the semantic view | 20 min | Getting Started with Semantic Views; Building AI Agents |
+| 4 | Create and test the semantic view | 18 min | Getting Started with Semantic Views; Building AI Agents |
 | 5 | Search over contracts and case notes | 8 min | Supply Chain Assistant; RAG & Text-to-SQL |
-| 6 | Build and test the agent | 12 min | Building AI Agents with CoCo and CoWork |
-| 7 | Governance: same question, two roles, in CoWork | 10 min | From Zero to Agents |
+| 6 | Build and test the agent | 10 min | Building AI Agents with CoCo and CoWork |
+| 7 | **Ask CoWork about your data** (the agent, with Analyst and Search as tools) | 8 min | Building AI Agents with CoCo and CoWork; Supply Chain Assistant |
+| 8 | Governance: same question, two roles, in CoWork | 6 min | From Zero to Agents |
 | | **Total** | **90 min** | Stretch goals at the bottom for fast finishers |
 """)
 
@@ -91,7 +92,7 @@ render_presenter("""
 **Run of show:** keep each step to its time box. Demo the first prompt of each step on screen, then let the room run it.
 If more than a third of the room is behind at the end of a step, have them use the **Catch me up** prompt and move on together.
 
-**Checkpoints to say out loud:** 10:40 data loaded · 11:00 Gold built · 11:20 semantic view answers questions · 11:40 agent answers *why* · 11:55 redacted answer in CoWork.
+**Checkpoints to say out loud:** 10:40 data loaded · 11:00 Gold built · 11:20 semantic view answers questions · 11:35 agent answers *why* · 11:45 Finance questions in CoWork · 11:55 redacted answer in CoWork.
 """)
 
 # ---------------------------------------------------------------- Step 0
@@ -207,7 +208,7 @@ render_explanation("Medallion in one sentence", "Bronze is *what arrived*, Silve
 
 # ---------------------------------------------------------------- Step 4
 st.markdown("---")
-render_step(4, "Create and test the semantic view", 20)
+render_step(4, "Create and test the semantic view", 18)
 based_on("sv", "agents")
 why("Gurvinder asked for *semantic views in more depth*. A semantic view defines fill rate, penalty exposure, MTD and YTD **once**, in business language, so the agent, CoWork, dashboards and BI tools all give the same answer. Synonyms, instructions and verified queries are what make it accurate.")
 
@@ -268,7 +269,7 @@ render_catch_up(CATCH_UP_5)
 
 # ---------------------------------------------------------------- Step 6
 st.markdown("---")
-render_step(6, "Build and test the agent", 12)
+render_step(6, "Build and test the agent", 10)
 based_on("agents")
 why("One assistant for *what happened*, *why* and *what can we do*. The agent decides which tool to use: the semantic view for numbers and search for documents. Build it once, and CoWork, Teams and other clients all call the same governed object.")
 
@@ -289,9 +290,39 @@ render_expected("Question 1 uses Analyst only. Questions 2 and 3 use both tools:
 render_catch_up(CATCH_UP_6)
 render_explanation("How agent evaluations work (from the quickstart)", "The quickstart also runs **agent evaluations**: a set of questions with expected answers, scored for correctness. That's how you'd prove the agent is ready before giving it to Finance. Add it as a stretch goal or a follow-up session.")
 
-# ---------------------------------------------------------------- Step 7
+# ---------------------------------------------------------------- Step 7: CoWork
 st.markdown("---")
-render_step(7, "Governance: same question, two roles, in CoWork", 10)
+render_step(7, "Ask CoWork about your data", 8)
+based_on("agents", "supply")
+why("This is Gurvinder's #1 ask: **CoWork for Finance and Supply Chain**. CoWork is the business-user front end. It uses the agent you just built, and that agent uses the **semantic view (Cortex Analyst)** for numbers and **Cortex Search** for contracts, case notes and supplier reports. No SQL, no new dashboard, and BI still owns the definitions.")
+
+with st.container(border=True):
+    st.markdown("""**Open CoWork**
+1. In Snowsight, open **CoWork** from the left navigation (or go to **ai.snowflake.com** and sign in to your trial account).
+2. In the agent picker, choose **Mevotech Fill Rate Assistant**. It appears automatically because your role has USAGE on the agent.
+3. Ask the questions below. After each answer, expand the response to see **which tool it used** (Analyst SQL or Search citations).""")
+
+c1, c2 = st.columns(2)
+with c1.container(border=True):
+    st.markdown("""**:material/payments: Finance questions (Analyst)**
+- *Who are our top 10 customers by sales month to date and year to date?*
+- *What's our total penalty exposure this month, and which contracted customers drive it?*
+- *Show sales and gross margin by product line for 2026 YTD vs 2025, as a chart.*""")
+with c2.container(border=True):
+    st.markdown("""**:material/local_shipping: Supply Chain questions (Analyst + Search)**
+- *Why is Keystone Fleet Parts below target, and what does their contract say?*
+- *Which high-risk SKUs come from Indian suppliers, and what have suppliers said about arrival dates?*
+- *What does our allocation policy say about who gets stock first when we're short?*""")
+render_expected("Finance questions return tables and charts from the semantic view. The Keystone and allocation questions come back with **citations** to contract and case-note documents from Cortex Search.")
+render_troubleshoot([
+    ("The agent isn't in the CoWork picker", "Check your role (top left) is ACCOUNTADMIN, then refresh. Rerun Prompt L1.6a if SHOW AGENTS IN SCHEMA MEVO_HOL.ANALYTICS is empty."),
+    ("Model or region error in CoWork", "Run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; as ACCOUNTADMIN (it's in Prompt L1.0b)."),
+])
+render_catch_up(CATCH_UP_6)
+
+# ---------------------------------------------------------------- Step 8
+st.markdown("---")
+render_step(8, "Governance: same question, two roles, in CoWork", 6)
 based_on("zero")
 why("Gurvinder's ask was *CoWork for business users with limited access, while BI controls the data*. Masking and row access policies sit on the tables, so the semantic view, agent and CoWork all respect them automatically. Nobody has to rebuild anything per role.")
 
