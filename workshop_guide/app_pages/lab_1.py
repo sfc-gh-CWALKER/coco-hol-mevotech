@@ -3,9 +3,9 @@ from components import render_prompt, render_explanation, render_expected, rende
 
 PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
 
-DATA_DIR = "~/Downloads/mevotech_fill_rate_data/"
+DATA_ZIP = "https://github.com/sfc-gh-cwalker/coco-hol-mevotech/raw/main/workshop_guide/data/mevotech_fill_rate_data.zip"
 
-_LOAD = f"""use role ACCOUNTADMIN; run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; create (IF NOT EXISTS) database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, stage MEVO_HOL.BRONZE.DATA with a directory table, and a SMALL warehouse MEVO_WH (AUTO_SUSPEND 60, AUTO_RESUME), then CREATE OR REPLACE every Bronze and Silver table so it reloads cleanly; upload the 12 CSVs in {DATA_DIR} to the stage with PUT (skip if already there) and load each into a Bronze table of the same name with INFER_SCHEMA and COPY INTO, no cleaning; build Silver DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country, lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY"""
+_LOAD = """use role ACCOUNTADMIN and only SQL (no PUT, SnowSQL or CLI); run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; create (IF NOT EXISTS) warehouse MEVO_WH (SMALL, AUTO_SUSPEND 60, AUTO_RESUME), database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, and stage MEVO_HOL.BRONZE.DATA with a directory table; if the stage has fewer than 12 CSV files, create API integration MEVO_GIT_API (git_https_api, allowed prefix https://github.com/sfc-gh-cwalker/) and git repository MEVO_HOL.BRONZE.LAB_REPO (origin https://github.com/sfc-gh-cwalker/coco-hol-mevotech.git) and COPY FILES INTO the stage FROM @MEVO_HOL.BRONZE.LAB_REPO/branches/main/workshop_guide/data/ PATTERN '.*[.]csv'; CREATE OR REPLACE each Bronze table with INFER_SCHEMA and COPY INTO, no cleaning; CREATE OR REPLACE Silver DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country, lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY"""
 
 _GOLD = """build Gold in MEVO_HOL.GOLD exactly as in Prompt L1.3: FACT_ORDER_LINE_FILL (shipped lines with ORDER_MONTH, SHORT_QTY, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN, IS_SAME_DAY_SHIP, IS_FULL_SHIP, SHORT_SHIP_REASON, UNIT_COST), CUSTOMER_MONTHLY_FILL (fill rate vs CONTRACT_FILL_RATE_TARGET, IS_BELOW_TARGET, UNITS_BELOW_TARGET, PENALTY_EXPOSURE for contracted customers below target) and SKU_STOCK_RISK (latest inventory, 8-week demand, weeks of cover, open POs, RISK_TIER), with "today" = MAX(ORDER_DATE)"""
 
@@ -111,21 +111,42 @@ based_on("desktop")
 why("Everyone starts from the same data in a brand-new trial account. The raw ERP and Salesforce extracts land in **Bronze** exactly as they arrive, and **Silver** cleans them (types, de-duplication, SKU fixes).")
 
 with st.container(border=True):
-    st.markdown("""**Before the first prompt (2 min)**
-1. Download the lab data: **[mevotech_fill_rate_data.zip](https://github.com/sfc-gh-cwalker/coco-hol-mevotech/raw/main/workshop_guide/data/mevotech_fill_rate_data.zip)** (right-click, *Save link as* if it opens as a page), and unzip it to `~/Downloads/mevotech_fill_rate_data/` (12 CSV files).
-2. Create an empty folder such as `~/mevotech-lab`. In **CoCo Desktop** choose **File, then Open Folder**, select it and click **Trust**. AGENTS.md, the skill and the `sql/` folder will be written here.
-3. Check the connection at the bottom of CoCo Desktop shows **your trial account** and role **ACCOUNTADMIN**. Your Snowsight URL should contain **east-us.azure** (see Getting Started, Step 3).
+    st.markdown("""**Before the first prompt (1 min)**
+1. Create an empty folder, for example `Documents\\mevotech-lab` (Windows) or `~/mevotech-lab` (Mac). In **CoCo Desktop** choose **File, then Open Folder**, select it and click **Trust**. AGENTS.md, the skill and the `sql/` folder will be written here.
+2. Check the connection at the bottom of CoCo Desktop shows **your trial account** and role **ACCOUNTADMIN**. Your Snowsight URL should contain **east-us.azure** (see Getting Started, Step 3).
 
-No Desktop? Use **CoCo in Snowsight** (Projects, Workspaces). Upload the 12 CSVs to the stage through **Catalog, then Database Explorer** after Prompt L1.0b creates it, and skip the file-based Steps 1 and 2 (watch a neighbour).""")
+You **don't** need SnowSQL, the Snowflake CLI or Git installed. Everything below works the same on Windows and Mac.""")
 
 render_prompt("Prompt L1.0a", "Check Your Connection", """Tell me which Snowflake account, user, role and warehouse I'm connected to, list the databases I can see, and tell me what you can do for a BI team in a few bullet points. Don't create anything.""")
 
-render_prompt("Prompt L1.0b", "Load Bronze and Silver", """Set up the Mevotech lab data in this new trial account. Use role ACCOUNTADMIN. Make every statement safe to rerun: CREATE ... IF NOT EXISTS for the warehouse, database, schemas and stage, and CREATE OR REPLACE for the file format and every Bronze and Silver table (so a rerun reloads cleanly with no duplicate rows). Never drop the database.
+render_prompt("Prompt L1.0b", "Create the Lab Database and Stage", """Set up the Mevotech lab in this new trial account. Use role ACCOUNTADMIN. Make every statement safe to rerun (IF NOT EXISTS) and never drop anything. Use only SQL; don't use PUT, SnowSQL or the Snowflake CLI.
 
 0. Run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION' so every Cortex model is available in this trial.
-1. Create database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, an internal stage MEVO_HOL.BRONZE.DATA with a directory table, and a SMALL warehouse MEVO_WH (AUTO_SUSPEND = 60, AUTO_RESUME = TRUE).
-2. Upload the 12 CSV files in ~/Downloads/mevotech_fill_rate_data/ to @MEVO_HOL.BRONZE.DATA with PUT (AUTO_COMPRESS = FALSE, OVERWRITE = TRUE), create a CSV file format with PARSE_HEADER = TRUE, and for each file create a Bronze table of the same name with INFER_SCHEMA and COPY INTO it. Do not clean anything in Bronze.
-3. Build Silver in MEVO_HOL.SILVER: DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country and lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN when SHIPPED_QTY is NULL), INVENTORY_WEEKLY, PURCHASE_ORDERS and FORECAST_MONTHLY.
+1. Create a SMALL warehouse MEVO_WH (AUTO_SUSPEND = 60, AUTO_RESUME = TRUE), database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, and an internal stage MEVO_HOL.BRONZE.DATA with a directory table.
+
+Show what you created.""")
+
+st.markdown("#### Get the 12 CSV files onto the stage. Pick **one** option:")
+opt_a, opt_b = st.tabs([":material/download: Option A: Download and upload (easiest)", ":material/cloud_sync: Option B: Pull from GitHub inside Snowflake"])
+with opt_a:
+    st.markdown(f"""1. Download **[mevotech_fill_rate_data.zip]({DATA_ZIP})** and unzip it (Windows: right-click, **Extract All**; Mac: double-click). You get 12 CSV files.
+2. In **Snowsight**, go to **Catalog, then Database Explorer**, then **MEVO_HOL, BRONZE, Stages, DATA**.
+3. Click **+ Files** (top right), drag in all 12 CSVs, and click **Upload**.
+4. You should see 12 files on the stage. Then run Prompt L1.0c.""")
+    st.caption("Works on any laptop and browser. Nothing to install.")
+with opt_b:
+    st.markdown("""No download needed: Snowflake fetches the files from the lab's public GitHub repo itself. This runs **inside Snowflake**, so you don't need Git on your laptop. Use this if your laptop blocks downloads or zip files.""")
+    render_prompt("Prompt L1.0b-git", "Copy the Data from GitHub", """Use role ACCOUNTADMIN and only SQL, safe to rerun:
+1. CREATE API INTEGRATION IF NOT EXISTS MEVO_GIT_API with API_PROVIDER = git_https_api, API_ALLOWED_PREFIXES = ('https://github.com/sfc-gh-cwalker/') and ENABLED = TRUE (public repo, no secret needed).
+2. CREATE OR REPLACE GIT REPOSITORY MEVO_HOL.BRONZE.LAB_REPO with that integration and ORIGIN = 'https://github.com/sfc-gh-cwalker/coco-hol-mevotech.git'.
+3. COPY FILES INTO @MEVO_HOL.BRONZE.DATA FROM @MEVO_HOL.BRONZE.LAB_REPO/branches/main/workshop_guide/data/ PATTERN = '.*[.]csv', then ALTER STAGE MEVO_HOL.BRONZE.DATA REFRESH.
+Show the files on the stage (there should be 12).""")
+    st.caption("INFER_SCHEMA can't read straight from a Git repository stage, so we copy the files into the internal stage first.")
+
+render_prompt("Prompt L1.0c", "Load Bronze and Silver", """The 12 Mevotech CSV files are already on the stage @MEVO_HOL.BRONZE.DATA. Use role ACCOUNTADMIN and warehouse MEVO_WH. Make every statement safe to rerun: CREATE OR REPLACE for the file format and every Bronze and Silver table, so a rerun reloads cleanly with no duplicate rows. Don't use PUT.
+
+1. Create a CSV file format MEVO_HOL.BRONZE.CSV_FORMAT with PARSE_HEADER = TRUE, FIELD_OPTIONALLY_ENCLOSED_BY = '"' and EMPTY_FIELD_AS_NULL = TRUE. For each file on the stage, create a Bronze table of the same name with INFER_SCHEMA and COPY INTO it (MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE). Do not clean anything in Bronze.
+2. Build Silver in MEVO_HOL.SILVER: DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country and lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN when SHIPPED_QTY is NULL), INVENTORY_WEEKLY, PURCHASE_ORDERS and FORECAST_MONTHLY.
 
 Show row counts per table when done.""")
 render_expected("12 Bronze tables (about 4,460 order lines) and 8 Silver tables, with ORDER_LINES at about 4,420 rows after de-duplication.")
@@ -136,9 +157,10 @@ render_explanation("What's in the data", """
 - **Deliberate data problems** for Silver to fix: duplicate line loads, lower-case and padded SKUs, and open lines with no shipped quantity.
 """)
 render_troubleshoot([
-    ("PUT not supported", "You're in CoCo in Snowsight. Upload the CSVs through **Catalog, Stage, + Files**, then rerun the prompt and say the files are already on the stage."),
-    ("Files not found", "Download and unzip the zip above into ~/Downloads/mevotech_fill_rate_data/ (the CSVs must be directly in that folder, not in a subfolder)."),
-    ("Model not available in your region", "Make sure step 0 of the prompt ran: ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'."),
+    ("CoCo tries to run PUT, SnowSQL or the Snowflake CLI", "Stop it and say: *The files are already on the stage. Don't upload anything; load from @MEVO_HOL.BRONZE.DATA.* Then use Option A or B above to get the files onto the stage."),
+    ("No files on the stage", "Option A: check you uploaded into MEVO_HOL, BRONZE, DATA, and that you extracted the zip (upload the .csv files, not the .zip). Option B: rerun Prompt L1.0b-git."),
+    ("Option B: API integration error", "Make sure your role is ACCOUNTADMIN. If your network blocks it, use Option A."),
+    ("Model not available in your region", "Make sure step 0 of Prompt L1.0b ran: ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'."),
 ])
 render_catch_up(CATCH_UP_0)
 
