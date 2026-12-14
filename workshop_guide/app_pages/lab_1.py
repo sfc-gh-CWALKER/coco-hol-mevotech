@@ -5,7 +5,7 @@ PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
 
 DATA_DIR = "~/Downloads/mevotech_fill_rate_data/"
 
-_LOAD = f"""use role ACCOUNTADMIN; run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; create database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, stage MEVO_HOL.BRONZE.DATA with a directory table, and a SMALL warehouse MEVO_WH (AUTO_SUSPEND 60, AUTO_RESUME); upload the 12 CSVs in {DATA_DIR} to the stage with PUT (skip if already there) and load each into a Bronze table of the same name with INFER_SCHEMA and COPY INTO, no cleaning; build Silver DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country, lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY"""
+_LOAD = f"""use role ACCOUNTADMIN; run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; create (IF NOT EXISTS) database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, stage MEVO_HOL.BRONZE.DATA with a directory table, and a SMALL warehouse MEVO_WH (AUTO_SUSPEND 60, AUTO_RESUME), then CREATE OR REPLACE every Bronze and Silver table so it reloads cleanly; upload the 12 CSVs in {DATA_DIR} to the stage with PUT (skip if already there) and load each into a Bronze table of the same name with INFER_SCHEMA and COPY INTO, no cleaning; build Silver DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country, lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY"""
 
 _GOLD = """build Gold in MEVO_HOL.GOLD exactly as in Prompt L1.3: FACT_ORDER_LINE_FILL (shipped lines with ORDER_MONTH, SHORT_QTY, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN, IS_SAME_DAY_SHIP, IS_FULL_SHIP, SHORT_SHIP_REASON, UNIT_COST), CUSTOMER_MONTHLY_FILL (fill rate vs CONTRACT_FILL_RATE_TARGET, IS_BELOW_TARGET, UNITS_BELOW_TARGET, PENALTY_EXPOSURE for contracted customers below target) and SKU_STOCK_RISK (latest inventory, 8-week demand, weeks of cover, open POs, RISK_TIER), with "today" = MAX(ORDER_DATE)"""
 
@@ -15,7 +15,7 @@ _SEARCH = """create table MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_BASE from BRONZE.CUS
 
 _AGENT = """create Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT (display name "Mevotech Fill Rate Assistant", orchestration auto) with Cortex Analyst on MEVO_FILL_RATE_SV, Cortex Search on MEVO_KNOWLEDGE_SEARCH and data_to_chart, and the instructions from Prompt L1.6a"""
 
-_GOV = """set up roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN with the grants, masking policy ANALYTICS.MASK_COST_MARGIN and row access policy ANALYTICS.RAP_CUSTOMER_REGION exactly as in Prompt L1.7"""
+_GOV = """set up roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN with the grants, masking policy ANALYTICS.MASK_COST_MARGIN and row access policy ANALYTICS.RAP_CUSTOMER_REGION exactly as in Prompt L1.7, detaching any existing policies first so it is safe to rerun"""
 
 CATCH_UP_0 = f"Catch me up to the end of Lab 1 Step 0: {_LOAD}. Use CREATE OR REPLACE so it is safe to rerun. Show row counts per table."
 CATCH_UP_1 = f"""Catch me up to the end of Lab 1 Step 1 in this folder: create AGENTS.md and {PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md exactly as described in Prompts L1.1a and L1.1b on the lab page (naming, comments, no SELECT *, small warehouses, save DDL to sql/). Overwrite them if they exist. Write the files directly; don't use a terminal. If MEVO_HOL doesn't exist yet, also: {_LOAD}."""
@@ -73,6 +73,15 @@ with st.container(border=True):
     st.markdown("""**:material/fast_forward: Fell behind or broke something?** Every step has a **Catch me up** prompt that rebuilds everything up to the end of that step, so you can rejoin the room.
 They're safe to rerun (CREATE OR REPLACE). If a step went wrong, run that step's catch-up instead of trying to fix it by hand.""")
 
+with st.expander(":material/restart_alt: Facilitator / dry run: wipe everything and start completely fresh"):
+    st.markdown("""Every prompt in the labs is **safe to rerun** as-is. You only need this to test the lab from a truly empty account.
+Run it in a **Snowsight SQL worksheet** as ACCOUNTADMIN, not in CoCo, because the Lab 1 safety hook blocks DROP DATABASE from CoCo by design. Also delete AGENTS.md, `sql/` and `.cortex/plugins/mevotech-bi/` from your lab folder.""")
+    st.code("""USE ROLE ACCOUNTADMIN;
+DROP DATABASE IF EXISTS MEVO_HOL;
+DROP ROLE IF EXISTS MEVO_FINANCE;
+DROP ROLE IF EXISTS MEVO_SUPPLY_CHAIN;
+DROP WAREHOUSE IF EXISTS MEVO_WH;""", language="sql")
+
 st.markdown("""
 | # | Step | Time | Quickstart it's based on |
 |---|---|---|---|
@@ -111,7 +120,7 @@ No Desktop? Use **CoCo in Snowsight** (Projects, Workspaces). Upload the 12 CSVs
 
 render_prompt("Prompt L1.0a", "Check Your Connection", """Tell me which Snowflake account, user, role and warehouse I'm connected to, list the databases I can see, and tell me what you can do for a BI team in a few bullet points. Don't create anything.""")
 
-render_prompt("Prompt L1.0b", "Load Bronze and Silver", """Set up the Mevotech lab data in this new trial account. Use role ACCOUNTADMIN.
+render_prompt("Prompt L1.0b", "Load Bronze and Silver", """Set up the Mevotech lab data in this new trial account. Use role ACCOUNTADMIN. Make every statement safe to rerun: CREATE ... IF NOT EXISTS for the warehouse, database, schemas and stage, and CREATE OR REPLACE for the file format and every Bronze and Silver table (so a rerun reloads cleanly with no duplicate rows). Never drop the database.
 
 0. Run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION' so every Cortex model is available in this trial.
 1. Create database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, an internal stage MEVO_HOL.BRONZE.DATA with a directory table, and a SMALL warehouse MEVO_WH (AUTO_SUSPEND = 60, AUTO_RESUME = TRUE).
@@ -139,7 +148,7 @@ render_step(1, "Team setup: AGENTS.md and the standards skill", 12)
 based_on("skill")
 why("Gurvinder asked for *skills for the BI team*. AGENTS.md holds the facts CoCo should always know about Mevotech. A **skill** is a reusable recipe: write the team's standards once, and every build follows them, whoever runs it.")
 
-render_prompt("Prompt L1.1a", "Create AGENTS.md", """Create an AGENTS.md file at the root of this folder for the Mevotech BI team. Include:
+render_prompt("Prompt L1.1a", "Create AGENTS.md", """Create (or overwrite) an AGENTS.md file at the root of this folder for the Mevotech BI team. Include:
 - Snowflake database MEVO_HOL with schemas BRONZE (raw), SILVER (cleaned), GOLD (business-ready) and ANALYTICS (semantic view, search, agent); warehouse MEVO_WH
 - Bronze is never cleaned in place; Silver and Gold are tables rebuilt from the layer below
 - Fill rate is always SUM(SHIPPED_QTY)/SUM(ORDERED_QTY) on shipped lines; company target 94%
@@ -147,7 +156,7 @@ render_prompt("Prompt L1.1a", "Create AGENTS.md", """Create an AGENTS.md file at
 - Save every DDL statement you run to the sql/ folder, one file per object
 Keep it short.""")
 
-render_prompt("Prompt L1.1b", "Create the mevotech-bi-standards Skill", f"""Create a skill at {PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md with YAML frontmatter (name: mevotech-bi-standards, and a one-sentence description telling CoCo to use it whenever we build or change a Snowflake database, schema, warehouse, table, view, semantic view or agent for Mevotech BI).
+render_prompt("Prompt L1.1b", "Create the mevotech-bi-standards Skill", f"""Create (or overwrite) a skill at {PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md with YAML frontmatter (name: mevotech-bi-standards, and a one-sentence description telling CoCo to use it whenever we build or change a Snowflake database, schema, warehouse, table, view, semantic view or agent for Mevotech BI).
 
 # Conventions
 1. Naming: UPPER_SNAKE_CASE; DIM_<entity>, FACT_<process>, aggregates <ENTITY>_<GRAIN>_<SUBJECT> (e.g. CUSTOMER_MONTHLY_FILL); booleans start IS_ or HAS_; quantities end _QTY, money ends _VALUE, _REVENUE or _COST.
@@ -157,7 +166,7 @@ render_prompt("Prompt L1.1b", "Create the mevotech-bi-standards Skill", f"""Crea
 
 # Workflow
 1. State the layer and the object name before writing SQL.
-2. Write the SQL, save it to sql/, and execute it.
+2. Write the SQL so it is safe to rerun (CREATE OR REPLACE for tables and views, IF NOT EXISTS for databases, schemas and warehouses), save it to sql/, and execute it.
 3. Report a checklist: naming, comments, warehouse settings, no SELECT *.
 
 Keep it concise: no examples, no error handling. Don't use the cortex CLI; write the file directly.""")
@@ -179,7 +188,7 @@ render_step(2, "Package it as a plugin with a safety hook", 8)
 based_on("skill")
 why("A **plugin** bundles skills, hooks and agents into one versioned package the whole team installs. The **hook** is a guard-rail that runs before every tool call. Here it blocks DROP DATABASE and DROP SCHEMA, whatever the prompt says.")
 
-render_prompt("Prompt L1.2", "Create the Plugin and Hook", f"""Turn this into a CoCo plugin. Write the files directly; don't use the cortex CLI or a terminal.
+render_prompt("Prompt L1.2", "Create the Plugin and Hook", f"""Turn this into a CoCo plugin. Write the files directly (overwrite them if they exist); don't use the cortex CLI or a terminal.
 
 1. {PLUGIN_DIR}/.cortex-plugin/plugin.json with: name "mevotech-bi", description "Mevotech BI standards: a build skill and a drop-protection hook", version "1.0.0", author me, skills "./skills", hooks "./hooks/hooks.json".
 2. A PreToolUse hook. Check the CoCo Desktop hooks docs (https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/hooks) for the format. Create {PLUGIN_DIR}/hooks/block-drops.sh that reads the hook JSON from stdin and, if the text contains DROP DATABASE or DROP SCHEMA (any case), writes "Dropping databases or schemas is not allowed from CoCo. Ask a Snowflake admin." to stderr and exits 2. Otherwise exit 0. Create {PLUGIN_DIR}/hooks/hooks.json that runs it on PreToolUse with matcher ".*".
@@ -195,13 +204,14 @@ render_step(3, "Build the Gold fill-rate tables with the skill", 10)
 based_on("ingest")
 why("This is where the skill earns its keep. The prompt only describes the business logic: the skill adds the naming, comments and saved DDL. **Gold** is what the semantic view, agent, notebook and dashboards all read.")
 
-render_prompt("Prompt L1.3", "Build the Gold Layer (Fill-Rate Marts)", """$mevotech-bi-standards Build the Gold layer in MEVO_HOL.GOLD from MEVO_HOL.SILVER. Use the latest ORDER_DATE in the data as "today".
+render_prompt("Prompt L1.3", "Build the Gold Layer (Fill-Rate Marts)", """$mevotech-bi-standards Build the Gold layer in MEVO_HOL.GOLD from MEVO_HOL.SILVER with CREATE OR REPLACE TABLE (safe to rerun). Use the latest ORDER_DATE in the data as "today".
 
 1. FACT_ORDER_LINE_FILL: one row per shipped order line (IS_OPEN = FALSE) joined to DIM_PRODUCT for UNIT_COST. Columns: LINE_ID, ORDER_ID, ORDER_DATE, ORDER_MONTH, CUSTOMER_ID, SKU, WAREHOUSE_ID, ORDER_TYPE, ORDERED_QTY, SHIPPED_QTY, SHORT_QTY, LINE_FILL_RATE, UNIT_PRICE, UNIT_COST, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN (shipped x (price - cost)), IS_SAME_DAY_SHIP, IS_FULL_SHIP, SHORT_SHIP_REASON.
 2. CUSTOMER_MONTHLY_FILL: per CUSTOMER_ID and ORDER_MONTH: TOTAL_ORDERED_QTY, TOTAL_SHIPPED_QTY, TOTAL_SHIPPED_VALUE, FILL_RATE, CONTRACT_FILL_RATE_TARGET, IS_CONTRACTED, PENALTY_RATE_PCT, IS_BELOW_TARGET, UNITS_BELOW_TARGET = GREATEST(0, CEIL(target x ordered) - shipped), and PENALTY_EXPOSURE = TOTAL_SHIPPED_VALUE x PENALTY_RATE_PCT when contracted AND below target, else 0.
 3. SKU_STOCK_RISK: per SKU from the latest INVENTORY_WEEKLY snapshot: AVAILABLE_QTY, AVG_WEEKLY_DEMAND (last 8 weeks of orders / 8), WEEKS_OF_COVER, OPEN_PO_QTY and NEXT_PROMISED_DATE from open POs, FILL_RATE_LAST_8_WEEKS, supplier name and country, and RISK_TIER: HIGH if cover < 2 weeks or recent fill < 85%, MEDIUM if < 4 weeks or < 92%, else LOW.
 
 Then show network fill rate by month for 2026 and the 5 customers furthest below target in the latest full month.""")
+st.warning(":material/replay: **Rerunning this step after Step 8?** CREATE OR REPLACE rebuilds the Gold tables without their masking and row access policies. Rerun Prompt L1.7 (Step 8) afterwards to put them back.")
 render_expected("3 Gold tables with COMMENTs on every column, DDL saved under sql/, and fill rate sliding below 94% from August 2026.")
 render_catch_up(CATCH_UP_3)
 render_explanation("Medallion in one sentence", "Bronze is *what arrived*, Silver is *what's true*, Gold is *what the business asks about*. The names don't matter; keeping raw, clean and business-ready data separate does, so you can always rebuild and audit.")
@@ -212,7 +222,7 @@ render_step(4, "Create and test the semantic view", 18)
 based_on("sv", "agents")
 why("Gurvinder asked for *semantic views in more depth*. A semantic view defines fill rate, penalty exposure, MTD and YTD **once**, in business language, so the agent, CoWork, dashboards and BI tools all give the same answer. Synonyms, instructions and verified queries are what make it accurate.")
 
-render_prompt("Prompt L1.4a", "Create the Semantic View", """/semantic_studio In MEVO_HOL.ANALYTICS, create a semantic view called MEVO_FILL_RATE_SV for use with Cortex Analyst. It should cover these tables: MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL, MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL, MEVO_HOL.SILVER.DIM_CUSTOMER, MEVO_HOL.SILVER.DIM_PRODUCT, MEVO_HOL.SILVER.DIM_WAREHOUSE.
+render_prompt("Prompt L1.4a", "Create the Semantic View", """/semantic_studio In MEVO_HOL.ANALYTICS, create (CREATE OR REPLACE) a semantic view called MEVO_FILL_RATE_SV for use with Cortex Analyst. It should cover these tables: MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL, MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL, MEVO_HOL.SILVER.DIM_CUSTOMER, MEVO_HOL.SILVER.DIM_PRODUCT, MEVO_HOL.SILVER.DIM_WAREHOUSE.
 
 Include:
 - Relationships (do NOT specify join_type; left_table = fact/many side, right_table = dimension; primary keys DIM_CUSTOMER.CUSTOMER_ID, DIM_PRODUCT.SKU, DIM_WAREHOUSE.WAREHOUSE_ID): FACT_ORDER_LINE_FILL.CUSTOMER_ID -> DIM_CUSTOMER, FACT_ORDER_LINE_FILL.SKU -> DIM_PRODUCT, FACT_ORDER_LINE_FILL.WAREHOUSE_ID -> DIM_WAREHOUSE, CUSTOMER_MONTHLY_FILL.CUSTOMER_ID -> DIM_CUSTOMER
@@ -260,8 +270,8 @@ why("Numbers tell you *what* happened. The *why*, like a shipment held at port o
 
 render_prompt("Prompt L1.5", "Create the Cortex Search Service", """In MEVO_HOL.ANALYTICS:
 
-1. Create a table MEVO_KNOWLEDGE_BASE (DOC_ID, DOC_TYPE, CONTENT, METADATA_CATEGORY, METADATA_PRIORITY, CUSTOMER_ID, DOC_DATE) that combines BRONZE.CUSTOMER_CONTRACTS (DOC_TYPE 'CONTRACT'), BRONZE.SHORT_SHIP_CASE_NOTES (DOC_TYPE 'CASE_NOTE', CONTENT = 'SKU ' || SKU || ' order ' || ORDER_ID || ': ' || CASE_NOTE) and BRONZE.SUPPLIER_DELAY_REPORTS (DOC_TYPE 'SUPPLIER_REPORT', CONTENT = REPORT_TEXT).
-2. Create CORTEX SEARCH SERVICE MEVO_KNOWLEDGE_SEARCH ON content ATTRIBUTES metadata_category, metadata_priority, doc_type, customer_id WAREHOUSE = MEVO_WH TARGET_LAG = '1 hour' EMBEDDING_MODEL = 'snowflake-arctic-embed-l-v2.0' over that table.
+1. CREATE OR REPLACE a table MEVO_KNOWLEDGE_BASE (DOC_ID, DOC_TYPE, CONTENT, METADATA_CATEGORY, METADATA_PRIORITY, CUSTOMER_ID, DOC_DATE) that combines BRONZE.CUSTOMER_CONTRACTS (DOC_TYPE 'CONTRACT'), BRONZE.SHORT_SHIP_CASE_NOTES (DOC_TYPE 'CASE_NOTE', CONTENT = 'SKU ' || SKU || ' order ' || ORDER_ID || ': ' || CASE_NOTE) and BRONZE.SUPPLIER_DELAY_REPORTS (DOC_TYPE 'SUPPLIER_REPORT', CONTENT = REPORT_TEXT).
+2. CREATE OR REPLACE CORTEX SEARCH SERVICE MEVO_KNOWLEDGE_SEARCH ON content ATTRIBUTES metadata_category, metadata_priority, doc_type, customer_id WAREHOUSE = MEVO_WH TARGET_LAG = '1 hour' EMBEDDING_MODEL = 'snowflake-arctic-embed-l-v2.0' over that table.
 3. Test it with SEARCH_PREVIEW: "hub assembly shipment held at port supplier delay", and "fill rate penalty credit below target" filtered to doc_type = 'CONTRACT'. Show the top 3 results for each.""")
 render_expected("85 documents indexed. The first search returns Pune Precision Bearings delay reports; the second returns contract penalty clauses.")
 render_whats_happening("Indexing takes a minute or two. Use the time to explain hybrid search: keyword plus semantic matching, with filters on attributes like customer and document type.")
@@ -273,7 +283,7 @@ render_step(6, "Build and test the agent", 10)
 based_on("agents")
 why("One assistant for *what happened*, *why* and *what can we do*. The agent decides which tool to use: the semantic view for numbers and search for documents. Build it once, and CoWork, Teams and other clients all call the same governed object.")
 
-render_prompt("Prompt L1.6a", "Create the Cortex Agent", """In MEVO_HOL.ANALYTICS, create a Cortex Agent called MEVO_FILL_RATE_AGENT with display name "Mevotech Fill Rate Assistant" and orchestration model auto. Tools: Cortex Analyst on MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV (fill rate, sales, short-shipped units, penalty exposure, MTD/YTD), Cortex Search on MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_SEARCH (id_column DOC_ID, title_column DOC_TYPE; contract terms, allocation policy, case notes, supplier delay reports), and data_to_chart.
+render_prompt("Prompt L1.6a", "Create the Cortex Agent", """In MEVO_HOL.ANALYTICS, create (CREATE OR REPLACE) a Cortex Agent called MEVO_FILL_RATE_AGENT with display name "Mevotech Fill Rate Assistant" and orchestration model auto. Tools: Cortex Analyst on MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV (fill rate, sales, short-shipped units, penalty exposure, MTD/YTD), Cortex Search on MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_SEARCH (id_column DOC_ID, title_column DOC_TYPE; contract terms, allocation policy, case notes, supplier delay reports), and data_to_chart.
 
 Instructions: Mevotech is a build-to-stock aftermarket steering, suspension and driveline parts manufacturer (brands TTX, Supreme, Original Grade). Fill rate target is 94%; contracted customers have their own target and penalty rate. Always state fill rate vs target. When explaining a low fill rate, check both the numbers (by reason, product line, supplier) and the documents. Lead with the answer in one sentence, then supporting numbers. Flag red items clearly. Include 4 sample questions spanning both tools.
 
@@ -326,9 +336,9 @@ render_step(8, "Governance: same question, two roles, in CoWork", 6)
 based_on("zero")
 why("Gurvinder's ask was *CoWork for business users with limited access, while BI controls the data*. Masking and row access policies sit on the tables, so the semantic view, agent and CoWork all respect them automatically. Nobody has to rebuild anything per role.")
 
-render_prompt("Prompt L1.7", "Masking + Row Access by Persona", """In MEVO_HOL, set up governance for two business personas:
+render_prompt("Prompt L1.7", "Masking + Row Access by Persona", """In MEVO_HOL, set up governance for two business personas. Make it safe to rerun: first, if they exist, detach existing policies (ALTER TABLE ... MODIFY COLUMN ... UNSET MASKING POLICY on each masked column, and ALTER TABLE ... DROP ALL ROW ACCESS POLICIES on each table), then CREATE OR REPLACE the policies and attach them again. Use CREATE ROLE IF NOT EXISTS and CREATE OR REPLACE TABLE for REGION_ACCESS.
 
-1. Create roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN and grant both to my current user. Grant both: USAGE on warehouse MEVO_WH, database MEVO_HOL and schemas SILVER, GOLD, ANALYTICS; SELECT on all tables in SILVER and GOLD; SELECT on semantic view ANALYTICS.MEVO_FILL_RATE_SV; USAGE on search service ANALYTICS.MEVO_KNOWLEDGE_SEARCH and agent ANALYTICS.MEVO_FILL_RATE_AGENT; and database role SNOWFLAKE.CORTEX_USER.
+1. Create roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN (IF NOT EXISTS) and grant both to my current user. Grant both: USAGE on warehouse MEVO_WH, database MEVO_HOL and schemas SILVER, GOLD, ANALYTICS; SELECT on all tables in SILVER and GOLD; SELECT on semantic view ANALYTICS.MEVO_FILL_RATE_SV; USAGE on search service ANALYTICS.MEVO_KNOWLEDGE_SEARCH and agent ANALYTICS.MEVO_FILL_RATE_AGENT; and database role SNOWFLAKE.CORTEX_USER.
 2. Create a masking policy ANALYTICS.MASK_COST_MARGIN (NUMBER) that returns the real value only when CURRENT_ROLE() IN ('ACCOUNTADMIN', 'MEVO_FINANCE') and NULL otherwise. Apply it to UNIT_COST and GROSS_MARGIN in GOLD.FACT_ORDER_LINE_FILL and UNIT_COST in SILVER.DIM_PRODUCT.
 3. Create ANALYTICS.REGION_ACCESS (ROLE_NAME, REGION) with ('MEVO_SUPPLY_CHAIN','Canada') and a row access policy ANALYTICS.RAP_CUSTOMER_REGION on CUSTOMER_ID that allows all rows for ACCOUNTADMIN and MEVO_FINANCE, and otherwise only customers whose DIM_CUSTOMER.REGION matches REGION_ACCESS for CURRENT_ROLE(). Apply it to CUSTOMER_ID on GOLD.FACT_ORDER_LINE_FILL and GOLD.CUSTOMER_MONTHLY_FILL.
 4. Prove it: run fill rate, total sales and gross margin by REGION for 2026 using EXECUTE USING POLICY_CONTEXT(CURRENT_ROLE => 'MEVO_FINANCE') and then 'MEVO_SUPPLY_CHAIN', and show both results side by side.

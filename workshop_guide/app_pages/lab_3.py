@@ -32,7 +32,7 @@ with st.container(border=True):
     st.markdown("""In Snowsight go to **Projects, then Workspaces**, open **Cortex Code**, and paste the prompt below.
 (You can also choose **+ Add new, then Dashboard** and build it by hand.)""")
 
-render_prompt("Prompt L3.1", "Build the Fill-Rate Dashboard", """/dashboard Build a "Mevotech Fill Rate" dashboard using the semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV (warehouse MEVO_WH). "Today" is the latest ORDER_DATE in the data.
+render_prompt("Prompt L3.1", "Build the Fill-Rate Dashboard", """/dashboard Build (or rebuild, overwriting the existing file) a "Mevotech Fill Rate" dashboard using the semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV (warehouse MEVO_WH). "Today" is the latest ORDER_DATE in the data.
 
 Tab "Overview":
 1. Scorecards: fill rate month to date vs the 94% target, total sales MTD, total penalty exposure this month, and number of contracted customers below target.
@@ -79,7 +79,7 @@ render_whats_happening("CoCo scaffolds the project, writes an app.yml, runs `sno
 
 with st.expander(":material/swap_horiz: Fallback on a trial account: build it as a Streamlit in Snowflake app instead", expanded=False):
     st.markdown("Streamlit in Snowflake runs on trial accounts. It's the Python-first, guardrailed option for data apps, while App Runtime is for full custom web apps.")
-    render_prompt("Prompt L3.3", "Fill-Rate Command Center (Streamlit, trial-friendly)", """Create a Streamlit in Snowflake app called FILL_RATE_COMMAND_CENTER in MEVO_HOL.ANALYTICS using warehouse MEVO_WH. Use only built-in Streamlit charts (no extra packages).
+    render_prompt("Prompt L3.3", "Fill-Rate Command Center (Streamlit, trial-friendly)", """Create (CREATE OR REPLACE) a Streamlit in Snowflake app called FILL_RATE_COMMAND_CENTER in MEVO_HOL.ANALYTICS using warehouse MEVO_WH. Use only built-in Streamlit charts (no extra packages).
 
 1. Page "Overview": fill rate MTD vs 94% as a metric, monthly fill rate line chart, and short units by reason as a bar chart, from MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL.
 2. Page "At-risk SKUs": HIGH and MEDIUM SKUs from MEVO_HOL.GOLD.SKU_STOCK_RISK with a product-line filter.

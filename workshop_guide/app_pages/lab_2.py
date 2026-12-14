@@ -146,8 +146,10 @@ why("Before trusting a forecast, test it the way you'd test a planner: **hide th
 render_whats_happening("Training takes about 30 to 60 seconds. One model is trained per product line (multi-series), with automatic seasonality.")
 render_prompt("Prompt L2.3", "Build the Series, Hold Out a Quarter and Train", f"""Add a forecasting section. Use the current syntax from {DOCS}.
 
-1. Create a view MEVO_HOL.GOLD.MONTHLY_SALES_BY_LINE: PRODUCT_LINE, MONTH = DATE_TRUNC('month', ORDER_DATE)::TIMESTAMP_NTZ, ORDERED_VALUE = SUM(ORDERED_QTY * UNIT_PRICE), from MEVO_HOL.SILVER.ORDER_LINES joined to MEVO_HOL.SILVER.DIM_PRODUCT on SKU. Exclude the latest (partial) month.
-2. Create a view MEVO_HOL.GOLD.MONTHLY_SALES_TRAIN with every month except the last 3 (the holdout quarter).
+All objects in this lab use CREATE OR REPLACE, so every prompt is safe to rerun.
+
+1. Create (CREATE OR REPLACE) a view MEVO_HOL.GOLD.MONTHLY_SALES_BY_LINE: PRODUCT_LINE, MONTH = DATE_TRUNC('month', ORDER_DATE)::TIMESTAMP_NTZ, ORDERED_VALUE = SUM(ORDERED_QTY * UNIT_PRICE), from MEVO_HOL.SILVER.ORDER_LINES joined to MEVO_HOL.SILVER.DIM_PRODUCT on SKU. Exclude the latest (partial) month.
+2. Create (CREATE OR REPLACE) a view MEVO_HOL.GOLD.MONTHLY_SALES_TRAIN with every month except the last 3 (the holdout quarter).
 3. Train CREATE OR REPLACE SNOWFLAKE.ML.FORECAST MEVO_HOL.GOLD.SALES_BACKTEST_MODEL(INPUT_DATA => TABLE(MEVO_HOL.GOLD.MONTHLY_SALES_TRAIN), SERIES_COLNAME => 'PRODUCT_LINE', TIMESTAMP_COLNAME => 'MONTH', TARGET_COLNAME => 'ORDERED_VALUE').
 4. Forecast 3 periods with a 90% prediction interval and save it: CREATE OR REPLACE TABLE MEVO_HOL.GOLD.SALES_BACKTEST AS SELECT * FROM TABLE(MEVO_HOL.GOLD.SALES_BACKTEST_MODEL!FORECAST(FORECASTING_PERIODS => 3, CONFIG_OBJECT => {{'prediction_interval': 0.9}})).
 5. In Python, plot actuals vs forecast (with the interval band) for Control Arms and Wheel Hub Assemblies.
@@ -194,9 +196,9 @@ based_on("fcst_ad")
 why("SNOWFLAKE.ML.FORECAST accepts extra columns (**exogenous features**). Feeding the planners' number in lets the model learn when to trust it and when history knows better. This is *ML plus your planners*, not ML instead of them.")
 render_prompt("Prompt L2.5", "Train with the Planner Forecast as a Feature", """Add a section "ML + planner":
 
-1. Create a view MEVO_HOL.GOLD.MONTHLY_SALES_WITH_PLAN: PRODUCT_LINE, MONTH, ORDERED_VALUE and PLANNER_VALUE (the planner forecast by line and month from Step 4), joined on PRODUCT_LINE and MONTH.
+1. Create (CREATE OR REPLACE) a view MEVO_HOL.GOLD.MONTHLY_SALES_WITH_PLAN: PRODUCT_LINE, MONTH, ORDERED_VALUE and PLANNER_VALUE (the planner forecast by line and month from Step 4), joined on PRODUCT_LINE and MONTH.
 2. Split it the same way: training rows = all but the last 3 months; a features view for the last 3 months with only PRODUCT_LINE, MONTH and PLANNER_VALUE.
-3. Train SNOWFLAKE.ML.FORECAST MEVO_HOL.GOLD.SALES_PLAN_MODEL on the training rows (series PRODUCT_LINE, timestamp MONTH, target ORDERED_VALUE). PLANNER_VALUE is picked up automatically as a feature.
+3. Train CREATE OR REPLACE SNOWFLAKE.ML.FORECAST MEVO_HOL.GOLD.SALES_PLAN_MODEL on the training rows (series PRODUCT_LINE, timestamp MONTH, target ORDERED_VALUE). PLANNER_VALUE is picked up automatically as a feature.
 4. Forecast with INPUT_DATA => TABLE(<features view>), SERIES_COLNAME => 'PRODUCT_LINE', TIMESTAMP_COLNAME => 'MONTH', CONFIG_OBJECT => {'prediction_interval': 0.9}, and save it to MEVO_HOL.GOLD.SALES_PLAN_BACKTEST.
 5. Show MAPE per product line for three columns: ML only, ML + planner, planner only. Call SALES_PLAN_MODEL!EXPLAIN_FEATURE_IMPORTANCE().
 
@@ -215,9 +217,9 @@ based_on("fcst_ad")
 why("Retrain on **all** history (the holdout was just for testing), forecast the real next quarter, and save it as a Gold table so the agent, CoWork and dashboards can use it.")
 render_prompt("Prompt L2.6", "Final Model and Q1 2027 Forecast", """Add a final section:
 
-1. Train MEVO_HOL.GOLD.SALES_FORECAST_MODEL on all rows of MEVO_HOL.GOLD.MONTHLY_SALES_WITH_PLAN (same columns as Step 5).
+1. Train CREATE OR REPLACE SNOWFLAKE.ML.FORECAST MEVO_HOL.GOLD.SALES_FORECAST_MODEL on all rows of MEVO_HOL.GOLD.MONTHLY_SALES_WITH_PLAN (same columns as Step 5).
 2. Create a features view with PRODUCT_LINE, MONTH and PLANNER_VALUE for every planner month after the last month of actuals (December 2026 to March 2027).
-3. Forecast with that features view and a 90% interval, and save it as MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR with columns PRODUCT_LINE, FORECAST_MONTH, FORECAST_VALUE, LOWER_BOUND, UPPER_BOUND, and a COMMENT on the table.
+3. Forecast with that features view and a 90% interval, and save it with CREATE OR REPLACE TABLE MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR with columns PRODUCT_LINE, FORECAST_MONTH, FORECAST_VALUE, LOWER_BOUND, UPPER_BOUND, and a COMMENT on the table.
 4. Show total Q1 2027 (January to March) forecast by product line next to Q1 2026 actuals, and chart it.
 
 Run all cells.""")
@@ -230,7 +232,7 @@ st.markdown("---")
 render_step(7, "Close the loop: ask the agent about the forecast", 5)
 based_on("agents", "supply")
 why("This joins the two labs. Add the forecast to this morning's semantic view and the same governed agent can answer *what happened*, *why* and now *what's next*, in CoWork, for each role.")
-render_prompt("Prompt L2.7", "Add the Forecast to the Semantic View and Ask the Agent", """1. Add MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR to the semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV as a table with dimensions PRODUCT_LINE and FORECAST_MONTH, facts FORECAST_VALUE, LOWER_BOUND and UPPER_BOUND, and a metric FORECAST_SALES = SUM(FORECAST_VALUE). Add a synonym "forecast" and "next quarter" for FORECAST_SALES, and an instruction that "next quarter" means January to March 2027. Grant SELECT on the table to MEVO_FINANCE and MEVO_SUPPLY_CHAIN.
+render_prompt("Prompt L2.7", "Add the Forecast to the Semantic View and Ask the Agent", """1. Add MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR to the semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV (CREATE OR REPLACE the view with everything it already has, plus the forecast; if the forecast table is already in it, keep it once) as a table with dimensions PRODUCT_LINE and FORECAST_MONTH, facts FORECAST_VALUE, LOWER_BOUND and UPPER_BOUND, and a metric FORECAST_SALES = SUM(FORECAST_VALUE). Add a synonym "forecast" and "next quarter" for FORECAST_SALES, and an instruction that "next quarter" means January to March 2027. Grant SELECT on the table to MEVO_FINANCE and MEVO_SUPPLY_CHAIN.
 2. Ask MEVO_FILL_RATE_AGENT: "What is the sales forecast for next quarter by product line, and which line has the widest range of uncertainty?"
 3. Ask: "Control Arms is our biggest line next quarter. What's its fill rate this month and are any Control Arm SKUs at stock risk?"
 
