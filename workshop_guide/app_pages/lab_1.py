@@ -127,23 +127,60 @@ render_prompt("Prompt L1.0b", "Create the Lab Database and Stage", """Set up the
 Show what you created.""")
 
 st.markdown("#### Get the 12 CSV files onto the stage. Pick **one** option:")
-opt_a, opt_b = st.tabs([":material/download: Option A: Download and upload (easiest)", ":material/cloud_sync: Option B: Pull from GitHub inside Snowflake"])
+opt_a, opt_b, opt_c = st.tabs([
+    ":material/cloud_sync: Option A: Pull from GitHub (recommended)",
+    ":material/upload_file: Option B: Download the zip and drag and drop",
+    ":material/terminal: Option C: Install the Snowflake CLI (PUT)",
+])
 with opt_a:
-    st.markdown(f"""1. Download **[mevotech_fill_rate_data.zip]({DATA_ZIP})** and unzip it (Windows: right-click, **Extract All**; Mac: double-click). You get 12 CSV files.
-2. In **Snowsight**, go to **Catalog, then Database Explorer**, then **MEVO_HOL, BRONZE, Stages, DATA**.
-3. Click **+ Files** (top right), drag in all 12 CSVs, and click **Upload**.
-4. You should see 12 files on the stage. Then run Prompt L1.0c.""")
-    st.caption("Works on any laptop and browser. Nothing to install.")
-with opt_b:
-    st.markdown("""No download needed: Snowflake fetches the files from the lab's public GitHub repo itself. This runs **inside Snowflake**, so you don't need Git on your laptop. Use this if your laptop blocks downloads or zip files.""")
+    st.markdown("""**Fastest, nothing to download.** Snowflake fetches the files from the lab's public GitHub repo itself. This runs **inside Snowflake**, so you don't need Git or anything else on your laptop.""")
     render_prompt("Prompt L1.0b-git", "Copy the Data from GitHub", """Use role ACCOUNTADMIN and only SQL, safe to rerun:
 1. CREATE API INTEGRATION IF NOT EXISTS MEVO_GIT_API with API_PROVIDER = git_https_api, API_ALLOWED_PREFIXES = ('https://github.com/sfc-gh-cwalker/') and ENABLED = TRUE (public repo, no secret needed).
 2. CREATE OR REPLACE GIT REPOSITORY MEVO_HOL.BRONZE.LAB_REPO with that integration and ORIGIN = 'https://github.com/sfc-gh-cwalker/coco-hol-mevotech.git'.
 3. COPY FILES INTO @MEVO_HOL.BRONZE.DATA FROM @MEVO_HOL.BRONZE.LAB_REPO/branches/main/workshop_guide/data/ PATTERN = '.*[.]csv', then ALTER STAGE MEVO_HOL.BRONZE.DATA REFRESH.
 Show the files on the stage (there should be 12).""")
-    st.caption("INFER_SCHEMA can't read straight from a Git repository stage, so we copy the files into the internal stage first.")
+    render_expected("12 CSV files listed on @MEVO_HOL.BRONZE.DATA. Then run Prompt L1.0c.")
+    st.caption("INFER_SCHEMA can't read straight from a Git repository stage, so the files are copied into the internal stage first. If your network blocks GitHub, use Option B.")
+with opt_b:
+    st.markdown(f"""**Works on any laptop and browser (Windows or Mac). Nothing to install.**
 
-render_prompt("Prompt L1.0c", "Load Bronze and Silver", """The 12 Mevotech CSV files are already on the stage @MEVO_HOL.BRONZE.DATA. Use role ACCOUNTADMIN and warehouse MEVO_WH. Make every statement safe to rerun: CREATE OR REPLACE for the file format and every Bronze and Silver table, so a rerun reloads cleanly with no duplicate rows. Don't use PUT.
+**1. Download and unzip the data**
+- Download **[mevotech_fill_rate_data.zip]({DATA_ZIP})**. If it opens as a page, right-click the link and choose **Save link as**.
+- Unzip it. **Windows:** open Downloads, right-click the zip, **Extract All**, then **Extract**. **Mac:** double-click the zip.
+- You now have a folder with **12 .csv files**. Upload the .csv files, not the .zip.
+
+**2. Open the stage in Snowsight** (Prompt L1.0b must have run first)
+- In Snowsight, click **Catalog**, then **Database Explorer**.
+- Expand **MEVO_HOL**, then **BRONZE**, then **Stages**, and click **DATA**.
+
+**3. Drag and drop the files**
+- Click **+ Files** (top right of the stage page).
+- In your file window, select all 12 CSVs (**Ctrl+A** on Windows, **Cmd+A** on Mac) and drag them into the **Upload Your Files** box. You can also click **Browse** and multi-select them.
+- Leave the path empty (files go to the root of the stage) and click **Upload**.
+
+**4. Check**
+- The stage page should list 12 files, for example RAW_SALES_ORDER_LINES.csv. If not, click refresh.
+- Then run **Prompt L1.0c**.""")
+with opt_c:
+    st.markdown("""**For people comfortable with a terminal.** CoCo uploads local files with `PUT`, which needs the **Snowflake CLI** on your laptop. Skip this if you used Option A or B.
+
+**1. Install the Snowflake CLI**
+- **Windows:** download the Windows installer (.msi) from the [Snowflake CLI installation guide](https://docs.snowflake.com/en/developer-guide/snowflake-cli/installation/installation) and run it. Then open a new PowerShell window.
+- **Mac:** `brew install snowflake-cli` (or use the .pkg installer from the same page).
+- Check it works: `snow --version`
+
+**2. Add your trial connection**
+```
+snow connection add --connection-name mevotech-trial --account <YOUR_ACCOUNT_IDENTIFIER> --user <YOUR_USERNAME> --role ACCOUNTADMIN --warehouse MEVO_WH
+snow connection test -c mevotech-trial
+```
+Type your password when asked. The account identifier is the one from Getting Started, Step 3.
+
+**3. Ask CoCo to upload**
+""")
+    render_prompt("Prompt L1.0b-cli", "Upload with the Snowflake CLI", """Upload the 12 CSV files in my unzipped mevotech_fill_rate_data folder (find it under my Downloads folder; I'm on <Windows or Mac>) to @MEVO_HOL.BRONZE.DATA using the Snowflake CLI connection mevotech-trial: run PUT with AUTO_COMPRESS = FALSE and OVERWRITE = TRUE through `snow sql -c mevotech-trial`, then ALTER STAGE MEVO_HOL.BRONZE.DATA REFRESH and list the files (there should be 12).""")
+
+render_prompt("Prompt L1.0c", "Load Bronze and Silver", """First check that the stage @MEVO_HOL.BRONZE.DATA has the 12 Mevotech CSV files. If it has fewer, stop and tell me which are missing (don't try to upload them). Use role ACCOUNTADMIN and warehouse MEVO_WH. Make every statement safe to rerun: CREATE OR REPLACE for the file format and every Bronze and Silver table, so a rerun reloads cleanly with no duplicate rows. Don't use PUT.
 
 1. Create a CSV file format MEVO_HOL.BRONZE.CSV_FORMAT with PARSE_HEADER = TRUE, FIELD_OPTIONALLY_ENCLOSED_BY = '"' and EMPTY_FIELD_AS_NULL = TRUE. For each file on the stage, create a Bronze table of the same name with INFER_SCHEMA and COPY INTO it (MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE). Do not clean anything in Bronze.
 2. Build Silver in MEVO_HOL.SILVER: DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country and lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN when SHIPPED_QTY is NULL), INVENTORY_WEEKLY, PURCHASE_ORDERS and FORECAST_MONTHLY.
@@ -157,9 +194,9 @@ render_explanation("What's in the data", """
 - **Deliberate data problems** for Silver to fix: duplicate line loads, lower-case and padded SKUs, and open lines with no shipped quantity.
 """)
 render_troubleshoot([
-    ("CoCo tries to run PUT, SnowSQL or the Snowflake CLI", "Stop it and say: *The files are already on the stage. Don't upload anything; load from @MEVO_HOL.BRONZE.DATA.* Then use Option A or B above to get the files onto the stage."),
-    ("No files on the stage", "Option A: check you uploaded into MEVO_HOL, BRONZE, DATA, and that you extracted the zip (upload the .csv files, not the .zip). Option B: rerun Prompt L1.0b-git."),
-    ("Option B: API integration error", "Make sure your role is ACCOUNTADMIN. If your network blocks it, use Option A."),
+    ("CoCo tries to run PUT, SnowSQL or the Snowflake CLI", "Stop it, get the files onto the stage with Option A or B above, then say: *The files are on the stage now. Don't upload anything; load from @MEVO_HOL.BRONZE.DATA.*"),
+    ("No files on the stage", "Option A: rerun Prompt L1.0b-git. Option B: check you uploaded into MEVO_HOL, BRONZE, DATA, and that you extracted the zip (upload the .csv files, not the .zip)."),
+    ("Option A: API integration or Git error", "Make sure your role is ACCOUNTADMIN. If your network blocks GitHub, use Option B."),
     ("Model not available in your region", "Make sure step 0 of Prompt L1.0b ran: ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'."),
 ])
 render_catch_up(CATCH_UP_0)
