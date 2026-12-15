@@ -623,23 +623,38 @@ with ui_b:
 - **[Mevotech_Fill_Rate.pbit]({{PBIT_URL}})** (right-click and **Save link as** if it opens as a page). It's a template with **no data**: just a model pointing at MEVO_HOL Gold and Silver tables, with 3 relationships and 10 DAX measures (Fill Rate, Total Sales, Lost Sales, Penalty Exposure and more).
 
 **2. Start Autopilot**
-- In **Workspaces**, click **+ Add new**, then **Semantic view**. Name it `MEVO_FILL_RATE_PBI_SV`.
+- In **Workspaces**, click **+ Add new**, then **Semantic view**.
 - Choose **Create with Autopilot**. On **Provide context**, choose **Power BI**.
 
 **3. Upload the file**
-- Click the **Upload file** tab, drag in `Mevotech_Fill_Rate.pbit` (or **Browse**), and click **Next**.
+- Click the **Upload file** tab, then drag in `Mevotech_Fill_Rate.pbit` (or click **Browse**).
+- Leave **Add sample values** and **Add descriptions** ticked: sample values help Cortex Analyst match filters, and AI writes descriptions for every table and column. Click **Next**.
 
-**4. Name and save it**
-- Location: **MEVO_HOL.ANALYTICS**, name `MEVO_FILL_RATE_PBI_SV`. Create it and wait a minute or two while Autopilot converts the model.""".replace("{{PBIT_URL}}", PBIT_URL))
+**4. Name it, choose where to store it, and deploy**
+- **Name:** keep the default, `MEVO_FILL_RATE_PBI_SV` (it comes from the file). Leave **Target name** as `default`.
+- Click **Select database and schema** and choose **MEVO_HOL**, then **ANALYTICS**.
+- Click **Deploy**. Autopilot converts the model and opens the new view in Semantic Studio, usually within a minute.""".replace("{{PBIT_URL}}", PBIT_URL))
     c1, c2 = st.columns(2)
     with c1:
-        ui_shot("sv_add_new_options.png", "+ Add new, then Semantic view: the four ways to create one")
+        ui_shot("sv_add_new_options.png", "+ Add new, then Semantic view, then Create with Autopilot")
     with c2:
-        ui_shot("sv_autopilot_powerbi_upload.png", "Autopilot, Power BI, Upload file")
-    render_expected("A new semantic view with 4 tables, 3 relationships and 9 metrics from the DAX measures. Autopilot reports **Sales YTD** as *not converted*: it uses TOTALYTD, a DAX time-intelligence function with no SQL equivalent. That's expected, and it's why the CoCo-built view handles YTD with an instruction instead.")
+        ui_shot("sv_autopilot_powerbi_upload.png", "Power BI, then Upload file")
+    c1, c2 = st.columns(2)
+    with c1:
+        ui_shot("sv_pbi_uploaded_options.png", "File uploaded: keep Add sample values and Add descriptions ticked")
+    with c2:
+        ui_shot("sv_pbi_name_location.png", "Name MEVO_FILL_RATE_PBI_SV, store in MEVO_HOL.ANALYTICS, then Deploy")
+    st.markdown("""**5. Look at what Autopilot built**
+- **Logical tables:** the 4 tables from the Power BI model, each with an AI-written description.
+- **Relationships:** the 3 Power BI relationships, fact to dimension (check the **Diagram** tab).
+- **Metrics:** 9 of the 10 DAX measures. Open **FACT_ORDER_LINE_FILL**, then **Metrics**: `DIVIDE(SUM(...), SUM(...))` became a SQL ratio with divide-by-zero handling.
+- **Suggestions** (right panel): Autopilot proposes about 20 more metrics, filters and a Cortex Search service for smarter filter matching.
+- The bottom bar says **Valid semantic view**.""")
+    ui_shot("sv_pbi_result.png", "The new MEVO_FILL_RATE_PBI_SV in Semantic Studio, with Suggestions")
+    render_expected("4 tables, 3 relationships and **9 metrics** from the DAX measures. Querying FILL_RATE and TOTAL_SALES by PRODUCT_LINE gives **the same numbers as your CoCo-built view** (Wheel Hub 92.6% and $27.6M). Three things to notice: **Sales YTD is missing**, because TOTALYTD is DAX time intelligence with no SQL equivalent; **Gross Margin %** and **Penalty Exposure** were renamed `GROSS_MARGIN_METRIC_1` and `PENALTY_EXPOSURE_METRIC_1`, because a column already had that name; and there are **no synonyms or custom instructions**, because Power BI doesn't have them.")
     render_troubleshoot([
         ("Tables not imported / UNBOUND_PARAMETERS or MISSING_IN_SNOWFLAKE", "The template points at MEVO_HOL.GOLD and MEVO_HOL.SILVER. Check those tables exist (Lab 1 Steps 0 and 3) and that your role is ACCOUNTADMIN."),
-        ("Asked for a stage", "Pick MEVO_HOL.BRONZE.DATA (Autopilot stores the uploaded file there)."),
+        ("Deploy is greyed out", "Choose the database and schema first (MEVO_HOL, ANALYTICS)."),
         ("No Power BI option", "Make sure you chose **Create with Autopilot**, not Start blank."),
     ])
     look("Prompt L1.4e", "Compare the Power BI view with yours", """Read-only. Compare MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_PBI_SV (made by Autopilot from Power BI)
