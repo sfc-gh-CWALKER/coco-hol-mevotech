@@ -14,7 +14,7 @@ _SV = """create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FAC
 
 _SEARCH = """create table MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_BASE from BRONZE.CUSTOMER_CONTRACTS, SHORT_SHIP_CASE_NOTES and SUPPLIER_DELAY_REPORTS and Cortex Search service MEVO_KNOWLEDGE_SEARCH on it exactly as in Prompt L1.5"""
 
-_AGENT = """create Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT (display name "Mevotech Fill Rate Assistant", orchestration auto) with Cortex Analyst on MEVO_FILL_RATE_SV, Cortex Search on MEVO_KNOWLEDGE_SEARCH and data_to_chart, and the instructions from Prompt L1.6a"""
+_AGENT = """create Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT (display name "Mevotech Fill Rate Assistant", orchestration auto) with two Cortex Analyst tools, fill_rate_analyst on MEVO_FILL_RATE_SV (default) and powerbi_finance_analyst on MEVO_FILL_RATE_PBI_SV (Power BI definitions and cross-checks; leave this tool out if that view doesn't exist), Cortex Search on MEVO_KNOWLEDGE_SEARCH and data_to_chart, with the instructions from Prompt L1.6a"""
 
 _GOV = """set up roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN with the grants, masking policy ANALYTICS.MASK_COST_MARGIN and row access policy ANALYTICS.RAP_CUSTOMER_REGION exactly as in Prompt L1.7, detaching any existing policies first so it is safe to rerun"""
 
@@ -744,9 +744,10 @@ based_on("agents")
 story(
     "Business users don't want to choose between *the numbers tool* and *the documents tool*. They want one assistant that answers **what happened, why, and what can we do**.",
     """- A **Cortex Agent** is a Snowflake object (`CREATE AGENT`) with an orchestration model, instructions and **tools**.
-- For each question the agent **plans**: numbers go to **Cortex Analyst** on the semantic view, documents go to **Cortex Search**, and results can be charted. It can call several tools in a row and combine the answers.
+- For each question the agent **plans**: numbers go to **Cortex Analyst**, documents go to **Cortex Search**, and results can be charted. It can call several tools in a row and combine the answers.
+- It gets **both semantic views from Step 4** as separate Analyst tools: the **CoCo-built** view (default: synonyms, MTD/YTD, Mevotech instructions) and the **Power BI** view (Finance's report definitions). The **tool descriptions** tell it when to use which, so ask *"using the Power BI definitions..."* and it switches, or ask it to cross-check one against the other.
 - The **instructions** encode Mevotech's rules: always compare to the 94% target, check reasons and documents for *why* questions, lead with the answer.""",
-    """The BI team builds the assistant **once**, as a governed object. CoWork, Teams, Slack or a custom app all call the same agent, with the same definitions and the same permissions. Gurvinder's team stays in control of what it can see and say.""",
+    """Finance's existing Power BI logic and the BI team's new model sit **behind one assistant**, and the agent can prove they agree, which is the first question Finance will ask. The BI team builds the assistant **once**, as a governed object. CoWork, Teams, Slack or a custom app all call the same agent, with the same definitions and the same permissions. Gurvinder's team stays in control of what it can see and say.""",
 )
 
 render_prompt("Prompt L1.6a", "Create the Cortex Agent", """Create (CREATE OR REPLACE) a Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT.
@@ -754,12 +755,19 @@ render_prompt("Prompt L1.6a", "Create the Cortex Agent", """Create (CREATE OR RE
 - Orchestration model: auto
 
 TOOLS
-1. Cortex Analyst on MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV
-   (fill rate, sales, short-shipped units, penalty exposure, MTD/YTD)
-2. Cortex Search on MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_SEARCH
-   (id_column DOC_ID, title_column DOC_TYPE; contract terms, allocation policy,
-   case notes, supplier delay reports)
-3. data_to_chart
+1. fill_rate_analyst: Cortex Analyst on MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV
+   Description: "BI team semantic view (built with CoCo). DEFAULT for fill rate, sales,
+   short-shipped units, penalty exposure, MTD/YTD, customers below target."
+2. powerbi_finance_analyst: Cortex Analyst on MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_PBI_SV
+   Description: "Semantic view imported from the Finance Power BI report. Use only when
+   the user asks for the Power BI / finance-report definitions, or to cross-check a number.
+   No YTD metric."
+   (If MEVO_FILL_RATE_PBI_SV doesn't exist, leave this tool out.)
+3. knowledge_search: Cortex Search on MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_SEARCH
+   (search_service, id_column DOC_ID, title_column DOC_TYPE; contract terms,
+   allocation policy, case notes, supplier delay reports)
+4. data_to_chart
+Both Analyst tools run on warehouse MEVO_WH.
 
 INSTRUCTIONS
 - Mevotech is a build-to-stock aftermarket steering, suspension and driveline parts
@@ -769,6 +777,8 @@ INSTRUCTIONS
 - When explaining a low fill rate, check both the numbers (by reason, product line,
   supplier) and the documents
 - Lead with the answer in one sentence, then supporting numbers; flag red items clearly
+- Use fill_rate_analyst by default; use powerbi_finance_analyst only for Power BI
+  definitions or cross-checks, and say which model the numbers came from
 
 Include 4 sample questions spanning both tools. Execute and show confirmation.""")
 
@@ -779,8 +789,10 @@ For each, show the answer and which tools the agent used.
 2. "Why is Keystone Fleet Parts below target, and what does their contract say happens
    if this continues?"
 3. "Which SKUs are at high stock risk, and what have the suppliers told us about when
-   stock will arrive?\"""")
-render_expected("Question 1 uses Analyst only. Questions 2 and 3 use both tools: Keystone has been 82 to 86% for four months, mostly stockouts on Wheel Hub Assemblies, and the contract's 4% penalty credit applies.")
+   stock will arrive?"
+4. "Using the Power BI definitions, what were total sales and lost sales by product line
+   for 2026? Does the fill rate match the BI model?\"""")
+render_expected("Question 1 uses fill_rate_analyst only. Question 4 uses **both** Analyst tools and confirms the Power BI and CoCo views match to the cent (2026: about $38.5M sales, $3.1M lost sales, Wheel Hub lowest). Questions 2 and 3 use Analyst plus Search: Keystone has been 82 to 86% for four months, mostly stockouts on Wheel Hub Assemblies, and the contract's 4% penalty credit applies.")
 look("Prompt L1.6c", "Look inside the agent", """Read-only. DESCRIBE AGENT MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT and show me,
 as a short table: its tools, the resource each tool uses, its instructions and sample questions.
 
@@ -812,7 +824,8 @@ with c1.container(border=True):
     st.markdown("""**:material/payments: Finance questions (Analyst)**
 - *Who are our top 10 customers by sales month to date and year to date?*
 - *What's our total penalty exposure this month, and which contracted customers drive it?*
-- *Show sales and gross margin by product line for 2026 YTD vs 2025, as a chart.*""")
+- *Show sales and gross margin by product line for 2026 YTD vs 2025, as a chart.*
+- *Using the Power BI definitions, what were lost sales by product line this year? Does it match the BI model?* (uses both semantic views)""")
 with c2.container(border=True):
     st.markdown("""**:material/local_shipping: Supply Chain questions (Analyst + Search)**
 - *Why is Keystone Fleet Parts below target, and what does their contract say?*
@@ -849,7 +862,8 @@ SAFE TO RERUN
    Grant both:
    - USAGE on warehouse MEVO_WH, database MEVO_HOL, schemas SILVER, GOLD, ANALYTICS
    - SELECT on all tables in SILVER and GOLD
-   - SELECT on semantic view ANALYTICS.MEVO_FILL_RATE_SV
+   - SELECT on semantic views ANALYTICS.MEVO_FILL_RATE_SV and ANALYTICS.MEVO_FILL_RATE_PBI_SV
+     (skip the PBI one if it doesn't exist)
    - USAGE on search service ANALYTICS.MEVO_KNOWLEDGE_SEARCH
    - USAGE on agent ANALYTICS.MEVO_FILL_RATE_AGENT
    - database role SNOWFLAKE.CORTEX_USER
