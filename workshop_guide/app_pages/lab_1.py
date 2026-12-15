@@ -16,7 +16,7 @@ _SEARCH = """create table MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_BASE from BRONZE.CUS
 
 _AGENT = """create Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT (display name "Mevotech Fill Rate Assistant", orchestration auto) with two Cortex Analyst tools, fill_rate_analyst on MEVO_FILL_RATE_SV (default) and powerbi_finance_analyst on MEVO_FILL_RATE_PBI_SV (Power BI definitions and cross-checks; leave this tool out if that view doesn't exist), Cortex Search on MEVO_KNOWLEDGE_SEARCH and data_to_chart, with the instructions from Prompt L1.6a"""
 
-_GOV = """set up roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN with the grants, masking policy ANALYTICS.MASK_COST_MARGIN and row access policy ANALYTICS.RAP_CUSTOMER_REGION exactly as in Prompt L1.7, detaching any existing policies first so it is safe to rerun"""
+_GOV = """set up roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN with the grants, masking policy ANALYTICS.MASK_COST_MARGIN, row access policy ANALYTICS.RAP_CUSTOMER_REGION and the persona users MEVO_FIN_ANALYST and MEVO_SC_PLANNER (with CoWork object access) exactly as in Prompt L1.7, detaching any existing policies first so it is safe to rerun"""
 
 CATCH_UP_0 = f"Catch me up to the end of Lab 1 Step 0: {_LOAD}. Use CREATE OR REPLACE so it is safe to rerun. Show row counts per table."
 CATCH_UP_1 = f"""Catch me up to the end of Lab 1 Step 1 in this folder: create AGENTS.md, {PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md and the manifest {PLUGIN_DIR}/.cortex-plugin/plugin.json (name mevotech-bi, version 1.0.0, skills ["skills"]) exactly as described in Prompts L1.1a and L1.1b on the lab page (naming, comments, no SELECT *, small warehouses, save DDL to sql/). Overwrite them if they exist. Write the files directly; don't use a terminal. If MEVO_HOL doesn't exist yet, also: {_LOAD}."""
@@ -92,6 +92,8 @@ Run it in a **Snowsight SQL worksheet** as ACCOUNTADMIN, not in CoCo, because th
 DROP DATABASE IF EXISTS MEVO_HOL;
 DROP ROLE IF EXISTS MEVO_FINANCE;
 DROP ROLE IF EXISTS MEVO_SUPPLY_CHAIN;
+DROP USER IF EXISTS MEVO_FIN_ANALYST;
+DROP USER IF EXISTS MEVO_SC_PLANNER;
 DROP WAREHOUSE IF EXISTS MEVO_WH;""", language="sql")
 
 st.markdown("""
@@ -762,6 +764,9 @@ INSTRUCTIONS
 - When explaining a low fill rate, check both the numbers (by reason, product line,
   supplier) and the documents
 - Lead with the answer in one sentence, then supporting numbers; flag red items clearly
+- Results are filtered by the user's role (row access and masking policies). If a region
+  is missing or margin/cost is NULL, say "your role can't see this" - never call it a
+  data-loading problem
 - Use fill_rate_analyst by default; use powerbi_finance_analyst only for Power BI
   definitions or cross-checks, and say which model the numbers came from
 
@@ -887,7 +892,20 @@ SAFE TO RERUN
      REGION_ACCESS for CURRENT_ROLE()
    - apply to CUSTOMER_ID on GOLD.FACT_ORDER_LINE_FILL and GOLD.CUSTOMER_MONTHLY_FILL
 
-4. PROVE IT: fill rate, total sales and gross margin by REGION for 2026, run with
+4. PERSONA USERS for the CoWork demo (CoWork uses each user's DEFAULT role, and you
+   can't switch roles inside CoWork):
+   - CREATE USER IF NOT EXISTS MEVO_FIN_ANALYST, password 'MevoFinanceLab2026x',
+     MUST_CHANGE_PASSWORD = FALSE, DEFAULT_ROLE = MEVO_FINANCE,
+     DEFAULT_WAREHOUSE = MEVO_WH, DISPLAY_NAME 'Finance Analyst (demo)'
+   - CREATE USER IF NOT EXISTS MEVO_SC_PLANNER, password 'MevoSupplyLab2026x',
+     MUST_CHANGE_PASSWORD = FALSE, DEFAULT_ROLE = MEVO_SUPPLY_CHAIN,
+     DEFAULT_WAREHOUSE = MEVO_WH, DISPLAY_NAME 'Supply Chain Planner (demo)'
+   - grant MEVO_FINANCE to MEVO_FIN_ANALYST and MEVO_SUPPLY_CHAIN to MEVO_SC_PLANNER
+   - if SHOW SNOWFLAKE INTELLIGENCES returns an object, GRANT USAGE on it to both roles
+     and make sure MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT has been added to it
+     (ALTER SNOWFLAKE INTELLIGENCE <name> ADD AGENT ...; ignore "already added")
+
+5. PROVE IT: fill rate, total sales and gross margin by REGION for 2026, run with
    EXECUTE USING POLICY_CONTEXT(CURRENT_ROLE => 'MEVO_FINANCE') and then
    'MEVO_SUPPLY_CHAIN'. Show both results side by side.
 
@@ -898,12 +916,42 @@ each one is attached to (use POLICY_REFERENCES), and what each role sees.
 Then explain in 3 bullets how an auditor would check who can see margin.""")
 render_catch_up(CATCH_UP_7)
 
-with st.container(border=True):
-    st.markdown("""**The redacted-answer moment (in CoWork)**
-1. Open **CoWork** (ai.snowflake.com, or AI & ML, then CoWork) and choose **Mevotech Fill Rate Assistant**.
-2. Switch role to **MEVO_FINANCE** and ask: *"What were total sales, gross margin and fill rate by region for 2026?"*
-3. Switch to **MEVO_SUPPLY_CHAIN** and ask the **same question**.
-4. Compare: same agent, same question, a different answer. Supply Chain gets Canada only and no margin.""")
+st.markdown("#### :material/visibility_lock: The redacted-answer moment: same question, two people, in CoWork")
+st.info(""":material/info: **You can't switch roles inside CoWork.** CoWork signs you in with your user's **default role**, and every query runs as you, so the masking and row access policies apply automatically. To show two personas, sign in as **two different users**. Prompt L1.7 created them for you.""")
+
+st.markdown("""
+| Persona | Username | Password | Default role | Should see |
+|---|---|---|---|---|
+| :blue-badge[Finance] Finance Analyst | `MEVO_FIN_ANALYST` | `MevoFinanceLab2026x` | MEVO_FINANCE | US **and** Canada, **with** gross margin |
+| :orange-badge[Supply Chain] Supply Chain Planner | `MEVO_SC_PLANNER` | `MevoSupplyLab2026x` | MEVO_SUPPLY_CHAIN | **Canada only**, gross margin **hidden** |
+""")
+st.caption(":material/key: Lab-only demo passwords in your own trial account. In a real account, users sign in with SSO and their default role comes from your identity provider.")
+
+c1, c2 = st.columns(2)
+with c1.container(border=True):
+    st.markdown("""**:material/person: Window 1: Finance**
+1. Open a **private / incognito window** (Ctrl+Shift+N on Windows, Cmd+Shift+N on Mac).
+2. Go to **ai.snowflake.com** and enter your **account identifier** (Getting Started, Step 3).
+3. Sign in as **MEVO_FIN_ANALYST**.
+4. Pick **Mevotech Fill Rate Assistant** and ask:
+
+*What were total sales, gross margin and fill rate by region for 2026?*""")
+with c2.container(border=True):
+    st.markdown("""**:material/person: Window 2: Supply Chain**
+1. Open a **second browser** (for example Edge if you used Chrome), or a new **guest profile**, so the two sign-ins don't share a session.
+2. Go to **ai.snowflake.com** and enter the same **account identifier**.
+3. Sign in as **MEVO_SC_PLANNER**.
+4. Pick **Mevotech Fill Rate Assistant** and ask the **same question**.""")
+
+render_expected("Put the windows side by side. **Finance:** about $38.5M sales and $15.4M gross margin (about 40%), US 92.7% and Canada 93.2% fill rate. **Supply Chain:** Canada only, about $6.4M sales and 93.2% fill rate, and the agent says margin isn't visible to this role. Same agent, same question, different answers, and nobody built a second report.")
+render_troubleshoot([
+    ("The persona users can't sign in", "Rerun Prompt L1.7 (it creates the users). Use the username in capitals and the password exactly as shown."),
+    ("The agent isn't listed for the persona user", "The agent must be added to the CoWork object and the role needs USAGE on it: ask CoCo *Add MEVO_FILL_RATE_AGENT to the Snowflake CoWork object and grant USAGE on it to MEVO_FINANCE and MEVO_SUPPLY_CHAIN.*"),
+    ("Both windows show the same answer", "The second window reused the first sign-in. Use a different browser or a guest profile, not just a new tab."),
+    ("The Supply Chain answer says US data is 'missing'", "Rerun Prompt L1.6a so the agent gets the instruction to explain role-filtered results."),
+])
+with st.expander(":material/co_present: Facilitator option: one screen, no second sign-in"):
+    st.markdown("Prove the same thing in **CoCo** by running the agent under each role: *Run MEVO_FILL_RATE_AGENT with SNOWFLAKE.CORTEX.DATA_AGENT_RUN on the question above, once with USE ROLE MEVO_FINANCE and once with USE ROLE MEVO_SUPPLY_CHAIN, and show both answers side by side.* Snowsight's role picker (bottom left) also changes the role for the agent playground under AI & ML, then Agents.")
 render_explanation("Why this is the right pattern", "Policies live on the data, not in the app. One agent serves every role, and audit is one place (ACCOUNT_USAGE.POLICY_REFERENCES). That's what lets BI hand CoWork to the business without giving up control.")
 
 # ---------------------------------------------------------------- Stretch
