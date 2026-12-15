@@ -822,10 +822,35 @@ Use the **same username and password** as your trial (the URL shows your account
 with c3.container(border=True):
     st.markdown("""**3. You land in CoWork**
 
-You'll see *What insights can I help with?* with **Mevotech Fill Rate Assistant** already selected under the question box, and its **sample questions** below.
+You'll see *What insights can I help with?* Just ask: the **Default profile** routes each question to **Mevotech Fill Rate Assistant** for you.
 
-If another agent is selected, click its name and choose **Mevotech Fill Rate Assistant**.""")
+If you see **Mevotech Fill Rate Assistant** under the question box, click it to see its **sample questions**. If CoWork has no agents, run **Prompt L1.6d** above, then refresh.""")
     ui_shot("cowork_landing.png", "The CoWork landing page with your agent and its sample questions")
+render_prompt("Prompt L1.6d", "Make the Agent Available in CoWork (run after Enable CoWork)", """Make MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT available in Snowflake CoWork.
+Use role ACCOUNTADMIN. Safe to rerun.
+
+1. Run SHOW SNOWFLAKE INTELLIGENCES and SHOW AGENTS IN SNOWFLAKE INTELLIGENCE <that object>.
+
+2. If a profile exists (an agent with an agent_router tool, usually
+   SNOWFLAKE_INTELLIGENCE.PROFILES.DEFAULT_PROFILE):
+   - DESCRIBE AGENT it and keep its current spec (models, tools, mcp_config)
+   - ALTER AGENT ... MODIFY LIVE VERSION SET SPECIFICATION with the same spec, plus
+     MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT in tool_resources.router.subagents
+     (keep any subagents already there), with the description:
+     "Mevotech Fill Rate Assistant: fill rate vs target, sales, lost sales, margin,
+     penalty exposure, customers below target, stock risk, forecast, contracts,
+     allocation policy, case notes and supplier delay reports."
+   If there is no profile: ALTER SNOWFLAKE INTELLIGENCE <object> ADD AGENT
+   MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT.
+
+3. Grant USAGE to PUBLIC on: database SNOWFLAKE_INTELLIGENCE, schema
+   SNOWFLAKE_INTELLIGENCE.PROFILES, the profile agent, and the CoWork object.
+
+4. Test: run the profile with SNOWFLAKE.CORTEX.DATA_AGENT_RUN on
+   "What is our fill rate month to date versus target?" and show which agent answered.""")
+render_expected("The profile's router sends the test question to **Mevotech Fill Rate Assistant**, which answers 93.6% MTD vs the 94% target.")
+st.caption(":material/info: Enable CoWork creates a **Default profile** that routes every question to the right agent, but it starts with **no agents**. That's why CoWork looks empty until you run this prompt. Docs: [Set up profile routing](https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork/set-up-cowork-profile-routing)")
+
 st.warning(":material/lock: **CoWork asks you to sign in again in a new tab.** Use your trial's username and password. If you see a different account, check the URL contains your account (for example *east-us.azure*) and sign out and back in.")
 st.markdown("**Ask the questions below.** Click a sample question to start, or type your own. After each answer, expand the response to see **which tool it used**: Analyst SQL from either semantic view, or Search citations.")
 
@@ -845,6 +870,7 @@ render_expected("Finance questions return tables and charts from the semantic vi
 render_troubleshoot([
     ("CoWork keeps asking me to sign in, or shows a different account", "Sign in with your **trial** username and password (not your work SSO). Check the tab's URL contains your trial account, for example el12049.east-us.azure."),
     ("*Enable CoWork* button is greyed out", "Switch your role to **ACCOUNTADMIN** (top left of Snowsight) and refresh."),
+    ("CoWork shows no agents for any user, or the answer says no agent can help", "Enable CoWork created an empty Default profile. Run **Prompt L1.6d**, then refresh CoWork."),
     ("The agent isn't in the CoWork picker", "Check your role (top left) is ACCOUNTADMIN, then refresh. Rerun Prompt L1.6a if SHOW AGENTS IN SCHEMA MEVO_HOL.ANALYTICS is empty."),
     ("Model or region error in CoWork", "Run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; as ACCOUNTADMIN (it's in Prompt L1.0b)."),
 ])
@@ -902,8 +928,7 @@ SAFE TO RERUN
      DEFAULT_WAREHOUSE = MEVO_WH, DISPLAY_NAME 'Supply Chain Planner (demo)'
    - grant MEVO_FINANCE to MEVO_FIN_ANALYST and MEVO_SUPPLY_CHAIN to MEVO_SC_PLANNER
    - if SHOW SNOWFLAKE INTELLIGENCES returns an object, GRANT USAGE on it to both roles
-     and make sure MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT has been added to it
-     (ALTER SNOWFLAKE INTELLIGENCE <name> ADD AGENT ...; ignore "already added")
+     (the agent itself reaches CoWork through the Default profile: Prompt L1.6d)
 
 5. PROVE IT: fill rate, total sales and gross margin by REGION for 2026, run with
    EXECUTE USING POLICY_CONTEXT(CURRENT_ROLE => 'MEVO_FINANCE') and then
@@ -946,7 +971,7 @@ with c2.container(border=True):
 render_expected("Put the windows side by side. **Finance:** about $38.5M sales and $15.4M gross margin (about 40%), US 92.7% and Canada 93.2% fill rate. **Supply Chain:** Canada only, about $6.4M sales and 93.2% fill rate, and the agent says margin isn't visible to this role. Same agent, same question, different answers, and nobody built a second report.")
 render_troubleshoot([
     ("The persona users can't sign in", "Rerun Prompt L1.7 (it creates the users). Use the username in capitals and the password exactly as shown."),
-    ("The agent isn't listed for the persona user", "The agent must be added to the CoWork object and the role needs USAGE on it: ask CoCo *Add MEVO_FILL_RATE_AGENT to the Snowflake CoWork object and grant USAGE on it to MEVO_FINANCE and MEVO_SUPPLY_CHAIN.*"),
+    ("The persona user sees no agents", "Run **Prompt L1.6d** (adds the agent to the CoWork Default profile and grants PUBLIC access), then sign out and back in."),
     ("Both windows show the same answer", "The second window reused the first sign-in. Use a different browser or a guest profile, not just a new tab."),
     ("The Supply Chain answer says US data is 'missing'", "Rerun Prompt L1.6a so the agent gets the instruction to explain role-filtered results."),
 ])
