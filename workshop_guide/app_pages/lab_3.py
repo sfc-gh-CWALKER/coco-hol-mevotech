@@ -77,6 +77,8 @@ render_explanation("Dashboards vs CoWork vs Power BI", """
 - **Power BI:** stays for enterprise reporting and can read the same semantic view. The definitions live in Snowflake either way.
 """)
 
+st.success(""":material/restaurant: **That's the morning. Stop here for lunch.** After Michelle's session (1:00), **Lab 2** forecasts next quarter's sales and adds a Forecast tab to this dashboard. Parts B and C below are optional: fast finishers can try Part C now, and the facilitator demos Part B (App Runtime) at 3:00.""")
+
 # ---------------------------------------------------------------- Part B
 st.markdown("---")
 render_step(2, "Part B: A fill-rate web app on Snowflake App Runtime (demo)", 15)
@@ -105,4 +107,4 @@ with st.expander(":material/swap_horiz: Fallback on a trial account: build it as
 Deploy it and give me the URL.""")
     render_expected("A three-page app in Snowsight, under Projects, then Streamlit.")
 
-st.success(""":material/flag: **That's the full stack on one governed copy of the data:** pipeline (Lab 1) → semantic view and agent (Lab 1) → CoWork (Lab 1) → forecast (Lab 2) → dashboard and app (Lab 3).""")
+st.success(""":material/flag: **That's the full stack on one governed copy of the data:** pipeline, semantic view, agent and CoWork (Lab 1, morning) → dashboard (Lab 3 Part A, before lunch) → forecast, plugged into the agent and a Forecast tab on the dashboard (Lab 2, afternoon).""")

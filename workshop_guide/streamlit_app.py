@@ -32,8 +32,8 @@ page = st.navigation(
         ],
         "Hands-on labs": [
             st.Page("app_pages/lab_1.py", title="Lab 1: Build the Fill-Rate Assistant", icon=":material/smart_toy:"),
-            st.Page("app_pages/lab_2.py", title="Lab 2: Predict Next Quarter's Sales", icon=":material/trending_up:"),
-            st.Page("app_pages/lab_3.py", title="Lab 3: Dashboards & Apps", icon=":material/dashboard:"),
+            st.Page("app_pages/lab_3.py", title="Lab 3: Dashboards & Apps (Part A before lunch)", icon=":material/dashboard:"),
+            st.Page("app_pages/lab_2.py", title="Lab 2: Predict Next Quarter's Sales (afternoon)", icon=":material/trending_up:"),
         ],
         "Reference modules (deep dives)": [
             st.Page("app_pages/session_01.py", title=_title(1, "CoCo, Skills & Plugins"), icon=":material/extension:"),

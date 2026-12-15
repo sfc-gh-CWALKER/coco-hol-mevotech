@@ -6,8 +6,8 @@ st.markdown("A hands-on Snowflake day for the Mevotech BI team, built around the
 st.space("small")
 
 col1, col2, col3 = st.columns(3)
-col1.metric("Hands-on labs", "2", help="Lab 1 (90 min): CoCo, semantic views, agent. Lab 2 (60 min): notebooks and ML forecasting")
-col2.metric("Lab prompts", "20", help="Copy-and-paste prompts across both labs")
+col1.metric("Hands-on labs", "3", help="Morning: Lab 1 (75 min) CoCo, skills, semantic view, agent, CoWork, governance, then Lab 3 Part A (15 min) the dashboard. Afternoon: Lab 2 (60 min) notebook and ML forecast")
+col2.metric("Lab prompts", "40+", help="Copy-and-paste build prompts plus read-only Look at the output prompts, across all three labs")
 col3.metric("Duration", "Full day", help="9:00 AM to 4:00 PM")
 
 st.space("medium")
@@ -33,12 +33,12 @@ with st.container(border=True):
     st.markdown("""
 | # | Your ask | Where it's covered |
 |---|---|---|
-| 1 | CoWork for Finance and Supply Chain: top sales, MTD, YTD, with BI in control | Lab 1, Steps 4, 6, 7 |
+| 1 | CoWork for Finance and Supply Chain: top sales, MTD, YTD, with BI in control | Lab 1, Steps 4, 6, 7, 8; Lab 3, Part A (dashboard in CoWork) |
 | 2 | Notebooks with Python and SQL, with use cases by business area | Lab 2, Steps 0 to 2 |
 | 3 | Skills for the BI team | Lab 1, Steps 1 and 2 |
-| 4 | An ML model or agent on sales data (next quarter's sales) | Lab 2, Steps 3 to 7 |
+| 4 | An ML model or agent on sales data (next quarter's sales) | Lab 2, Steps 3 to 8 |
 | 5 | Semantic views in more depth | Lab 1, Step 4 |
-| 6 | Data governance and cost control | Lab 1, Step 7; cost control at the end if time |
+| 6 | Data governance and cost control | Lab 1, Step 8; cost control in the Lab 1 stretch goals |
 """)
 
 st.markdown("#### 3. The day, end to end")
@@ -58,7 +58,7 @@ with st.container(border=True):
 **3:00 Materials and demo: AI for BI.** CoWork, Cortex Sense and Snowflake Dashboards on what you built.
 
 **Format:** an hour of materials, then a hands-on lab, twice. In the labs you copy numbered prompts into CoCo.
-Lab 2 builds on Lab 1, and every lab step shows the quickstart it's based on. The numbered session pages under **Reference modules** go deeper on each topic.
+Order: Lab 1, then Lab 3 Part A before lunch, then Lab 2 after Michelle. Each lab builds on the one before, and every lab step shows the quickstart it's based on. The numbered session pages under **Reference modules** go deeper on each topic.
 """)
 
 st.markdown("#### 4. What we're hoping to show")
