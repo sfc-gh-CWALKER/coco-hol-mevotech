@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
+from components import render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
 
 PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
 
@@ -49,19 +49,7 @@ def why(text):
 
 
 def story(why_text, how_text, means_text):
-    """Why / How / What it means for Mevotech, always expanded."""
-    with st.container(border=True):
-        st.markdown(f"""**:material/help: Why this step**
-
-{why_text}
-
-**:material/build: How it works**
-
-{how_text}
-
-**:material/factory: What this means for Mevotech**
-
-{means_text}""")
+    render_story(why_text, how_text, means_text)
 
 
 def look(prompt_id, title, text):
@@ -69,10 +57,12 @@ def look(prompt_id, title, text):
     render_prompt(prompt_id, f"Look at the output: {title}", text)
 
 
-st.title("Lab 1: Build the Fill-Rate Assistant")
-c1, c2 = st.columns(2)
-c1.markdown(":material/schedule: **10:30 AM to 12:00 PM**: Lab 1 (~75 min), then Lab 3 Part A (~15 min)")
-c2.markdown(":material/construction: **Building:** a team CoCo setup, Gold fill-rate tables, a semantic view, a search service, an agent and a governed CoWork experience")
+render_hero(
+    "Hands-on Lab 1 · Morning",
+    "Build the Fill-Rate Assistant",
+    "From raw ERP and Salesforce extracts to a governed AI assistant that tells Finance and Supply Chain <b>what happened, why, and what to do</b>, in one morning.",
+    ["⏱ <b>10:30</b> to 11:45", "🧱 Bronze → Silver → Gold", "🧠 2 semantic views (CoCo + Power BI)", "🔎 Cortex Search", "🤖 Agent in CoWork", "🔐 Masking + row access"],
+)
 
 st.info("""**The story for the morning.** Finance and Supply Chain can't self-serve fill rate today, and the *why* behind a short shipment sits in contracts and case notes.
 In 90 minutes the BI team builds one governed assistant that answers *what happened* (semantic view), *why* (search over documents) and *what can we do* (agent), and that shows each role only what it's allowed to see.
@@ -589,35 +579,30 @@ def ui_shot(name, caption):
         st.image(str(p), caption=caption)
 
 
-st.markdown("#### :material/web: Now see it in the Snowsight UI (about 8 min)")
+st.markdown("#### :material/web: Now see it in the Snowsight UI (about 8 min): work through A, then B, then C")
 st.markdown("""CoCo built the semantic view as code. Analysts who don't use CoCo will work with it in **Snowsight**, so look at the same object in the UI, and then create one the UI way, **from a Power BI file**.""")
 
-ui_a, ui_b, ui_c = st.tabs([
-    ":material/visibility: A. Open your view in Cortex Analyst",
-    ":material/upload_file: B. Create one from a Power BI file (Autopilot)",
-    ":material/add_circle: C. The other ways to create one",
-])
 
-with ui_a:
-    st.markdown("""**Open MEVO_FILL_RATE_SV in Semantic Studio**
+render_sub("A", "Open your view in Cortex Analyst and Semantic Studio")
+st.markdown("""**Open MEVO_FILL_RATE_SV in Semantic Studio**
 1. In Snowsight's left navigation, open **AI & ML**, then **Cortex Analyst**.
 2. On the **Semantic views** tab, click **MEVO_FILL_RATE_SV**.
 3. When asked, choose **My Workspace** and click **Open**. Snowsight creates a linked `.sv.yaml` file in your workspace.""")
-    c1, c2 = st.columns(2)
-    with c1:
-        ui_shot("sv_aiml_menu_cortex_analyst.png", "AI & ML, then Cortex Analyst")
-    with c2:
-        ui_shot("sv_open_in_workspaces.png", "Open the semantic view in My Workspace")
-    st.markdown("""**Look around (3 min)**
+c1, c2 = st.columns(2)
+with c1:
+    ui_shot("sv_aiml_menu_cortex_analyst.png", "AI & ML, then Cortex Analyst")
+with c2:
+    ui_shot("sv_open_in_workspaces.png", "Open the semantic view in My Workspace")
+st.markdown("""**Look around (3 min)**
 - **Visual** tab: the description, custom instructions (your AI_SQL_GENERATION text), logical tables, dimensions, facts and metrics. Click a metric to see its expression.
 - **YAML** tab: the same view as code. This is what CoCo wrote. **Diagram** tab: the relationships as a picture.
 - **Suggestions** (right panel): Cortex Analyst proposes new metrics, filters and a Cortex Search service for better filter matching. Review one, but don't apply it yet.
 - **Playground**: ask *What is our fill rate month to date vs target?* and expand the answer to see the SQL.
 - The bottom bar should say **Valid semantic view**. **Deploy** pushes YAML edits back to the Snowflake object.""")
-    ui_shot("sv_studio_visual_editor.png", "Semantic Studio: Visual editor with Suggestions on the right")
+ui_shot("sv_studio_visual_editor.png", "Semantic Studio: Visual editor with Suggestions on the right")
 
-with ui_b:
-    st.markdown(f"""Most BI teams already have their metrics defined in **Power BI**. Autopilot reads a Power BI file and turns its **tables, relationships and DAX measures** into a semantic view, so you don't redefine them by hand.
+render_sub("B", "Create a second semantic view from a Power BI file (Autopilot)")
+st.markdown(f"""Most BI teams already have their metrics defined in **Power BI**. Autopilot reads a Power BI file and turns its **tables, relationships and DAX measures** into a semantic view, so you don't redefine them by hand.
 
 **1. Download the sample Power BI template**
 - **[Mevotech_Fill_Rate.pbit]({{PBIT_URL}})** (right-click and **Save link as** if it opens as a page). It's a template with **no data**: just a model pointing at MEVO_HOL Gold and Silver tables, with 3 relationships and 10 DAX measures (Fill Rate, Total Sales, Lost Sales, Penalty Exposure and more).
@@ -634,30 +619,30 @@ with ui_b:
 - **Name:** keep the default, `MEVO_FILL_RATE_PBI_SV` (it comes from the file). Leave **Target name** as `default`.
 - Click **Select database and schema** and choose **MEVO_HOL**, then **ANALYTICS**.
 - Click **Deploy**. Autopilot converts the model and opens the new view in Semantic Studio, usually within a minute.""".replace("{{PBIT_URL}}", PBIT_URL))
-    c1, c2 = st.columns(2)
-    with c1:
-        ui_shot("sv_add_new_options.png", "+ Add new, then Semantic view, then Create with Autopilot")
-    with c2:
-        ui_shot("sv_autopilot_powerbi_upload.png", "Power BI, then Upload file")
-    c1, c2 = st.columns(2)
-    with c1:
-        ui_shot("sv_pbi_uploaded_options.png", "File uploaded: keep Add sample values and Add descriptions ticked")
-    with c2:
-        ui_shot("sv_pbi_name_location.png", "Name MEVO_FILL_RATE_PBI_SV, store in MEVO_HOL.ANALYTICS, then Deploy")
-    st.markdown("""**5. Look at what Autopilot built**
+c1, c2 = st.columns(2)
+with c1:
+    ui_shot("sv_add_new_options.png", "+ Add new, then Semantic view, then Create with Autopilot")
+with c2:
+    ui_shot("sv_autopilot_powerbi_upload.png", "Power BI, then Upload file")
+c1, c2 = st.columns(2)
+with c1:
+    ui_shot("sv_pbi_uploaded_options.png", "File uploaded: keep Add sample values and Add descriptions ticked")
+with c2:
+    ui_shot("sv_pbi_name_location.png", "Name MEVO_FILL_RATE_PBI_SV, store in MEVO_HOL.ANALYTICS, then Deploy")
+st.markdown("""**5. Look at what Autopilot built**
 - **Logical tables:** the 4 tables from the Power BI model, each with an AI-written description.
 - **Relationships:** the 3 Power BI relationships, fact to dimension (check the **Diagram** tab).
 - **Metrics:** 9 of the 10 DAX measures. Open **FACT_ORDER_LINE_FILL**, then **Metrics**: `DIVIDE(SUM(...), SUM(...))` became a SQL ratio with divide-by-zero handling.
 - **Suggestions** (right panel): Autopilot proposes about 20 more metrics, filters and a Cortex Search service for smarter filter matching.
 - The bottom bar says **Valid semantic view**.""")
-    ui_shot("sv_pbi_result.png", "The new MEVO_FILL_RATE_PBI_SV in Semantic Studio, with Suggestions")
-    render_expected("4 tables, 3 relationships and **9 metrics** from the DAX measures. Querying FILL_RATE and TOTAL_SALES by PRODUCT_LINE gives **the same numbers as your CoCo-built view** (Wheel Hub 92.6% and $27.6M). Three things to notice: **Sales YTD is missing**, because TOTALYTD is DAX time intelligence with no SQL equivalent; **Gross Margin %** and **Penalty Exposure** were renamed `GROSS_MARGIN_METRIC_1` and `PENALTY_EXPOSURE_METRIC_1`, because a column already had that name; and there are **no synonyms or custom instructions**, because Power BI doesn't have them.")
-    render_troubleshoot([
-        ("Tables not imported / UNBOUND_PARAMETERS or MISSING_IN_SNOWFLAKE", "The template points at MEVO_HOL.GOLD and MEVO_HOL.SILVER. Check those tables exist (Lab 1 Steps 0 and 3) and that your role is ACCOUNTADMIN."),
-        ("Deploy is greyed out", "Choose the database and schema first (MEVO_HOL, ANALYTICS)."),
-        ("No Power BI option", "Make sure you chose **Create with Autopilot**, not Start blank."),
-    ])
-    look("Prompt L1.4e", "Compare the Power BI view with yours", """Read-only. Compare MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_PBI_SV (made by Autopilot from Power BI)
+ui_shot("sv_pbi_result.png", "The new MEVO_FILL_RATE_PBI_SV in Semantic Studio, with Suggestions")
+render_expected("4 tables, 3 relationships and **9 metrics** from the DAX measures. Querying FILL_RATE and TOTAL_SALES by PRODUCT_LINE gives **the same numbers as your CoCo-built view** (Wheel Hub 92.6% and $27.6M). Three things to notice: **Sales YTD is missing**, because TOTALYTD is DAX time intelligence with no SQL equivalent; **Gross Margin %** and **Penalty Exposure** were renamed `GROSS_MARGIN_METRIC_1` and `PENALTY_EXPOSURE_METRIC_1`, because a column already had that name; and there are **no synonyms or custom instructions**, because Power BI doesn't have them.")
+render_troubleshoot([
+    ("Tables not imported / UNBOUND_PARAMETERS or MISSING_IN_SNOWFLAKE", "The template points at MEVO_HOL.GOLD and MEVO_HOL.SILVER. Check those tables exist (Lab 1 Steps 0 and 3) and that your role is ACCOUNTADMIN."),
+    ("Deploy is greyed out", "Choose the database and schema first (MEVO_HOL, ANALYTICS)."),
+    ("No Power BI option", "Make sure you chose **Create with Autopilot**, not Start blank."),
+])
+look("Prompt L1.4e", "Compare the Power BI view with yours", """Read-only. Compare MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_PBI_SV (made by Autopilot from Power BI)
 with MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV (made by CoCo) in a table:
 tables, relationships, metrics (name and expression), synonyms, custom instructions.
 
@@ -665,10 +650,10 @@ Then ask Cortex Analyst the same question on both, showing the SQL:
 "What is our fill rate and penalty exposure by region for November 2026?"
 
 Tell me what the Power BI version is missing, and 3 things I should add in Semantic Studio.""")
-    st.caption(":material/menu_book: Docs: [Semantic View Autopilot](https://docs.snowflake.com/en/user-guide/views-semantic/autopilot) · [Power BI ingestion](https://docs.snowflake.com/en/user-guide/views-semantic/power-bi-ingestion)")
+st.caption(":material/menu_book: Docs: [Semantic View Autopilot](https://docs.snowflake.com/en/user-guide/views-semantic/autopilot) · [Power BI ingestion](https://docs.snowflake.com/en/user-guide/views-semantic/power-bi-ingestion)")
 
-with ui_c:
-    st.markdown("""**+ Add new, then Semantic view** offers four starting points:
+render_sub("C", "The other ways to create a semantic view")
+st.markdown("""**+ Add new, then Semantic view** offers four starting points:
 
 | Option | When to use it |
 |---|---|

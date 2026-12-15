@@ -1,4 +1,107 @@
+import html
+
 import streamlit as st
+
+BRAND_BLUE = "#2B75BB"
+BRAND_DARK = "#24282B"
+BRAND_NAVY = "#1B5A94"
+BRAND_AMBER = "#F2A900"
+
+_BRAND_CSS = f"""
+<style>
+.mv-hero {{
+  background: linear-gradient(120deg, {BRAND_DARK} 0%, #323F48 55%, {BRAND_NAVY} 100%);
+  border-radius: 14px; padding: 28px 32px 24px; color: #fff; margin-bottom: 18px;
+  border-bottom: 5px solid {BRAND_AMBER}; position: relative; overflow: hidden;
+}}
+.mv-hero:after {{
+  content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px;
+  border-radius: 50%; border: 34px solid rgba(43,117,187,.35);
+}}
+.mv-hero .mv-kicker {{ color: {BRAND_AMBER}; font-weight: 700; letter-spacing: .14em; font-size: .78rem; text-transform: uppercase; }}
+.mv-hero h1 {{ color: #fff; font-size: 2.1rem; font-weight: 800; margin: 4px 0 6px; padding: 0; line-height: 1.15; }}
+.mv-hero p {{ color: #D9E6F4; font-size: 1.02rem; margin: 0; max-width: 820px; }}
+.mv-chips {{ margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 1; }}
+.mv-chip {{ background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: #fff;
+  border-radius: 999px; padding: 4px 12px; font-size: .82rem; font-weight: 500; }}
+.mv-chip b {{ color: {BRAND_AMBER}; }}
+.mv-step {{
+  display: flex; align-items: center; gap: 14px; margin: 28px 0 10px; padding: 12px 16px;
+  background: #F4F6F9; border-left: 6px solid {BRAND_BLUE}; border-radius: 10px;
+}}
+.mv-step .mv-num {{
+  background: {BRAND_BLUE}; color: #fff; font-weight: 800; font-size: 1.15rem; min-width: 42px; height: 42px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}}
+.mv-step .mv-title {{ font-size: 1.3rem; font-weight: 700; color: {BRAND_DARK}; flex: 1; }}
+.mv-step .mv-time {{ background: {BRAND_AMBER}; color: {BRAND_DARK}; font-weight: 700; font-size: .8rem;
+  border-radius: 999px; padding: 3px 10px; white-space: nowrap; }}
+.mv-card {{ border-radius: 10px; padding: 14px 16px; height: 100%; background: #fff;
+  border: 1px solid #E3E6EA; border-top: 5px solid var(--c); }}
+.mv-card h4 {{ margin: 0 0 6px; padding: 0; font-size: .95rem; letter-spacing: .06em; text-transform: uppercase; color: var(--c); }}
+.mv-card div, .mv-card li, .mv-card p {{ font-size: .93rem; line-height: 1.5; color: {BRAND_DARK}; }}
+.mv-card ul {{ padding-left: 1.1rem; margin: 0; }}
+.mv-card table {{ font-size: .85rem; border-collapse: collapse; margin-top: 6px; }}
+.mv-card td, .mv-card th {{ border: 1px solid #E3E6EA; padding: 4px 6px; }}
+.mv-sub {{ font-size: 1.12rem; font-weight: 700; color: {BRAND_NAVY}; margin: 22px 0 6px;
+  padding-bottom: 4px; border-bottom: 2px solid #E3E6EA; }}
+.mv-sub span {{ background: {BRAND_NAVY}; color: #fff; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }}
+</style>
+"""
+
+
+def inject_brand():
+    st.html(_BRAND_CSS)
+
+
+def render_hero(kicker: str, title: str, subtitle: str, chips: list[str]):
+    chip_html = "".join(f'<span class="mv-chip">{c}</span>' for c in chips)
+    st.html(f"""<div class="mv-hero"><div class="mv-kicker">{kicker}</div><h1>{title}</h1>
+<p>{subtitle}</p><div class="mv-chips">{chip_html}</div></div>""")
+
+
+def render_sub(label: str, title: str):
+    """A sub-section header inside a step, e.g. A / B / C."""
+    st.html(f'<div class="mv-sub"><span>{html.escape(label)}</span>{html.escape(title)}</div>')
+
+
+def _md_to_html(text: str) -> str:
+    import re
+    lines, out, in_list = text.strip().splitlines(), [], False
+    for ln in lines:
+        s = html.escape(ln.strip())
+        s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+        s = re.sub(r"`(.+?)`", r"<code>\1</code>", s)
+        s = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<i>\1</i>", s)
+        if s.startswith("- "):
+            if not in_list:
+                out.append("<ul>"); in_list = True
+            out.append(f"<li>{s[2:]}</li>")
+            continue
+        if in_list:
+            out.append("</ul>"); in_list = False
+        if s.startswith("|"):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if all(set(c) <= set("-: ") for c in cells):
+                continue
+            out.append("<tr>" + "".join(f"<td>{c}</td>" for c in cells) + "</tr>")
+        elif s:
+            out.append(f"<p>{s}</p>")
+    if in_list:
+        out.append("</ul>")
+    body = "\n".join(out)
+    return re.sub(r"((?:<tr>.*?</tr>\n?)+)", r"<table>\1</table>", body, flags=re.S)
+
+
+def render_story(why_text: str, how_text: str, means_text: str):
+    """Why / How / What it means for Mevotech as three branded cards."""
+    cols = st.columns([1, 1.35, 1])
+    for col, (label, icon, color, body) in zip(cols, [
+        ("Why this step", "❓", BRAND_AMBER, why_text),
+        ("How it works", "⚙️", BRAND_BLUE, how_text),
+        ("What it means for Mevotech", "🏭", BRAND_DARK, means_text),
+    ]):
+        col.html(f'<div class="mv-card" style="--c:{color}"><h4>{icon} {label}</h4>{_md_to_html(body)}</div>')
 
 SESSION_PROMPTS = {
     1: ["Prompt 1.1", "Prompt 1.2", "Prompt 1.3", "Prompt 1.4", "Prompt 1.5", "Prompt 1.6"],
@@ -44,7 +147,7 @@ def render_prompt(prompt_id: str, title: str, prompt_text: str):
     with st.container(border=True):
         header_col, check_col = st.columns([5, 1])
         with header_col:
-            st.markdown(f"#### :material/terminal: {prompt_id} - {title}")
+            st.markdown(f"##### :material/terminal: :blue[{prompt_id}] · {title}")
         with check_col:
             st.checkbox(
                 "Done",
@@ -57,7 +160,8 @@ def render_prompt(prompt_id: str, title: str, prompt_text: str):
 
 
 def render_step(num: int, title: str, minutes: int | None = None):
-    st.markdown(f"#### Step {num}: {title}" + (f" :gray-badge[~{minutes} min]" if minutes else ""))
+    t = f'<span class="mv-time">⏱ ~{minutes} min</span>' if minutes else ""
+    st.html(f'<div class="mv-step"><div class="mv-num">{num}</div><div class="mv-title">{html.escape(title)}</div>{t}</div>')
 
 
 def render_split(you: list[str], coco: list[str]):

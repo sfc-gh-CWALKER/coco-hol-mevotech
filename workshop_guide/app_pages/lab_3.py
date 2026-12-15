@@ -1,16 +1,17 @@
 import streamlit as st
-from components import render_prompt, render_explanation, render_expected, render_troubleshoot, render_step, render_whats_happening
+from components import render_hero, render_prompt, render_explanation, render_expected, render_troubleshoot, render_step, render_whats_happening
 
 DOCS_DASH = "https://docs.snowflake.com/en/user-guide/snowflake-dashboards"
 DOCS_APP = "https://docs.snowflake.com/en/developer-guide/snowflake-app-runtime/about-snowflake-app-runtime"
 QS_DASH = ("Getting Started with Snowflake Dashboards", "https://www.snowflake.com/en/developers/guides/getting-started-with-snowflake-dashboards/")
 QS_APP = ("Building AI Apps with CoCo", "https://www.snowflake.com/en/developers/guides/accelerate-app-dev-coco/")
 
-st.title("Lab 3: Dashboards and Apps")
-c1, c2 = st.columns(2)
-c1.markdown(":material/schedule: **Part A: 11:45 AM to 12:00 PM**, right after Lab 1 (~15 min). Parts B and C: optional")
-c2.markdown(":material/construction: **Building:** a Snowflake Dashboard shared into CoWork, then (demo) a full web app on Snowflake App Runtime")
-
+render_hero(
+    "Hands-on Lab 3 · Before lunch + optional",
+    "Dashboards and Apps",
+    "Turn the morning's semantic view into a <b>Monday-morning fill-rate dashboard</b> shared in CoWork, and see where custom apps fit.",
+    ["⏱ <b>11:45</b> to 12:00 (Part A)", "📊 Snowflake Dashboards", "💬 Follow-ups in CoWork", "🧩 App Runtime demo", "🐍 Streamlit fallback"],
+)
 st.info("""Labs 1 and 2 gave Finance and Supply Chain an assistant they can talk to. Some people still want a **dashboard** they open every Monday, and some processes need a **custom app**.
 Both are built here by CoCo on the **same governed Gold tables and semantic view**, with the **same roles and policies**: no extracts, no separate BI licence.""")
 

@@ -1,7 +1,26 @@
 import streamlit as st
+from components import render_hero, BRAND_BLUE, BRAND_AMBER, BRAND_DARK
 
-st.title("Mevotech Fill Rate Intelligence Lab")
-st.markdown("A hands-on Snowflake day for the Mevotech BI team, built around the KPI that matters most: **order fill rate**.")
+render_hero(
+    "Mevotech x Snowflake · Wednesday, December 16, 2026",
+    "Fill Rate Intelligence Lab",
+    "A hands-on day for the Mevotech BI team, built around the KPI that matters most: <b>order fill rate, 94% or better</b>. Every lab runs on the same governed data, so by 4 PM you have one assistant, one forecast and one dashboard.",
+    ["🏁 Target <b>94%</b>", "📦 22,000+ SKUs, same-day ship", "🧪 3 hands-on labs", "💬 40+ copy-paste prompts", "☁️ Azure East US trial"],
+)
+
+_DAY = [
+    ("9:15", "Materials", "AI for the data platform team", "#5F6366"),
+    ("10:30", "Lab 1", "Build the Fill-Rate Assistant", BRAND_BLUE),
+    ("11:45", "Lab 3 A", "Fill-rate dashboard", BRAND_BLUE),
+    ("12:00", "Lunch", "", "#D9D8D6"),
+    ("1:00", "Michelle Li", "ML in Snowflake", "#5F6366"),
+    ("2:00", "Lab 2", "Predict next quarter", BRAND_BLUE),
+    ("3:00", "AI for BI", "CoWork, Dashboards, App Runtime", "#5F6366"),
+]
+st.html('<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 18px">' + "".join(
+    f'<div style="flex:1;min-width:120px;background:{c};color:{"#24282B" if c == "#D9D8D6" else "#fff"};border-radius:10px;padding:10px 12px">'
+    f'<div style="font-size:.75rem;opacity:.85;font-weight:600">{t}</div><div style="font-weight:800;font-size:1.02rem">{n}</div>'
+    f'<div style="font-size:.8rem;opacity:.9">{d}</div></div>' for t, n, d, c in _DAY) + "</div>")
 
 st.space("small")
 

@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
+from components import render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
 
 QS = {
     "ingest": ("Data Ingestion, Transformation & Delivery with CoCo", "https://www.snowflake.com/en/developers/guides/data-ingestion-transformation-delivery-coco/"),
@@ -40,19 +40,7 @@ def why(text):
 
 
 def story(why_text, how_text, means_text):
-    """Why / How / What it means for Mevotech, always expanded."""
-    with st.container(border=True):
-        st.markdown(f"""**:material/help: Why this step**
-
-{why_text}
-
-**:material/build: How it works**
-
-{how_text}
-
-**:material/factory: What this means for Mevotech**
-
-{means_text}""")
+    render_story(why_text, how_text, means_text)
 
 
 def look(prompt_id, title, text):
@@ -60,10 +48,12 @@ def look(prompt_id, title, text):
     render_prompt(prompt_id, f"Look at the output: {title}", text)
 
 
-st.title("Lab 2: Predict Next Quarter's Sales")
-c1, c2 = st.columns(2)
-c1.markdown(":material/schedule: **2:00 PM to 3:00 PM** (60 min hands-on, after Michelle Li's session)")
-c2.markdown(":material/construction: **Building:** a FILL_RATE_ANALYTICS notebook, a tested forecast model, a Q1 2027 sales forecast and an agent that can answer questions about it")
+render_hero(
+    "Hands-on Lab 2 · Afternoon",
+    "Predict Next Quarter's Sales",
+    "A notebook on the same governed data: find the root cause of the fill-rate slide, then forecast Q1 2027, <b>prove it against the planners' Excel</b>, and hand it to the assistant.",
+    ["⏱ <b>2:00</b> to 3:00", "📓 SQL + Python notebook", "📈 SNOWFLAKE.ML.FORECAST", "🆚 ML vs planners", "🤝 ML + planners", "📊 Forecast tab on the dashboard"],
+)
 
 st.info("""**The story for the afternoon.** This morning you built governed Gold data and an assistant that explains the past. Finance's question is *how much will we sell next quarter?*, and today planners answer it in Excel.
 In this lab you analyse fill rate in a notebook, train a forecast in one SQL call, **test it fairly against the planners' Excel forecast**, combine the two, and hand the result to this morning's agent.

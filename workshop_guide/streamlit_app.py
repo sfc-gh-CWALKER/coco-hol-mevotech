@@ -2,7 +2,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from components import is_session_complete
+from components import inject_brand, is_session_complete
 
 _DIR = Path(__file__).parent
 
@@ -19,9 +19,13 @@ st.set_page_config(
 )
 
 st.logo(
-    str(_DIR / "static" / "snowflake_full_logo.png"),
+    str(_DIR / "static" / "mevotech_logo.png"),
     icon_image=str(_DIR / "static" / "snowflake_logo.png"),
+    size="large",
 )
+inject_brand()
+with st.sidebar:
+    st.caption("Fill Rate Intelligence Lab · Mevotech x Snowflake · Dec 16, 2026")
 
 page = st.navigation(
     {

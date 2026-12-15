@@ -1,7 +1,13 @@
 import streamlit as st
 
-st.title("Workshop agenda")
-st.markdown("Wednesday, December 16, 2026: 9:00 AM to 4:00 PM. **Morning:** an hour of materials, then a 90-minute hands-on lab on CoCo, semantic views and agents. **Afternoon:** an hour on ML with Michelle Li, then a 60-minute hands-on lab on notebooks and forecasting, on the same data. The day closes with AI for BI.")
+from components import render_hero
+
+render_hero(
+    "Wednesday, December 16, 2026 · 9:00 AM to 4:00 PM",
+    "Workshop agenda",
+    "<b>Morning:</b> materials, then Lab 1 (the assistant) and Lab 3 Part A (the dashboard). <b>Afternoon:</b> ML with Michelle Li, then Lab 2 (the forecast), then AI for BI. Every lab builds on the same data.",
+    ["☕ 8:45 arrival", "🛠 10:30 Lab 1 + Lab 3 A", "🍽 12:00 lunch", "🎓 1:00 Michelle Li", "📈 2:00 Lab 2", "💬 3:00 AI for BI"],
+)
 
 AGENDA = [
     ("8:45 AM", "Arrival & Coffee", None, None),
