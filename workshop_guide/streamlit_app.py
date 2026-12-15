@@ -2,6 +2,12 @@ from pathlib import Path
 
 import streamlit as st
 
+import importlib
+
+import components
+
+# Streamlit Cloud keeps imported modules across code updates; reload so new helpers are always available.
+importlib.reload(components)
 from components import inject_brand, is_session_complete
 
 _DIR = Path(__file__).parent
