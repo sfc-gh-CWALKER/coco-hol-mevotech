@@ -221,7 +221,7 @@ CREDIT_TIPS = """**:material/savings: Save AI credits: your trial has a limited 
 | Do this | Why |
 |---|---|
 | **Start a new chat for every step** (the **+** at the top of the CoCo panel, or the **💬 New chat** chip on each step) | Keeps each prompt small. The single biggest saving |
-| In the **model picker** under the chat box, choose **Auto** (or a Sonnet or Haiku model), with **low** thinking effort | Opus-class models with high effort cost several times more per prompt |
+| In the **model picker** under the chat box, choose **Auto (Efficient)**, not plain Auto or Balanced, with **low** thinking effort | Efficient routes to lower-cost models. Opus-class models with high effort cost several times more per prompt |
 | Skip the **optional** *Look at the output* prompts unless you need them | They're read-only extras |
 | Use **MEVO_WH (XSMALL)** everywhere, and don't leave dashboards or notebooks running | Warehouses were about 20% of the dry-run spend |
 | If you fall behind, use the step's **Catch me up** prompt in a new chat, instead of debugging in a long chat | One focused prompt instead of many retries |
