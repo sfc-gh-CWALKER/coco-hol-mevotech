@@ -19,7 +19,7 @@ AGENDA = [
     ("12:00 PM", ":orange-badge[LUNCH]", None, None),
     ("1:00 PM", "ML in Snowflake with Michelle Li (materials and ML Studio demo)", "60 min", "M"),
     ("2:00 PM", "Lab 2: Predict Next Quarter's Sales (notebook, forecast, test vs planners, plug into the agent)", "60 min", "L2"),
-    ("3:00 PM", "AI for BI: CoWork, Cortex Sense and Snowflake Dashboards (materials and demo; App Runtime demo from Lab 3, Part B)", "60 min", "M"),
+    ("3:00 PM", "AI for BI: CoWork, Cortex Sense and Snowflake Dashboards (materials and demo)", "60 min", "M"),
     ("4:00 PM", "Questions & next steps", None, None),
 ]
 

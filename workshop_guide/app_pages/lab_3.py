@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_hero, render_sub, render_story, render_prompt, render_explanation, render_expected, render_troubleshoot, render_step, render_whats_happening
+from components import render_hero, render_sub, render_story, render_findings, render_before_after, render_clue, render_prompt, render_explanation, render_expected, render_troubleshoot, render_step, render_whats_happening
 
 DOCS_DASH = "https://docs.snowflake.com/en/user-guide/snowflake-dashboards"
 DOCS_APP = "https://docs.snowflake.com/en/developer-guide/snowflake-app-runtime/about-snowflake-app-runtime"
@@ -8,25 +8,16 @@ QS_DASH = ("Getting Started with Snowflake Dashboards", "https://www.snowflake.c
 QS_APP = ("Building AI Apps with CoCo", "https://www.snowflake.com/en/developers/guides/accelerate-app-dev-coco/")
 
 render_hero(
-    "Hands-on Lab 3 · Before lunch + optional",
-    "Dashboards and Apps",
-    "Turn the morning's semantic view into a <b>Monday-morning fill-rate dashboard</b> shared in CoWork, and see where custom apps fit.",
-    ["⏱ <b>11:45</b> to 12:00 (Part A)", "📊 Snowflake Dashboards", "💬 Follow-ups in CoWork", "🧩 App Runtime demo", "🐍 Streamlit fallback"],
+    "Hands-on Lab 3 · Before lunch",
+    "The Fill-Rate Dashboard, and the Answer",
+    "Turn the morning's work into a <b>Monday-morning fill-rate dashboard</b> shared through CoWork, and land the answer to the day's question: <b>what does it take to get back above 94%?</b>",
+    ["⏱ <b>11:45</b> to 12:00", "📊 Snowflake Dashboards", "🔗 Shared via CoWork link", "🎯 The 94% answer"],
 )
-st.info("""Labs 1 and 2 gave Finance and Supply Chain an assistant they can talk to. Some people still want a **dashboard** they open every Monday, and some processes need a **custom app**.
-Both are built here by CoCo on the **same governed Gold tables and semantic view**, with the **same roles and policies**: no extracts, no separate BI licence.""")
-
-st.markdown("""
-| Part | What | Time | Runs on a trial account? |
-|---|---|---|---|
-| A | Fill-rate dashboard with CoCo, shared into CoWork (**everyone, before lunch**) | 15 min | **Yes** (Snowflake Dashboards, preview) |
-| B | A fill-rate web app on Snowflake App Runtime | 15 min | **No.** App Runtime needs a paid account. Watch the facilitator, or try it later in Mevotech's account |
-| B (fallback) | The same idea as a Streamlit in Snowflake app | 10 min | **Yes** |
-""")
+st.info("""Lab 1 gave Finance and Supply Chain an assistant they can talk to. Leadership still wants a **dashboard** they open every Monday. CoCo builds it here on the **same governed semantic view**, with the **same roles and policies**: no extracts, no separate BI licence. Then we put the morning's findings together into **the answer**.""")
 
 # ---------------------------------------------------------------- Part A
 st.markdown("---")
-render_step(1, "Part A: Build a fill-rate dashboard with CoCo", 15)
+render_step(1, "Build the fill-rate dashboard with CoCo in Snowsight", 15)
 st.caption(f":material/menu_book: Docs: [Snowflake Dashboards]({DOCS_DASH}) · Quickstart: [{QS_DASH[0]}]({QS_DASH[1]})")
 with st.container(border=True):
     st.markdown("""**:material/help: Why this step**
@@ -114,74 +105,79 @@ render_explanation("Dashboards vs CoWork vs Power BI", """
 
 # ---------------------------------------------------------------- The so-what
 st.markdown("---")
-st.html("""<div class="mv-hero" style="padding:22px 28px"><div class="mv-kicker">The so-what</div>
-<h1 style="font-size:1.7rem">What does it take to get back above 94%?</h1>
-<p>This morning the team went from raw extracts to an answer Mevotech couldn't get before: not just <b>what</b> the fill rate is, but <b>exactly which few things to fix</b>, what each fix is worth, and who needs to act.</p></div>""")
+st.html("""<div class="mv-hero" style="padding:24px 30px"><div class="mv-kicker">The answer to the day's question</div>
+<h1 style="font-size:1.9rem">What does it take to get back above 94%?</h1>
+<p>Not a fix across 22,000 parts. <b>One product line, one supplier, a handful of SKUs and the customers with penalty clauses.</b> Before today Mevotech could see the fill rate; now it can see <b>what to fix, what each fix is worth, and who needs to act</b>.</p>
+<div class="mv-chips"><span class="mv-chip">Today <b>92.1%</b></span><span class="mv-chip">Target <b>94%</b></span><span class="mv-chip">Fix Wheel Hub → <b>95.3%</b></span></div></div>""")
 
-m1, m2, m3, m4 = st.columns(4)
-m1.metric("Network fill rate since Aug 2026", "92.1%", "-1.9 pts vs 94% target", delta_color="normal")
-m2.metric("If Wheel Hub shortages were fixed", "95.3%", "+3.2 pts: above target")
-m3.metric("Lost sales recoverable", "~$900K", "one product line, Aug to Dec")
-m4.metric("Contract penalty exposure", "$152K", "9 contracted customers, Aug to Nov", delta_color="off")
+render_findings([
+    {"big": "95.3%", "label": "fill rate if Wheel Hub shortages were fixed (from 92.1%)", "color": "#2B75BB",
+     "what": "Stockouts and supplier delays on <b>Wheel Hub Assemblies</b>, one of 7 product lines, explain the whole miss.",
+     "action": "Put the expedite budget and safety stock on Wheel Hub first, not spread across every line.", "who": "Supply Chain"},
+    {"big": "46%", "label": "of all short-shipped units since August", "color": "#24282B",
+     "what": "One supplier, <b>Pune Precision Bearings</b>, drives almost half the shorts. Its delay reports explain why.",
+     "action": "A supplier review backed by the delay reports, and a dual-source decision for hub assemblies.", "who": "Procurement"},
+    {"big": "~$900K", "label": "lost sales recoverable, Aug to Dec", "color": "#1B5A94",
+     "what": "Revenue Mevotech ordered but couldn't ship, on that one line alone.",
+     "action": "Track recovered sales weekly on the dashboard as the fix lands.", "who": "Finance"},
+    {"big": "$152K", "label": "contract penalty exposure, Aug to Nov", "color": "#F2A900",
+     "what": "<b>9 contracted customers</b> below their targets, <b>Keystone Fleet Parts</b> first, at 82 to 86% for four months.",
+     "action": "Allocate scarce stock to the accounts with penalty clauses first, as the contracts allow.", "who": "Sales + Supply Chain"},
+    {"big": "1 in 2", "label": "HIGH-risk SKUs with no PO arriving before they run out", "color": "#C0392B",
+     "what": "The next stockouts are already visible: half of today's HIGH-risk SKUs have no supply arriving in time.",
+     "action": "Expedite those purchase orders this week, before they hit next month's fill rate.", "who": "Supply Chain"},
+])
 
-st.markdown("""
-| What the data shows | What Mevotech does with it | Where you saw it |
-|---|---|---|
-| **One product line explains the miss.** Stockouts and supplier delays on **Wheel Hub Assemblies** alone take the network from 92.1% to **95.3%**. | Focus the expedite budget and safety stock on one line, not all 40 SKUs. | Dashboard short-ship chart; Lab 1 Step 3 |
-| **One supplier drives almost half the shorts.** **Pune Precision Bearings** accounts for **46%** of short-shipped units since August; its delay reports explain why. | A supplier conversation, backed by the delay reports and a dual-source decision. | Agent + Cortex Search; Lab 2 Step 2 |
-| **The risk is still ahead.** Of today's **HIGH-risk SKUs, half have no purchase order arriving before they run out.** | Expedite those POs this week, before the stockout hits the fill rate. | SKU_STOCK_RISK; CoWork *Which SKUs are at risk?* |
-| **The penalty is avoidable.** **$152K** of contract credits since August, from 9 contracted customers below their targets (Keystone Fleet Parts first). | Allocate scarce stock to the customers with penalty clauses, as the contract allows. | Dashboard table; agent *Why is Keystone below target?* |
-| **The planners' forecast gets better with ML.** ML + the planners' Excel is the most accurate forecast on the lines that hurt (TTX Brake Pads about 2% error vs 11%). | Plan Q1 2027 stock from a tested forecast, not last year's spreadsheet. | Lab 2 Steps 4 to 6 |
-""")
+st.markdown("#### :material/compare_arrows: Before and after")
+render_before_after([
+    ("Fill rate pieced together from ERP and Salesforce exports in Excel, days after month-end",
+     "<b>One governed fill-rate number</b>, defined once, the same in CoWork, the dashboard and Power BI"),
+    ("The <i>why</i> buried in contracts, case notes and supplier emails",
+     "<b>The why on demand:</b> the agent combines the numbers with the contract clause and the supplier report"),
+    ("“We're below 94%” with no clear next step",
+     "<b>The fix, ranked:</b> Wheel Hub and one supplier get Mevotech back to <b>95.3%</b>, worth ~$900K"),
+    ("Penalty exposure discovered when the credit note arrives",
+     "<b>$152K of exposure visible now</b>, by customer, before the quarter closes"),
+    ("Finance, Supply Chain and Power BI each with their own number",
+     "<b>Each role sees only what it should</b>, from the same agent and the same CoWork link"),
+    ("Next quarter planned from an untested spreadsheet",
+     "<b>A tested Q1 2027 forecast</b> that combines ML with the planners' knowledge (Lab 2)"),
+])
 
-st.markdown("""#### Before and after""")
-b1, b2 = st.columns(2)
-with b1.container(border=True):
-    st.markdown("""**:material/history: Before today**
-- Fill rate pieced together from ERP and Salesforce exports in Excel, a few days after month-end
-- The *why* buried in contracts, case notes and supplier emails nobody could search
-- Finance, Supply Chain and Power BI each with their own number
-- Penalty exposure found when the credit note arrives
-- Forecasts in a planner's spreadsheet, never tested""")
-with b2.container(border=True):
-    st.markdown("""**:material/bolt: After today**
-- **One governed fill-rate number**, defined once in a semantic view, the same in CoWork, the dashboard and Power BI
-- **The why, on demand:** the agent combines the numbers with the contract clause and the supplier report
-- **The fix, ranked:** which product line, supplier and SKUs get Mevotech back above 94%, and what each is worth
-- **Each role sees only what it should**, from the same agent and the same link
-- **A tested Q1 2027 forecast** that combines ML with the planners' knowledge""")
+st.html("""<div class="mv-clue" style="border-left-color:#2B75BB;background:linear-gradient(90deg,#EAF2FA 0%,#FFFFFF 100%);border-color:#BCD6EE">
+<div class="mv-ic">🎯</div><div><div class="mv-k" style="color:#1B5A94">The one-line story for Gurvinder</div>
+<div class="mv-t" style="font-size:1.08rem"><i>“Mevotech doesn't have a fill-rate problem across 22,000 parts. It has a <b>Wheel Hub and one-supplier problem</b> worth about <b>$900K in lost sales and $152K in penalties</b>. Now the business can see it, ask about it and act on it themselves, every morning, without waiting for BI.”</i></div></div></div>""")
+st.caption("Numbers from the lab data (orders from August 1 to December 11, 2026). Every one comes from the semantic view, so anyone can reproduce it in CoWork: ask *What would our fill rate be since August if Wheel Hub stockouts and supplier delays were fixed?*")
 
-st.info(""":material/campaign: **The one-line story for Gurvinder:** *"Mevotech doesn't have a fill-rate problem across 22,000 parts. It has a Wheel Hub and one-supplier problem worth about $900K in lost sales and $152K in penalties, and now the business can see it, ask about it and act on it themselves, every morning, without waiting for BI."*""")
-st.caption("Numbers from the lab data (orders from August 1 to December 11, 2026). Each one comes from the semantic view, so anyone can reproduce it in CoWork.")
-
-st.success(""":material/restaurant: **That's the morning. Stop here for lunch.** After Michelle's session (1:00), **Lab 2** forecasts next quarter's sales and adds a Forecast tab to this dashboard. Parts B and C below are optional: fast finishers can try Part C now, and the facilitator demos Part B (App Runtime) at 3:00.""")
+st.success(""":material/restaurant: **That's the morning. Stop here for lunch.** After Michelle's session (1:00), **Lab 2** checks whether the fix holds next quarter: a tested Q1 2027 forecast, plugged into the agent and a Forecast tab on this dashboard.""")
 
 # ---------------------------------------------------------------- Part B
 st.markdown("---")
-render_step(2, "Part B: A fill-rate web app on Snowflake App Runtime (demo)", 15)
-st.caption(f":material/menu_book: Docs: [Snowflake App Runtime]({DOCS_APP}) · Quickstart: [{QS_APP[0]}]({QS_APP[1]})")
-st.error(""":material/do_not_touch: **App Runtime isn't available on trial accounts.** Watch the facilitator run this from a Snowflake demo account, or run it later in Mevotech's own (paid) account. The prompt below is what you'd use.""")
-st.markdown(":material/help: **Why:** when a workflow needs a custom UI (an expedite-approval screen, multi-step forms, rich interactions), CoCo builds a full **Next.js** web app and deploys it inside Snowflake to one URL, with **Snowflake SSO and RBAC inherited**. No servers, no credentials to manage.")
+st.markdown("### :material/extension: Optional extras (fast finishers or after the day)")
+with st.expander(":material/web: Optional: a custom web app on Snowflake App Runtime (needs a paid account, not a trial)"):
+    st.caption(f":material/menu_book: Docs: [Snowflake App Runtime]({DOCS_APP}) · Quickstart: [{QS_APP[0]}]({QS_APP[1]})")
+    st.error(""":material/do_not_touch: **App Runtime isn't available on trial accounts.** Watch the facilitator run this from a Snowflake demo account, or run it later in Mevotech's own (paid) account. The prompt below is what you'd use.""")
+    st.markdown(":material/help: **Why:** when a workflow needs a custom UI (an expedite-approval screen, multi-step forms, rich interactions), CoCo builds a full **Next.js** web app and deploys it inside Snowflake to one URL, with **Snowflake SSO and RBAC inherited**. No servers, no credentials to manage.")
 
-render_prompt("Prompt L3.2", "Build and Deploy the Expedite App (paid account)", """/snowflake-apps Build a Next.js app called "Mevotech Expedite Desk" on Snowflake App Runtime:
+    render_prompt("Prompt L3.2", "Build and Deploy the Expedite App (paid account)", """/snowflake-apps Build a Next.js app called "Mevotech Expedite Desk" on Snowflake App Runtime:
 
-1. Page 1, "At-risk SKUs": a table from MEVO_HOL.GOLD.SKU_STOCK_RISK of HIGH and MEDIUM risk SKUs (SKU, product line, weeks of cover, open PO qty, next promised date, supplier), sortable, with a risk-tier filter.
-2. Page 2, "Customer impact": for a selected SKU, the contracted customers who ordered it in the last 8 weeks, with their fill rate vs target from MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL.
-3. Page 3, "Ask": a chat box that sends the question to the Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT and shows the answer.
-4. Run queries as the signed-in user so Lab 1's row access and masking policies apply.
+    1. Page 1, "At-risk SKUs": a table from MEVO_HOL.GOLD.SKU_STOCK_RISK of HIGH and MEDIUM risk SKUs (SKU, product line, weeks of cover, open PO qty, next promised date, supplier), sortable, with a risk-tier filter.
+    2. Page 2, "Customer impact": for a selected SKU, the contracted customers who ordered it in the last 8 weeks, with their fill rate vs target from MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL.
+    3. Page 3, "Ask": a chat box that sends the question to the Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT and shows the answer.
+    4. Run queries as the signed-in user so Lab 1's row access and masking policies apply.
 
-Run it locally first, then deploy it and give me the URL. Then share it with role MEVO_SUPPLY_CHAIN.""")
-render_whats_happening("CoCo scaffolds the project, writes an app.yml, runs `snow app deploy`, and returns a URL that stays the same across redeploys. Every deploy is a new immutable version, so rolling back is one command.")
+    Run it locally first, then deploy it and give me the URL. Then share it with role MEVO_SUPPLY_CHAIN.""")
+    render_whats_happening("CoCo scaffolds the project, writes an app.yml, runs `snow app deploy`, and returns a URL that stays the same across redeploys. Every deploy is a new immutable version, so rolling back is one command.")
 
-with st.expander(":material/swap_horiz: Fallback on a trial account: build it as a Streamlit in Snowflake app instead", expanded=False):
+with st.expander(":material/dashboard_customize: Optional: a Streamlit in Snowflake app (works on the trial)"):
     st.markdown("Streamlit in Snowflake runs on trial accounts. It's the Python-first, guardrailed option for data apps, while App Runtime is for full custom web apps.")
     render_prompt("Prompt L3.3", "Fill-Rate Command Center (Streamlit, trial-friendly)", """Create (CREATE OR REPLACE) a Streamlit in Snowflake app called FILL_RATE_COMMAND_CENTER in MEVO_HOL.ANALYTICS using warehouse MEVO_WH. Use only built-in Streamlit charts (no extra packages).
 
-1. Page "Overview": fill rate MTD vs 94% as a metric, monthly fill rate line chart, and short units by reason as a bar chart, from MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL.
-2. Page "At-risk SKUs": HIGH and MEDIUM SKUs from MEVO_HOL.GOLD.SKU_STOCK_RISK with a product-line filter.
-3. Page "Forecast": Q1 2027 forecast by product line from MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR (skip the page if the table doesn't exist).
+    1. Page "Overview": fill rate MTD vs 94% as a metric, monthly fill rate line chart, and short units by reason as a bar chart, from MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL.
+    2. Page "At-risk SKUs": HIGH and MEDIUM SKUs from MEVO_HOL.GOLD.SKU_STOCK_RISK with a product-line filter.
+    3. Page "Forecast": Q1 2027 forecast by product line from MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR (skip the page if the table doesn't exist).
 
-Deploy it and give me the URL.""")
+    Deploy it and give me the URL.""")
     render_expected("A three-page app in Snowsight, under Projects, then Streamlit.")
 
-st.success(""":material/flag: **That's the full stack on one governed copy of the data:** pipeline, semantic view, agent and CoWork (Lab 1, morning) → dashboard (Lab 3 Part A, before lunch) → forecast, plugged into the agent and a Forecast tab on the dashboard (Lab 2, afternoon).""")
+st.success(""":material/flag: **The full stack on one governed copy of the data:** pipeline, semantic view, agent and CoWork (Lab 1) → dashboard and the 94% answer (Lab 3) → a tested forecast, plugged into the agent and the dashboard (Lab 2).""")

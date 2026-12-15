@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
+from components import render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
 
 PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
 
@@ -67,6 +67,12 @@ render_hero(
 st.info("""**The story for the morning.** Finance and Supply Chain can't self-serve fill rate today, and the *why* behind a short shipment sits in contracts and case notes.
 In 90 minutes the BI team builds one governed assistant that answers *what happened* (semantic view), *why* (search over documents) and *what can we do* (agent), and that shows each role only what it's allowed to see.
 This afternoon (Lab 2) you add a **next-quarter forecast** to the same data and plug it into this assistant.""")
+
+st.html("""<div class="mv-clue" style="border-left-color:#2B75BB;background:linear-gradient(90deg,#EAF2FA 0%,#FFFFFF 100%);border-color:#BCD6EE">
+<div class="mv-ic">🎯</div><div><div class="mv-k" style="color:#1B5A94">The question we answer today</div>
+<div class="mv-t" style="font-size:1.05rem"><b>Mevotech's fill rate is below its 94% target. Why, what would it take to get back above 94%, and who needs to act?</b>
+Watch for the <b>🔍 94% investigation</b> box at the end of each step: each one adds a clue. Lab 3 puts them together into the answer.</div></div>
+<div class="mv-n"><b>94%</b><span>target</span></div></div>""")
 
 with st.container(border=True):
     st.markdown("""**:material/checklist: What Gurvinder asked for, and where this lab covers it**
@@ -293,6 +299,8 @@ render_troubleshoot([
 ])
 render_catch_up(CATCH_UP_0)
 
+render_clue("You can't fix what you can't measure the same way twice. Fill rate now has <b>one copy of the truth</b>: 4,420 clean order lines, every SKU matching, every customer tagged US or Canada.", "4,420", "clean order lines")
+
 # ---------------------------------------------------------------- Step 1
 st.markdown("---")
 render_step(1, "Team setup: AGENTS.md and the standards skill", 7)
@@ -372,6 +380,8 @@ render_explanation("AGENTS.md vs a skill", """
 The quickstart also shows the built-in **skill-development** skill, which interviews you and writes the skill for you. Try it later with *"help me write a skill for …"*.
 """)
 
+render_clue("The rules for <b>how fill rate is calculated</b> (ratio of sums, 94% target, today = last order date) are now written down once, in AGENTS.md and the skill, so every build uses the same definition.", "94%", "one definition")
+
 # ---------------------------------------------------------------- Step 2
 st.markdown("---")
 render_step(2, "Package it as a plugin with a safety hook", 5)
@@ -407,6 +417,8 @@ Then tell me to check the plugin is on in Agent Settings > Plugins, and click re
 render_expected("After you switch the plugin on, asking CoCo to *drop schema MEVO_HOL.GOLD* is blocked with the hook's message.")
 render_whats_happening("Prove the hook works: ask CoCo **Drop schema MEVO_HOL.BRONZE**. It should refuse with the hook's message. Nothing is dropped. (Only do this after the plugin is switched on.)")
 render_catch_up(CATCH_UP_2)
+
+render_clue("The guard-rail is on: nobody can drop the Gold layer that Finance and CoWork depend on. Now let's find out <b>where the fill rate is going</b>.", "", "", "🛡️")
 
 # ---------------------------------------------------------------- Step 3
 st.markdown("---")
@@ -471,6 +483,8 @@ look("Prompt L1.3b", "Explore the Gold tables", """Read-only, don't change anyth
 One sentence on what each result means for Mevotech.""")
 render_expected("Stockouts and quality holds are the top short-ship reasons, 13 SKUs are HIGH risk (mostly Wheel Hub Assemblies), and penalty exposure climbs from September.")
 render_catch_up(CATCH_UP_3)
+
+render_clue("<b>First evidence:</b> network fill rate has slid below 94% since August, to <b>92.1%</b>. Stockouts and supplier delays are the biggest short-ship reasons, and <b>Wheel Hub Assemblies</b> leads the shorts.", "92.1%", "since Aug · target 94%")
 
 # ---------------------------------------------------------------- Step 4
 st.markdown("---")
@@ -685,6 +699,8 @@ render_explanation("Semantic views in more depth (what the team asked for)", """
 """)
 render_catch_up(CATCH_UP_4)
 
+render_clue("<b>Narrowing it down:</b> Wheel Hub Assemblies is the largest line (about $27.6M) <b>and</b> the lowest fill rate (about 92.6%). And Finance's Power BI logic gives the same numbers as the BI model, so nobody can argue about the figure.", "92.6%", "Wheel Hub fill rate")
+
 # ---------------------------------------------------------------- Step 5
 st.markdown("---")
 render_step(5, "Search over contracts and case notes", 6)
@@ -726,6 +742,8 @@ look("Prompt L1.5b", "Read the documents", """Read-only.
    and summarise what we've promised them in 3 bullets""")
 render_whats_happening("Indexing takes a minute or two. Use the time to explain hybrid search: keyword plus semantic matching, with filters on attributes like customer and document type.")
 render_catch_up(CATCH_UP_5)
+
+render_clue("<b>The why, in the documents:</b> supplier delay reports from <b>Pune Precision Bearings</b> (hub assemblies held at port) and case notes about stockouts. Numbers told us <i>what</i>; documents tell us <i>why</i>.", "", "", "📄")
 
 # ---------------------------------------------------------------- Step 6
 st.markdown("---")
@@ -793,6 +811,8 @@ Then ask it one follow-up: "Draft a 3-line email to Keystone's account manager
 explaining the shortfall and what we're doing about it.\"""")
 render_catch_up(CATCH_UP_6)
 render_explanation("How agent evaluations work (from the quickstart)", "The quickstart also runs **agent evaluations**: a set of questions with expected answers, scored for correctness. That's how you'd prove the agent is ready before giving it to Finance. Add it as a stretch goal or a follow-up session.")
+
+render_clue("<b>Who it hurts:</b> Keystone Fleet Parts has been at 82 to 86% for four months against a 95% contract target, and its contract credits 4% of shipped value for each month below target. The agent joins numbers, documents and contract terms in one answer.", "82–86%", "Keystone vs 95% target")
 
 # ---------------------------------------------------------------- Step 7: CoWork
 st.markdown("---")
@@ -878,6 +898,8 @@ render_troubleshoot([
     ("Model or region error in CoWork", "Run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; as ACCOUNTADMIN (it's in Prompt L1.0b)."),
 ])
 render_catch_up(CATCH_UP_6)
+
+render_clue("<b>The business can ask for itself:</b> Finance and Supply Chain get the same answer in CoWork, with no BI ticket and no Excel export.", "", "", "💬")
 
 # ---------------------------------------------------------------- Step 8
 st.markdown("---")
@@ -989,6 +1011,8 @@ render_troubleshoot([
 with st.expander(":material/co_present: Facilitator option: one screen, no second sign-in"):
     st.markdown("Prove the same thing in **CoCo** by running the agent under each role: *Run MEVO_FILL_RATE_AGENT with SNOWFLAKE.CORTEX.DATA_AGENT_RUN on the question above, once with USE ROLE MEVO_FINANCE and once with USE ROLE MEVO_SUPPLY_CHAIN, and show both answers side by side.* Snowsight's role picker (bottom left) also changes the role for the agent playground under AI & ML, then Agents.")
 render_explanation("Why this is the right pattern", "Policies live on the data, not in the app. One agent serves every role, and audit is one place (ACCOUNT_USAGE.POLICY_REFERENCES). That's what lets BI hand CoWork to the business without giving up control.")
+
+render_clue("<b>Safe to share:</b> one agent and one link, and each role sees only what it should. Next, in Lab 3, we put the clues together into <b>the answer: what it takes to get back above 94%</b>.", "", "", "🔐")
 
 # ---------------------------------------------------------------- Stretch
 st.markdown("---")

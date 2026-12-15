@@ -46,6 +46,33 @@ _BRAND_CSS = f"""
 .mv-sub {{ font-size: 1.12rem; font-weight: 700; color: {BRAND_NAVY}; margin: 22px 0 6px;
   padding-bottom: 4px; border-bottom: 2px solid #E3E6EA; }}
 .mv-sub span {{ background: {BRAND_NAVY}; color: #fff; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }}
+.mv-clue {{ display: flex; gap: 14px; align-items: flex-start; margin: 18px 0 6px; padding: 14px 18px;
+  background: linear-gradient(90deg, #FFF8E5 0%, #FFFFFF 100%); border: 1px solid #F5D88A; border-left: 6px solid {BRAND_AMBER}; border-radius: 10px; }}
+.mv-clue .mv-ic {{ font-size: 1.6rem; line-height: 1; }}
+.mv-clue .mv-k {{ font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #9A6B00; }}
+.mv-clue .mv-t {{ font-size: .98rem; color: {BRAND_DARK}; line-height: 1.45; margin-top: 2px; }}
+.mv-clue .mv-n {{ margin-left: auto; text-align: right; white-space: nowrap; }}
+.mv-clue .mv-n b {{ display: block; font-size: 1.5rem; color: {BRAND_DARK}; line-height: 1.1; }}
+.mv-clue .mv-n span {{ font-size: .72rem; color: #5F6366; }}
+.mv-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 10px 0 18px; }}
+.mv-find {{ background: #fff; border: 1px solid #E3E6EA; border-radius: 12px; padding: 16px; border-top: 6px solid var(--c); display: flex; flex-direction: column; }}
+.mv-find .mv-big {{ font-size: 2rem; font-weight: 800; color: var(--c); line-height: 1.05; }}
+.mv-find .mv-lab {{ font-size: .78rem; color: #5F6366; margin-bottom: 8px; }}
+.mv-find .mv-what {{ font-size: .93rem; color: {BRAND_DARK}; line-height: 1.45; flex: 1; }}
+.mv-find .mv-act {{ margin-top: 10px; padding-top: 10px; border-top: 1px dashed #D9D8D6; font-size: .88rem; color: {BRAND_DARK}; }}
+.mv-find .mv-who {{ display: inline-block; margin-top: 8px; background: {BRAND_DARK}; color: #fff; font-size: .72rem; font-weight: 700;
+  border-radius: 999px; padding: 3px 10px; letter-spacing: .04em; }}
+.mv-ba {{ display: grid; grid-template-columns: 1fr 64px 1fr; gap: 0; align-items: stretch; margin: 8px 0 18px; }}
+.mv-ba .mv-col {{ border-radius: 12px; padding: 16px 18px; }}
+.mv-ba .mv-before {{ background: #F4F4F4; border: 1px solid #D9D8D6; }}
+.mv-ba .mv-after {{ background: linear-gradient(135deg, {BRAND_NAVY} 0%, {BRAND_BLUE} 100%); color: #fff; }}
+.mv-ba h4 {{ margin: 0 0 10px; padding: 0; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; }}
+.mv-ba .mv-before h4 {{ color: #5F6366; }}
+.mv-ba .mv-after h4 {{ color: {BRAND_AMBER}; }}
+.mv-ba .mv-row {{ padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,.07); font-size: .93rem; line-height: 1.4; min-height: 52px; }}
+.mv-ba .mv-after .mv-row {{ border-bottom: 1px solid rgba(255,255,255,.18); }}
+.mv-ba .mv-row:last-child {{ border-bottom: none; }}
+.mv-ba .mv-arrow {{ display: flex; align-items: center; justify-content: center; font-size: 2rem; color: {BRAND_AMBER}; font-weight: 800; }}
 </style>
 """
 
@@ -63,6 +90,30 @@ def render_hero(kicker: str, title: str, subtitle: str, chips: list[str]):
 def render_sub(label: str, title: str):
     """A sub-section header inside a step, e.g. A / B / C."""
     st.html(f'<div class="mv-sub"><span>{html.escape(label)}</span>{html.escape(title)}</div>')
+
+
+def render_clue(finding: str, number: str = "", number_label: str = "", icon: str = "🔍"):
+    """The 94% investigation: what this step revealed. `finding` may contain <b> tags."""
+    n = f'<div class="mv-n"><b>{number}</b><span>{number_label}</span></div>' if number else ""
+    st.html(f'<div class="mv-clue"><div class="mv-ic">{icon}</div><div><div class="mv-k">The 94% investigation · what this step revealed</div>'
+            f'<div class="mv-t">{finding}</div></div>{n}</div>')
+
+
+def render_findings(cards: list[dict]):
+    """Finding cards: big number, what it means, the action, who acts."""
+    body = "".join(
+        f'<div class="mv-find" style="--c:{c.get("color", BRAND_BLUE)}"><div class="mv-big">{c["big"]}</div>'
+        f'<div class="mv-lab">{c["label"]}</div><div class="mv-what">{c["what"]}</div>'
+        f'<div class="mv-act"><b>Action:</b> {c["action"]}</div><div><span class="mv-who">WHO ACTS: {c["who"]}</span></div></div>'
+        for c in cards)
+    st.html(f'<div class="mv-grid">{body}</div>')
+
+
+def render_before_after(rows: list[tuple[str, str]]):
+    before = "".join(f'<div class="mv-row">{b}</div>' for b, _ in rows)
+    after = "".join(f'<div class="mv-row">{a}</div>' for _, a in rows)
+    st.html(f'<div class="mv-ba"><div class="mv-col mv-before"><h4>Before today</h4>{before}</div>'
+            f'<div class="mv-arrow">➜</div><div class="mv-col mv-after"><h4>After today</h4>{after}</div></div>')
 
 
 def _md_to_html(text: str) -> str:

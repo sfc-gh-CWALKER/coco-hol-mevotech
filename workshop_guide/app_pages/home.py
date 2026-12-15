@@ -15,7 +15,7 @@ _DAY = [
     ("12:00", "Lunch", "", "#D9D8D6"),
     ("1:00", "Michelle Li", "ML in Snowflake", "#5F6366"),
     ("2:00", "Lab 2", "Predict next quarter", BRAND_BLUE),
-    ("3:00", "AI for BI", "CoWork, Dashboards, App Runtime", "#5F6366"),
+    ("3:00", "AI for BI", "CoWork, Cortex Sense, Dashboards", "#5F6366"),
 ]
 st.html('<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 18px">' + "".join(
     f'<div style="flex:1;min-width:120px;background:{c};color:{"#24282B" if c == "#D9D8D6" else "#fff"};border-radius:10px;padding:10px 12px">'

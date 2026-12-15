@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
+from components import render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
 
 QS = {
     "ingest": ("Data Ingestion, Transformation & Delivery with CoCo", "https://www.snowflake.com/en/developers/guides/data-ingestion-transformation-delivery-coco/"),
@@ -159,6 +159,8 @@ Run all cells.""")
 render_expected("A line chart with a 94% target line: a spring dip (88.5% in April), a summer recovery, then a slide below target from August to 89.3% in November, plus a 3-bullet summary.")
 st.image(str(Path(__file__).parent.parent / "static" / "fill_rate_by_month_2026.png"), caption="Your chart should look like this (2026 shown). Same data as Lab 1, Step 3.")
 
+render_clue("The notebook shows the same story as this morning: the slide below 94% starts in August. Now dig into <b>which SKUs and suppliers</b> are behind it.", "92.1%", "since Aug")
+
 # ---------------------------------------------------------------- Step 2
 st.markdown("---")
 render_step(2, "Root cause by reason, line and supplier", 8)
@@ -191,6 +193,8 @@ look("Prompt L2.2b", "Drill into the top SKU", """Read-only. For the SKU with th
 - any open purchase orders and their promised dates from SILVER.PURCHASE_ORDERS
 
 Then one sentence: is supply arriving in time?""")
+
+render_clue("<b>The root cause, quantified:</b> one supplier, <b>Pune Precision Bearings</b>, drives about <b>46%</b> of short-shipped units since August, mostly on Wheel Hub Assemblies. Fixing that line alone takes the network to <b>95.3%</b>.", "46%", "of shorts, one supplier")
 
 # ---------------------------------------------------------------- Step 3
 st.markdown("---")
@@ -289,6 +293,8 @@ render_explanation("Reading the metrics", """
 An honest result here (planners win on most lines) is a good thing: it sets up the next step.""")
 render_catch_up(CU_4)
 
+render_clue("<b>Can we trust a forecast to plan the fix?</b> On its own, ML only wins on some lines. The planners know things the history doesn't, like supplier problems and customer commitments.", "", "", "⚖️")
+
 # ---------------------------------------------------------------- Step 5
 st.markdown("---")
 render_step(5, "Combine them: the planner forecast as a feature", 9)
@@ -336,6 +342,8 @@ render_explanation("What you just did", """This is the pattern for demand planni
 - Retrain weekly with a task (see the stretch goals).""")
 render_catch_up(CU_5)
 
+render_clue("<b>ML plus the planners beats either alone</b> on the lines that hurt: TTX Brake Pads goes from about 11% error to about 2%. A forecast good enough to size the Wheel Hub safety stock for Q1.", "~2%", "error, ML + planners")
+
 # ---------------------------------------------------------------- Step 6
 st.markdown("---")
 render_step(6, "Forecast Q1 2027 and save it to Gold", 6)
@@ -370,6 +378,8 @@ product lines as rows, months as columns, forecast values in $K.
 Add a column for the range (upper minus lower) as a % of the forecast, and flag any line over 50%.""")
 render_explanation("Talk track: read the forecast critically", "Some lines (Wheel Hub, TTX) come out well below recent quarters because the planners' future numbers pull them down. Ask the room: *is that a real planned reduction, or a stale Excel tab?* That conversation is exactly why the forecast belongs in governed data that everyone can see.")
 render_catch_up(CU_6)
+
+render_clue("<b>Q1 2027 is forecast</b> by product line with a range. A wide range on Wheel Hub means carrying more safety stock there, which is exactly the line we need to fix.", "", "", "📈")
 
 # ---------------------------------------------------------------- Step 7
 st.markdown("---")
@@ -425,6 +435,8 @@ render_prompt("Prompt L2.8", "Add a Forecast Tab to This Morning's Dashboard", "
 
 Keep the existing Overview tab, then publish the change to the shared artifact.""")
 render_expected("The shared dashboard gets a Forecast tab. Open it in CoWork and ask: *Which line has the widest forecast range, and is it also below fill-rate target?*")
+
+render_clue("<b>The loop is closed:</b> the same agent now answers <i>what happened, why, and what's next</i>, and the dashboard has a Forecast tab. Mevotech can watch the Wheel Hub fix land month by month.", "", "", "🔁")
 
 # ---------------------------------------------------------------- Stretch
 st.markdown("---")
