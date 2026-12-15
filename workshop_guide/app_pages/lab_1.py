@@ -941,38 +941,46 @@ each one is attached to (use POLICY_REFERENCES), and what each role sees.
 Then explain in 3 bullets how an auditor would check who can see margin.""")
 render_catch_up(CATCH_UP_7)
 
-st.markdown("#### :material/visibility_lock: The redacted-answer moment: same question, two people, in CoWork")
-st.info(""":material/info: **You can't switch roles inside CoWork.** CoWork signs you in with your user's **default role**, and every query runs as you, so the masking and row access policies apply automatically. To show two personas, sign in as **two different users**. Prompt L1.7 created them for you.""")
+st.markdown("#### :material/visibility_lock: The redacted-answer moment: same question, different roles, in CoWork")
+st.markdown("CoWork runs every query **as you, with your current role**, so the masking and row access policies apply automatically. Switch the role in CoWork's settings and ask the same question again.")
 
-st.markdown("""
-| Persona | Username | Password | Default role | Should see |
-|---|---|---|---|---|
-| :blue-badge[Finance] Finance Analyst | `MEVO_FIN_ANALYST` | `MevoFinanceLab2026x` | MEVO_FINANCE | US **and** Canada, **with** gross margin |
-| :orange-badge[Supply Chain] Supply Chain Planner | `MEVO_SC_PLANNER` | `MevoSupplyLab2026x` | MEVO_SUPPLY_CHAIN | **Canada only**, gross margin **hidden** |
-""")
-st.caption(":material/key: Lab-only demo passwords in your own trial account. In a real account, users sign in with SSO and their default role comes from your identity provider.")
-
-c1, c2 = st.columns(2)
+c1, c2, c3 = st.columns(3)
 with c1.container(border=True):
-    st.markdown("""**:material/person: Window 1: Finance**
-1. Open a **private / incognito window** (Ctrl+Shift+N on Windows, Cmd+Shift+N on Mac).
-2. Go to **ai.snowflake.com** and enter your **account identifier** (Getting Started, Step 3).
-3. Sign in as **MEVO_FIN_ANALYST**.
-4. Pick **Mevotech Fill Rate Assistant** and ask:
+    st.markdown("""**1. Switch to Finance**
+
+In CoWork, open **Settings** (your name, bottom left) and change the **role** to **MEVO_FINANCE**.""")
+with c2.container(border=True):
+    st.markdown("""**2. Start a NEW chat and ask** :red-badge[New chat]
+
+Click **New chat**, then ask:
 
 *What were total sales, gross margin and fill rate by region for 2026?*""")
-with c2.container(border=True):
-    st.markdown("""**:material/person: Window 2: Supply Chain**
-1. Open a **second browser** (for example Edge if you used Chrome), or a new **guest profile**, so the two sign-ins don't share a session.
-2. Go to **ai.snowflake.com** and enter the same **account identifier**.
-3. Sign in as **MEVO_SC_PLANNER**.
-4. Pick **Mevotech Fill Rate Assistant** and ask the **same question**.""")
+with c3.container(border=True):
+    st.markdown("""**3. Switch to Supply Chain, NEW chat, same question**
 
-render_expected("Put the windows side by side. **Finance:** about $38.5M sales and $15.4M gross margin (about 40%), US 92.7% and Canada 93.2% fill rate. **Supply Chain:** Canada only, about $6.4M sales and 93.2% fill rate, and the agent says margin isn't visible to this role. Same agent, same question, different answers, and nobody built a second report.")
+Change the role to **MEVO_SUPPLY_CHAIN**, click **New chat**, and ask **exactly the same question**.""")
+st.warning(":material/chat_add_on: **Always start a new chat after you change role.** A chat keeps the role it started with, so asking again in the same chat shows the same data. A new chat picks up the new role.")
+
+render_expected("**MEVO_FINANCE:** about $38.5M sales and $15.4M gross margin (about 40%), US 92.7% and Canada 93.2% fill rate. **MEVO_SUPPLY_CHAIN:** Canada only, about $6.4M sales and 93.2% fill rate, and margin isn't visible to this role. Same agent, same question, different answers, and nobody built a second report.")
+
+with st.expander(":material/splitscreen: Optional: show both answers side by side, as two real users"):
+    st.markdown("""Prompt L1.7 also created two persona users whose **default role** is set, so they land in CoWork already in the right role. Use two browser windows to show both answers at once.
+
+| Persona | Username | Password | Default role |
+|---|---|---|---|
+| :blue-badge[Finance] Finance Analyst | `MEVO_FIN_ANALYST` | `MevoFinanceLab2026x` | MEVO_FINANCE |
+| :orange-badge[Supply Chain] Supply Chain Planner | `MEVO_SC_PLANNER` | `MevoSupplyLab2026x` | MEVO_SUPPLY_CHAIN |
+
+1. **Window 1:** a private / incognito window (Ctrl+Shift+N or Cmd+Shift+N). Go to **ai.snowflake.com**, enter your account identifier, and sign in as **MEVO_FIN_ANALYST**.
+2. **Window 2:** a **different browser** (or a guest profile), so the sign-ins don't share a session. Sign in as **MEVO_SC_PLANNER**.
+3. Ask the same question in both, and put the windows side by side.""")
+    st.caption(":material/key: Lab-only demo passwords in your own trial account. In a real account, users sign in with SSO and their default role comes from your identity provider.")
 render_troubleshoot([
     ("The persona users can't sign in", "Rerun Prompt L1.7 (it creates the users). Use the username in capitals and the password exactly as shown."),
     ("The persona user sees no agents", "Run **Prompt L1.6d** (adds the agent to the CoWork Default profile and grants PUBLIC access), then sign out and back in."),
-    ("Both windows show the same answer", "The second window reused the first sign-in. Use a different browser or a guest profile, not just a new tab."),
+    ("The answer didn't change after switching role", "Start a **New chat** after changing the role. An existing chat keeps the role it started with."),
+    ("MEVO_FINANCE or MEVO_SUPPLY_CHAIN isn't in the role list", "Rerun Prompt L1.7: it grants both roles to your user."),
+    ("Side-by-side: both windows show the same answer", "The second window reused the first sign-in. Use a different browser or a guest profile, not just a new tab."),
     ("The Supply Chain answer says US data is 'missing'", "Rerun Prompt L1.6a so the agent gets the instruction to explain role-filtered results."),
 ])
 with st.expander(":material/co_present: Facilitator option: one screen, no second sign-in"):
