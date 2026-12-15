@@ -1,3 +1,4 @@
+from pathlib import Path
 import streamlit as st
 from components import render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
 
@@ -166,7 +167,7 @@ render_prompt("Prompt L2.1", "Set Up & Fill-Rate Trend", """In this notebook, us
 
 Run all cells.""")
 render_expected("A line chart with a 94% target line: a spring dip (88.5% in April), a summer recovery, then a slide below target from August to 89.3% in November, plus a 3-bullet summary.")
-st.image("static/fill_rate_by_month_2026.png", caption="Your chart should look like this (2026 shown). Same data as Lab 1, Step 3.")
+st.image(str(Path(__file__).parent.parent / "static" / "fill_rate_by_month_2026.png"), caption="Your chart should look like this (2026 shown). Same data as Lab 1, Step 3.")
 
 # ---------------------------------------------------------------- Step 2
 st.markdown("---")

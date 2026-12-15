@@ -1,3 +1,4 @@
+from pathlib import Path
 import streamlit as st
 from components import render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
 
@@ -463,7 +464,7 @@ Then show:
 - the 5 customers furthest below target in the latest full month""")
 st.warning(":material/replay: **Rerunning this step after Step 8?** CREATE OR REPLACE rebuilds the Gold tables without their masking and row access policies. Rerun Prompt L1.7 (Step 8) afterwards to put them back.")
 render_expected("3 Gold tables with COMMENTs on every column, DDL saved under sql/, and a fill-rate chart like the one below: a spring dip, a recovery over the summer, then a slide below 94% from August to 89.3% in November.")
-st.image("static/fill_rate_by_month_2026.png", caption="Network fill rate by month, 2026 (target 94%). Keystone Fleet Parts, Heartland and Lone Star are furthest below target in November.")
+st.image(str(Path(__file__).parent.parent / "static" / "fill_rate_by_month_2026.png"), caption="Network fill rate by month, 2026 (target 94%). Keystone Fleet Parts, Heartland and Lone Star are furthest below target in November.")
 look("Prompt L1.3b", "Explore the Gold tables", """Read-only, don't change anything.
 
 1. Show 5 rows from each Gold table and the COMMENT on each table
