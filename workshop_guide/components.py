@@ -87,6 +87,24 @@ def render_hero(kicker: str, title: str, subtitle: str, chips: list[str]):
 <p>{subtitle}</p><div class="mv-chips">{chip_html}</div></div>""")
 
 
+TRIAL_URL = "https://signup.snowflake.com/?t=8629ac8b122657069780490c28c835e823134298a59c31ee3ba5fcc00d12c58a"
+
+
+def render_trial_link(compact: bool = False):
+    """The Winterfest trial signup link, as a button everyone can find."""
+    note = "" if compact else (
+        '<div style="font-size:.85rem;opacity:.9;margin-top:4px">Choose <b>Enterprise</b>, <b>Microsoft Azure</b>, '
+        '<b>East US (Virginia)</b>. Already signed up? Use the account URL from your activation email.</div>')
+    st.html(f"""<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#24282B;color:#fff;
+border-left:6px solid #F2A900;border-radius:12px;padding:14px 18px;margin:6px 0 14px">
+<div style="font-size:1.6rem">❄️</div><div style="flex:1;min-width:240px">
+<div style="font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#F2A900;font-weight:700">Your Snowflake trial · Winterfest link</div>
+<div style="font-weight:700;font-size:1.05rem">Sign up with this link to create the trial account you'll use all day</div>{note}</div>
+<a href="{TRIAL_URL}" target="_blank" style="background:#2B75BB;color:#fff;text-decoration:none;font-weight:700;
+padding:10px 18px;border-radius:8px;white-space:nowrap">Start your trial →</a></div>""")
+    st.caption(f"Link: {TRIAL_URL}")
+
+
 def render_sub(label: str, title: str):
     """A sub-section header inside a step, e.g. A / B / C."""
     st.html(f'<div class="mv-sub"><span>{html.escape(label)}</span>{html.escape(title)}</div>')

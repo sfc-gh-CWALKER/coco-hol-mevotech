@@ -1,5 +1,5 @@
 import streamlit as st
-from components import render_hero, BRAND_BLUE, BRAND_AMBER, BRAND_DARK
+from components import render_hero, render_trial_link, BRAND_BLUE, BRAND_AMBER, BRAND_DARK
 
 render_hero(
     "Mevotech x Snowflake · Wednesday, December 16, 2026",
@@ -7,6 +7,8 @@ render_hero(
     "A hands-on day for the Mevotech BI team, built around the KPI that matters most: <b>order fill rate, 94% or better</b>. Every lab runs on the same governed data, so by 4 PM you have one assistant, one forecast and one dashboard.",
     ["🏁 Target <b>94%</b>", "📦 22,000+ SKUs, same-day ship", "🧪 3 hands-on labs", "💬 40+ copy-paste prompts", "☁️ Azure East US trial"],
 )
+
+render_trial_link()
 
 _DAY = [
     ("9:15", "Materials", "AI for the data platform team", "#5F6366"),

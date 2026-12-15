@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
+from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step, render_trial_link
 
 PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
 
@@ -64,6 +64,8 @@ render_hero(
     "From raw ERP and Salesforce extracts to a governed AI assistant that tells Finance and Supply Chain <b>what happened, why, and what to do</b>, in one morning.",
     ["⏱ <b>10:30</b> to 11:45", "🧱 Bronze → Silver → Gold", "🧠 2 semantic views (CoCo + Power BI)", "🔎 Cortex Search", "🤖 Agent in CoWork", "🔐 Masking + row access"],
 )
+
+render_trial_link(compact=True)
 
 st.info("""**The story for the morning.** Finance and Supply Chain can't self-serve fill rate today, and the *why* behind a short shipment sits in contracts and case notes.
 In 90 minutes the BI team builds one governed assistant that answers *what happened* (semantic view), *why* (search over documents) and *what can we do* (agent), and that shows each role only what it's allowed to see.

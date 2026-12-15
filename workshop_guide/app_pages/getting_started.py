@@ -12,7 +12,7 @@ def shot(name: str, caption: str):
         st.caption(f":material/image: {caption}")
 
 
-from components import render_hero
+from components import render_hero, render_trial_link
 
 render_hero(
     "Before December 16 · 15 minutes",
@@ -20,6 +20,8 @@ render_hero(
     "Create your Snowflake trial and connect Cortex Code, so the day starts with <b>building, not installing</b>.",
     ["1️⃣ Sign up (Enterprise, Azure East US)", "2️⃣ Activate + username", "3️⃣ Save your account URL", "4️⃣ Turn on cross-region AI", "5️⃣ Connect CoCo Desktop"],
 )
+
+render_trial_link()
 
 st.warning("""**Everyone signs up on the same setup: Enterprise edition, Microsoft Azure, East US (Virginia).**
 Mevotech's production account is on Azure Canada Central. East US (Virginia) is used today because it has every AI feature in the labs (CoCo, Cortex Agents, Cortex Search, ML forecasting, CoWork). Everything you build can be re-pointed at your own account afterwards.""", icon=":material/cloud:")
