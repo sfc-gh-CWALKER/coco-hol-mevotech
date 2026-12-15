@@ -1,12 +1,12 @@
 from pathlib import Path
 import streamlit as st
-from components import render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
+from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
 
 PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
 
 DATA_ZIP = "https://github.com/sfc-gh-cwalker/coco-hol-mevotech/raw/main/workshop_guide/data/mevotech_fill_rate_data.zip"
 
-_LOAD = """use role ACCOUNTADMIN and only SQL (no PUT, SnowSQL or CLI); run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; create (IF NOT EXISTS) warehouse MEVO_WH (SMALL, AUTO_SUSPEND 60, AUTO_RESUME), database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, and stage MEVO_HOL.BRONZE.DATA with a directory table; if the stage has fewer than 12 CSV files, create API integration MEVO_GIT_API (git_https_api, allowed prefix https://github.com/sfc-gh-cwalker/) and git repository MEVO_HOL.BRONZE.LAB_REPO (origin https://github.com/sfc-gh-cwalker/coco-hol-mevotech.git) and COPY FILES INTO the stage FROM @MEVO_HOL.BRONZE.LAB_REPO/branches/main/workshop_guide/data/ PATTERN '.*[.]csv'; CREATE OR REPLACE each Bronze table with INFER_SCHEMA and COPY INTO, no cleaning; CREATE OR REPLACE Silver DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country, lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY"""
+_LOAD = """use role ACCOUNTADMIN and only SQL (no PUT, SnowSQL or CLI); run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; create (IF NOT EXISTS) warehouse MEVO_WH (XSMALL, AUTO_SUSPEND 60, AUTO_RESUME), database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, and stage MEVO_HOL.BRONZE.DATA with a directory table; if the stage has fewer than 12 CSV files, create API integration MEVO_GIT_API (git_https_api, allowed prefix https://github.com/sfc-gh-cwalker/) and git repository MEVO_HOL.BRONZE.LAB_REPO (origin https://github.com/sfc-gh-cwalker/coco-hol-mevotech.git) and COPY FILES INTO the stage FROM @MEVO_HOL.BRONZE.LAB_REPO/branches/main/workshop_guide/data/ PATTERN '.*[.]csv'; CREATE OR REPLACE each Bronze table with INFER_SCHEMA and COPY INTO, no cleaning; CREATE OR REPLACE Silver DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country, lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY"""
 
 _GOLD = """build Gold in MEVO_HOL.GOLD exactly as in Prompt L1.3: FACT_ORDER_LINE_FILL (shipped lines with ORDER_MONTH, SHORT_QTY, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN, IS_SAME_DAY_SHIP, IS_FULL_SHIP, SHORT_SHIP_REASON, UNIT_COST), CUSTOMER_MONTHLY_FILL (fill rate vs CONTRACT_FILL_RATE_TARGET, IS_BELOW_TARGET, UNITS_BELOW_TARGET, PENALTY_EXPOSURE for contracted customers below target) and SKU_STOCK_RISK (latest inventory, 8-week demand, weeks of cover, open POs, RISK_TIER), with "today" = MAX(ORDER_DATE)"""
 
@@ -53,8 +53,9 @@ def story(why_text, how_text, means_text):
 
 
 def look(prompt_id, title, text):
-    """A read-only prompt to view the data or output CoCo just built."""
-    render_prompt(prompt_id, f"Look at the output: {title}", text)
+    """Optional read-only prompt to view the data or output CoCo just built (collapsed to save credits)."""
+    with st.expander(f":material/visibility: Optional · Look at the output: {title} (uses AI credits)"):
+        render_prompt(prompt_id, f"Look at the output: {title}", text)
 
 
 render_hero(
@@ -73,6 +74,8 @@ st.html("""<div class="mv-clue" style="border-left-color:#2B75BB;background:line
 <div class="mv-t" style="font-size:1.05rem"><b>Mevotech's fill rate is below its 94% target. Why, what would it take to get back above 94%, and who needs to act?</b>
 Watch for the <b>🔍 94% investigation</b> box at the end of each step: each one adds a clue. Lab 3 puts them together into the answer.</div></div>
 <div class="mv-n"><b>94%</b><span>target</span></div></div>""")
+
+render_credit_tips()
 
 with st.container(border=True):
     st.markdown("""**:material/checklist: What Gurvinder asked for, and where this lab covers it**
@@ -169,7 +172,8 @@ Steps:
    (so every Cortex model is available in this trial)
 
 1. Create:
-   - warehouse MEVO_WH: SMALL, AUTO_SUSPEND = 60, AUTO_RESUME = TRUE
+   - warehouse MEVO_WH: XSMALL, AUTO_SUSPEND = 60, AUTO_RESUME = TRUE
+   - ALTER WAREHOUSE COMPUTE_WH SET AUTO_SUSPEND = 60 (if it exists)
    - database MEVO_HOL with schemas BRONZE, SILVER, GOLD, ANALYTICS
    - internal stage MEVO_HOL.BRONZE.DATA with a directory table
 
@@ -396,7 +400,6 @@ story(
 
 render_prompt("Prompt L1.2", "Add the Safety Hook to the Plugin", f"""Add a safety hook to the mevotech-bi plugin.
 Write the files directly (overwrite if they exist); don't use the cortex CLI or a terminal.
-Hook format: https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/hooks
 
 1. Update {PLUGIN_DIR}/.cortex-plugin/plugin.json (create if missing)
    - name "mevotech-bi", version "1.1.0", author me
@@ -1017,6 +1020,7 @@ render_clue("<b>Safe to share:</b> one agent and one link, and each role sees on
 # ---------------------------------------------------------------- Stretch
 st.markdown("---")
 st.markdown("### :material/rocket_launch: Stretch goals: run it like production")
+st.caption(":material/savings: Optional, and each prompt uses AI credits. In a trial, pick one or two, and run each in a **new chat**.")
 st.markdown("""Gurvinder asked for **best practices for warehouses, governance and cost control**. These prompts turn this morning's build into something you could hand to IT: right-sized compute, AI spend limits per user, audit-ready governance, and automated delivery. Pick any order; each one is safe to rerun.""")
 
 render_sub("1", "Warehouse best practices")
@@ -1069,7 +1073,6 @@ render_prompt("Prompt L1.S2", "Resource Monitor for the BI Warehouse", """Create
 - assign it to MEVO_WH (and MEVO_BI_WH if it exists)
 Then SHOW RESOURCE MONITORS and explain what happens at each threshold.""")
 render_prompt("Prompt L1.S3", "Per-User AI Quota for the Business Roles", """Set up a per-user AI spending quota for Mevotech's business users.
-Docs: https://docs.snowflake.com/en/user-guide/budgets/per-user-quotas
 Use role ACCOUNTADMIN; safe to rerun.
 
 1. CREATE SCHEMA IF NOT EXISTS MEVO_HOL.COST_MGMT; USE SCHEMA MEVO_HOL.COST_MGMT
@@ -1089,7 +1092,6 @@ Don't enable block enforcement yet; tell me the command to turn it on
 (SET_BLOCK_ENFORCEMENT_ENABLED) and when I should.""")
 render_expected("Quota MEVO_AI_GUARDRAIL with 50 credits/month and 10/day per user, covering MEVO_FIN_ANALYST and MEVO_SC_PLANNER (GET_USERS can take 10 to 15 minutes to show them), and an 80% projected-spend warning.")
 render_prompt("Prompt L1.S4", "Daily CoCo Credit Limits per User", """Set daily CoCo credit limits.
-Docs: https://docs.snowflake.com/en/user-guide/cortex-code/credit-usage-limit
 Use role ACCOUNTADMIN.
 
 1. Show the current values of CORTEX_CODE_DESKTOP_DAILY_EST_CREDIT_LIMIT_PER_USER,

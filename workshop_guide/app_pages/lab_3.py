@@ -40,6 +40,7 @@ def shot(name, caption):
         st.image(str(p), caption=caption)
 
 
+st.caption(":material/savings: Save credits: start a **new CoCo chat** for the dashboard, pick **Auto** with low thinking effort, and use warehouse **MEVO_WH**.")
 render_sub("A1", "Open CoCo in Snowsight Workspaces")
 st.markdown("""This part uses **CoCo in the Snowsight UI**, not CoCo Desktop. Dashboards are built and published in Workspaces.
 

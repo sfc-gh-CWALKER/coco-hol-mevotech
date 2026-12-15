@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
+from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
 
 QS = {
     "ingest": ("Data Ingestion, Transformation & Delivery with CoCo", "https://www.snowflake.com/en/developers/guides/data-ingestion-transformation-delivery-coco/"),
@@ -14,7 +14,7 @@ QS = {
 DOCS = "https://docs.snowflake.com/en/user-guide/ml-functions/forecasting"
 
 RESET = """Get my trial account ready for Lab 2, building anything that's missing (safe to rerun):
-1. Use role ACCOUNTADMIN. If database MEVO_HOL or table MEVO_HOL.SILVER.ORDER_LINES doesn't exist: create MEVO_HOL (schemas BRONZE, SILVER, GOLD, ANALYTICS), a SMALL warehouse MEVO_WH (AUTO_SUSPEND 60), stage MEVO_HOL.BRONZE.DATA; using only SQL (no PUT, SnowSQL or CLI), if the stage has fewer than 12 CSVs create API integration MEVO_GIT_API (git_https_api, allowed prefix https://github.com/sfc-gh-cwalker/) and git repository MEVO_HOL.BRONZE.LAB_REPO (origin https://github.com/sfc-gh-cwalker/coco-hol-mevotech.git) and COPY FILES INTO the stage FROM @MEVO_HOL.BRONZE.LAB_REPO/branches/main/workshop_guide/data/ PATTERN '.*[.]csv'; load each into a Bronze table with INFER_SCHEMA and COPY INTO, then build Silver DIM_CUSTOMER (with REGION), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name and country), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS and FORECAST_MONTHLY.
+1. Use role ACCOUNTADMIN. If database MEVO_HOL or table MEVO_HOL.SILVER.ORDER_LINES doesn't exist: create MEVO_HOL (schemas BRONZE, SILVER, GOLD, ANALYTICS), an XSMALL warehouse MEVO_WH (AUTO_SUSPEND 60), stage MEVO_HOL.BRONZE.DATA; using only SQL (no PUT, SnowSQL or CLI), if the stage has fewer than 12 CSVs create API integration MEVO_GIT_API (git_https_api, allowed prefix https://github.com/sfc-gh-cwalker/) and git repository MEVO_HOL.BRONZE.LAB_REPO (origin https://github.com/sfc-gh-cwalker/coco-hol-mevotech.git) and COPY FILES INTO the stage FROM @MEVO_HOL.BRONZE.LAB_REPO/branches/main/workshop_guide/data/ PATTERN '.*[.]csv'; load each into a Bronze table with INFER_SCHEMA and COPY INTO, then build Silver DIM_CUSTOMER (with REGION), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name and country), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS and FORECAST_MONTHLY.
 2. If MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL doesn't exist, build it: one row per shipped order line with ORDER_MONTH, ORDERED_QTY, SHIPPED_QTY, SHORT_QTY, UNIT_PRICE, UNIT_COST, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN, SHORT_SHIP_REASON, joined to DIM_PRODUCT.
 3. Show row counts for SILVER.ORDER_LINES, SILVER.FORECAST_MONTHLY and GOLD.FACT_ORDER_LINE_FILL."""
 
@@ -44,8 +44,9 @@ def story(why_text, how_text, means_text):
 
 
 def look(prompt_id, title, text):
-    """A read-only prompt to view the data or output CoCo just built."""
-    render_prompt(prompt_id, f"Look at the output: {title}", text)
+    """Optional read-only prompt to view the data or output CoCo just built (collapsed to save credits)."""
+    with st.expander(f":material/visibility: Optional · Look at the output: {title} (uses AI credits)"):
+        render_prompt(prompt_id, f"Look at the output: {title}", text)
 
 
 render_hero(
@@ -58,6 +59,8 @@ render_hero(
 st.info("""**The story for the afternoon.** This morning you built governed Gold data and an assistant that explains the past. Finance's question is *how much will we sell next quarter?*, and today planners answer it in Excel.
 In this lab you analyse fill rate in a notebook, train a forecast in one SQL call, **test it fairly against the planners' Excel forecast**, combine the two, and hand the result to this morning's agent.
 Same database (MEVO_HOL), same tables, same semantic view.""")
+
+render_credit_tips()
 
 with st.container(border=True):
     st.markdown("""**:material/checklist: What Gurvinder asked for, and where this lab covers it**
@@ -208,7 +211,7 @@ story(
     """No data-science team or separate ML platform needed: a BI analyst can train and test a demand forecast in SQL, on governed data, in minutes. And the holdout test means you can show Finance **how accurate it is** before anyone relies on it.""",
 )
 render_whats_happening("Training takes about 30 to 90 seconds. One model is trained per product line (multi-series), with automatic seasonality.")
-render_prompt("Prompt L2.3", "Build the Series, Hold Out a Quarter and Train", f"""Add a forecasting section. Use the current syntax from {DOCS}.
+render_prompt("Prompt L2.3", "Build the Series, Hold Out a Quarter and Train", f"""Add a forecasting section. Use exactly the syntax below (don't look it up).
 Everything uses CREATE OR REPLACE, so it's safe to rerun.
 
 1. VIEW MEVO_HOL.GOLD.MONTHLY_SALES_BY_LINE
