@@ -8,11 +8,12 @@ AGENDA = [
     ("9:00 AM", "Welcome: Mevotech's north star, the fill-rate problem, setup check", None, None),
     ("9:15 AM", "AI for the Data Platform Team: CoCo, skills, plugins, data engineering and semantic layers (materials)", "60 min", "M"),
     ("10:15 AM", ":orange-badge[BREAK]", None, None),
-    ("10:30 AM", "Lab 1: Build the Fill-Rate Assistant (CoCo, skills, Gold, semantic view, search, agent, governance)", "90 min", "L1"),
+    ("10:30 AM", "Lab 1: Build the Fill-Rate Assistant (CoCo, skills, Gold, semantic view, search, agent, CoWork, governance)", "75 min", "L1"),
+    ("11:45 AM", "Lab 3, Part A: Build and share the fill-rate dashboard (Snowflake Dashboards in CoWork)", "15 min", "L3"),
     ("12:00 PM", ":orange-badge[LUNCH]", None, None),
     ("1:00 PM", "ML in Snowflake with Michelle Li (materials and ML Studio demo)", "60 min", "M"),
     ("2:00 PM", "Lab 2: Predict Next Quarter's Sales (notebook, forecast, test vs planners, plug into the agent)", "60 min", "L2"),
-    ("3:00 PM", "AI for BI: CoWork, Cortex Sense and Snowflake Dashboards (materials and demo; Lab 3 optional: dashboard and App Runtime)", "60 min", "M"),
+    ("3:00 PM", "AI for BI: CoWork, Cortex Sense and Snowflake Dashboards (materials and demo; App Runtime demo from Lab 3, Part B)", "60 min", "M"),
     ("4:00 PM", "Questions & next steps", None, None),
 ]
 

@@ -6,9 +6,9 @@ DOCS_APP = "https://docs.snowflake.com/en/developer-guide/snowflake-app-runtime/
 QS_DASH = ("Getting Started with Snowflake Dashboards", "https://www.snowflake.com/en/developers/guides/getting-started-with-snowflake-dashboards/")
 QS_APP = ("Building AI Apps with CoCo", "https://www.snowflake.com/en/developers/guides/accelerate-app-dev-coco/")
 
-st.title("Lab 3 (optional): Dashboards and Apps")
+st.title("Lab 3: Dashboards and Apps")
 c1, c2 = st.columns(2)
-c1.markdown(":material/schedule: **Optional, for fast finishers or after the day** (about 30 min)")
+c1.markdown(":material/schedule: **Part A: 11:45 AM to 12:00 PM**, right after Lab 1 (~15 min). Parts B and C: optional")
 c2.markdown(":material/construction: **Building:** a Snowflake Dashboard shared into CoWork, then (demo) a full web app on Snowflake App Runtime")
 
 st.info("""Labs 1 and 2 gave Finance and Supply Chain an assistant they can talk to. Some people still want a **dashboard** they open every Monday, and some processes need a **custom app**.
@@ -17,7 +17,7 @@ Both are built here by CoCo on the **same governed Gold tables and semantic view
 st.markdown("""
 | Part | What | Time | Runs on a trial account? |
 |---|---|---|---|
-| A | Fill-rate dashboard with CoCo, shared into CoWork | 15 min | **Yes** (Snowflake Dashboards, preview) |
+| A | Fill-rate dashboard with CoCo, shared into CoWork (**everyone, before lunch**) | 15 min | **Yes** (Snowflake Dashboards, preview) |
 | B | A fill-rate web app on Snowflake App Runtime | 15 min | **No.** App Runtime needs a paid account. Watch the facilitator, or try it later in Mevotech's account |
 | B (fallback) | The same idea as a Streamlit in Snowflake app | 10 min | **Yes** |
 """)
@@ -26,13 +26,28 @@ st.markdown("""
 st.markdown("---")
 render_step(1, "Part A: Build a fill-rate dashboard with CoCo", 15)
 st.caption(f":material/menu_book: Docs: [Snowflake Dashboards]({DOCS_DASH}) · Quickstart: [{QS_DASH[0]}]({QS_DASH[1]})")
-st.markdown(":material/help: **Why:** dashboards are built by describing them to CoCo. Every tile is live SQL with the **viewer's own privileges**, so the masking and row access from Lab 1 apply. Shared into CoWork, viewers can **ask follow-up questions on any tile**.")
+with st.container(border=True):
+    st.markdown("""**:material/help: Why this step**
+
+CoWork answers the questions people think to ask. Leadership still wants a **Monday-morning view** that's the same every week: fill rate vs target, who's below contract, where the shorts come from. Today that's an Excel or Power BI report someone rebuilds by hand.
+
+**:material/build: How it works**
+
+- **Snowflake Dashboards** are built by describing them to CoCo with the `/dashboard` skill in Snowsight Workspaces. CoCo writes each tile's SQL against your **semantic view**, picks the chart, and lays it out on a grid.
+- Every tile runs live with the **viewer's own privileges**, so Lab 1's masking and row access apply: Supply Chain sees Canada and no margin.
+- You **share** the dashboard as an artifact. It opens in **CoWork**, where viewers can click a chart to filter the others and **ask follow-up questions on any tile**.
+
+**:material/factory: What this means for Mevotech**
+
+The weekly fill-rate review comes straight from the same definitions as CoWork and the agent: no extracts, no copy-paste, no separate BI licence for the people who only view it. When someone asks *why did November drop?*, they ask the dashboard itself.""")
 
 with st.container(border=True):
     st.markdown("""In Snowsight go to **Projects, then Workspaces**, open **Cortex Code**, and paste the prompt below.
 (You can also choose **+ Add new, then Dashboard** and build it by hand.)""")
 
-render_prompt("Prompt L3.1", "Build the Fill-Rate Dashboard", """/dashboard Build (or rebuild, overwriting the existing file) a "Mevotech Fill Rate" dashboard using the semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV (warehouse MEVO_WH). "Today" is the latest ORDER_DATE in the data.
+render_prompt("Prompt L3.1", "Build the Fill-Rate Dashboard", """/dashboard Build (or rebuild, overwriting the existing file) a "Mevotech Fill Rate" dashboard.
+- Data: semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV, warehouse MEVO_WH
+- "Today" = the latest ORDER_DATE in the data
 
 Tab "Overview":
 1. Scorecards: fill rate month to date vs the 94% target, total sales MTD, total penalty exposure this month, and number of contracted customers below target.
@@ -40,10 +55,12 @@ Tab "Overview":
 3. A bar chart of short-shipped units by SHORT_SHIP_REASON and PRODUCT_LINE for the last 4 months.
 4. A table of the 10 customers furthest below their target this month, with fill rate, target and penalty exposure.
 
-Tab "Forecast" (only if MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR exists): a bar chart of Q1 2027 forecast sales by product line with the lower and upper bounds.
-
 Add dashboard filters for PRODUCT_LINE and REGION, and a chart action so clicking a product line on the short-ship chart filters the other tiles.""")
-render_expected("A .dash file opens in your workspace with two tabs, scorecards showing fill rate below 94%, and filters for product line and region.")
+render_expected("A .dash file opens in your workspace with scorecards (fill rate below 94%), the monthly trend with the target line, the short-ship chart, and the customer table, plus filters for product line and region.")
+render_prompt("Prompt L3.1b", "Look at the output: check the tiles", """Read-only. For each tile on the Mevotech Fill Rate dashboard, show me the SQL it runs
+and confirm it uses MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV.
+Then tell me which tile would answer "why did fill rate drop in November?".""")
+st.caption(":material/schedule: The **Forecast** tab is added this afternoon at the end of Lab 2, once the forecast exists.")
 
 with st.container(border=True):
     st.markdown("""**Share it into CoWork**

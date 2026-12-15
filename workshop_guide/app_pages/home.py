@@ -49,7 +49,7 @@ with st.container(border=True):
 
 **9:15 Materials: AI for the data platform team.** CoCo, skills and plugins, data engineering, semantic layers.
 
-**10:30 Lab 1: Build the Fill-Rate Assistant (90 min).** Team AGENTS.md, a standards skill and a safety-hook plugin; Gold fill-rate tables built with the skill; a semantic view with synonyms and verified queries; search over contracts and case notes; an agent; and masking and row access so Finance and Supply Chain get different answers to the same CoWork question.
+**10:30 Lab 1: Build the Fill-Rate Assistant (75 min), then Lab 3 Part A: the fill-rate dashboard (15 min).** Team AGENTS.md, a standards skill and a safety-hook plugin; Gold fill-rate tables built with the skill; a semantic view with synonyms and verified queries; search over contracts and case notes; an agent; and masking and row access so Finance and Supply Chain get different answers to the same CoWork question.
 
 **1:00 Materials: ML in Snowflake with Michelle Li.** The ML lifecycle, notebooks, ML Studio.
 

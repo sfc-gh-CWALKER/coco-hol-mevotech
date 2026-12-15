@@ -240,6 +240,15 @@ Show the answers and the tools used.""")
 render_expected("The agent answers the forecast question from the new table, then combines forecast, fill rate and stock risk in one answer. Try the same question in CoWork as MEVO_FINANCE.")
 render_catch_up(CU_7)
 
+render_prompt("Prompt L2.8", "Add a Forecast Tab to This Morning's Dashboard", """/dashboard Open the "Mevotech Fill Rate" dashboard from Lab 3 and add a tab "Forecast":
+- a bar chart of Q1 2027 FORECAST_SALES by PRODUCT_LINE with LOWER_BOUND and UPPER_BOUND
+  as error bars, from MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV
+- a scorecard: total forecast sales for January to March 2027
+- a table of FORECAST_MONTH x PRODUCT_LINE with the forecast and the bounds
+
+Keep the existing Overview tab, then publish the change to the shared artifact.""")
+render_expected("The shared dashboard gets a Forecast tab. Open it in CoWork and ask: *Which line has the widest forecast range, and is it also below fill-rate target?*")
+
 # ---------------------------------------------------------------- Stretch
 st.markdown("---")
 st.markdown("### :material/rocket_launch: Stretch goals")

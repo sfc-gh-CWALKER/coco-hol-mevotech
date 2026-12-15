@@ -47,9 +47,30 @@ def why(text):
     st.markdown(f":material/help: **Why this step:** {text}")
 
 
+def story(why_text, how_text, means_text):
+    """Why / How / What it means for Mevotech, always expanded."""
+    with st.container(border=True):
+        st.markdown(f"""**:material/help: Why this step**
+
+{why_text}
+
+**:material/build: How it works**
+
+{how_text}
+
+**:material/factory: What this means for Mevotech**
+
+{means_text}""")
+
+
+def look(prompt_id, title, text):
+    """A read-only prompt to view the data or output CoCo just built."""
+    render_prompt(prompt_id, f"Look at the output: {title}", text)
+
+
 st.title("Lab 1: Build the Fill-Rate Assistant")
 c1, c2 = st.columns(2)
-c1.markdown(":material/schedule: **10:30 AM to 12:00 PM** (90 min hands-on)")
+c1.markdown(":material/schedule: **10:30 AM to 12:00 PM**: Lab 1 (~75 min), then Lab 3 Part A (~15 min)")
 c2.markdown(":material/construction: **Building:** a team CoCo setup, Gold fill-rate tables, a semantic view, a search service, an agent and a governed CoWork experience")
 
 st.info("""**The story for the morning.** Finance and Supply Chain can't self-serve fill rate today, and the *why* behind a short shipment sits in contracts and case notes.
@@ -85,30 +106,40 @@ DROP WAREHOUSE IF EXISTS MEVO_WH;""", language="sql")
 st.markdown("""
 | # | Step | Time | Quickstart it's based on |
 |---|---|---|---|
-| 0 | Connect and load the lab data | 10 min | Get Started with CoCo Desktop |
-| 1 | Team setup: AGENTS.md and the standards skill | 12 min | Build Your First CoCo Skill |
-| 2 | Package it as a plugin with a safety hook | 8 min | Build Your First CoCo Skill |
-| 3 | Build the Gold fill-rate tables with the skill | 10 min | Data Ingestion, Transformation & Delivery |
-| 4 | Create and test the semantic view | 18 min | Getting Started with Semantic Views; Building AI Agents |
-| 5 | Search over contracts and case notes | 8 min | Supply Chain Assistant; RAG & Text-to-SQL |
-| 6 | Build and test the agent | 10 min | Building AI Agents with CoCo and CoWork |
+| 0 | Connect and load the lab data | 12 min | Get Started with CoCo Desktop |
+| 1 | Team setup: AGENTS.md and the standards skill | 7 min | Build Your First CoCo Skill |
+| 2 | Package it as a plugin with a safety hook | 5 min | Build Your First CoCo Skill |
+| 3 | Build the Gold fill-rate tables with the skill | 9 min | Data Ingestion, Transformation & Delivery |
+| 4 | Create and test the semantic view | 13 min | Getting Started with Semantic Views; Building AI Agents |
+| 5 | Search over contracts and case notes | 6 min | Supply Chain Assistant; RAG & Text-to-SQL |
+| 6 | Build and test the agent | 7 min | Building AI Agents with CoCo and CoWork |
 | 7 | **Ask CoWork about your data** (the agent, with Analyst and Search as tools) | 8 min | Building AI Agents with CoCo and CoWork; Supply Chain Assistant |
-| 8 | Governance: same question, two roles, in CoWork | 6 min | From Zero to Agents |
-| | **Total** | **90 min** | Stretch goals at the bottom for fast finishers |
+| 8 | Governance: same question, two roles, in CoWork | 7 min | From Zero to Agents |
+| | **Lab 1 total** | **~75 min** | |
+| → | **Then Lab 3, Part A: build the fill-rate dashboard** (next page) | 15 min | Getting Started with Snowflake Dashboards |
+| | **Morning total** | **~90 min** | Stretch goals at the bottom for fast finishers |
+
+Times are from a dry run: each CoCo prompt takes 1 to 3 minutes to run, plus time to read the output. The *Look at the output* prompts are short and read-only.
 """)
 
 render_presenter("""
 **Run of show:** keep each step to its time box. Demo the first prompt of each step on screen, then let the room run it.
 If more than a third of the room is behind at the end of a step, have them use the **Catch me up** prompt and move on together.
 
-**Checkpoints to say out loud:** 10:40 data loaded · 11:00 Gold built · 11:20 semantic view answers questions · 11:35 agent answers *why* · 11:45 Finance questions in CoWork · 11:55 redacted answer in CoWork.
+**Checkpoints to say out loud:** 10:42 data loaded · 10:55 skill and hook working · 11:05 Gold built · 11:18 semantic view answers questions · 11:30 agent answers *why* · 11:38 Finance questions in CoWork · 11:45 redacted answer in CoWork · 12:00 dashboard shared (Lab 3, Part A).
 """)
 
 # ---------------------------------------------------------------- Step 0
 st.markdown("---")
-render_step(0, "Connect and load the lab data", 10)
+render_step(0, "Connect and load the lab data", 12)
 based_on("desktop")
-why("Everyone starts from the same data in a brand-new trial account. The raw ERP and Salesforce extracts land in **Bronze** exactly as they arrive, and **Silver** cleans them (types, de-duplication, SKU fixes).")
+story(
+    "Everyone starts from the same data in a brand-new trial account, so every answer later in the day matches the facilitator's screen. Nothing touches Mevotech's production account.",
+    """- **Bronze** holds the raw ERP (QUANTUM_ERP) and Salesforce extracts exactly as they arrive: duplicate loads, messy SKUs and all. `INFER_SCHEMA` reads the column names and types from each CSV, so nobody hand-writes DDL.
+- **Silver** is the cleaned copy: real data types, the latest version of each order line, `UPPER(TRIM(SKU))` so SKUs join, and a REGION (US or Canada) on every customer.
+- CoCo writes and runs all the SQL. You approve each statement before it runs.""",
+    """Today the fill-rate number comes from spreadsheets stitched together from ERP and Salesforce exports, so Finance and Supply Chain argue about whose number is right. Landing the raw extracts once and cleaning them in one governed place is the first step to **one fill-rate number everyone trusts**.""",
+)
 
 with st.container(border=True):
     st.markdown("""**Before the first prompt (1 min)**
@@ -117,12 +148,28 @@ with st.container(border=True):
 
 You **don't** need SnowSQL, the Snowflake CLI or Git installed. Everything below works the same on Windows and Mac.""")
 
-render_prompt("Prompt L1.0a", "Check Your Connection", """Tell me which Snowflake account, user, role and warehouse I'm connected to, list the databases I can see, and tell me what you can do for a BI team in a few bullet points. Don't create anything.""")
+render_prompt("Prompt L1.0a", "Check Your Connection", """Tell me:
+- which Snowflake account, user, role and warehouse I'm connected to
+- which databases I can see
+- what you can do for a BI team (a few bullet points)
 
-render_prompt("Prompt L1.0b", "Create the Lab Database and Stage", """Set up the Mevotech lab in this new trial account. Use role ACCOUNTADMIN. Make every statement safe to rerun (IF NOT EXISTS) and never drop anything. Use only SQL; don't use PUT, SnowSQL or the Snowflake CLI.
+Don't create anything.""")
 
-0. Run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION' so every Cortex model is available in this trial.
-1. Create a SMALL warehouse MEVO_WH (AUTO_SUSPEND = 60, AUTO_RESUME = TRUE), database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, and an internal stage MEVO_HOL.BRONZE.DATA with a directory table.
+render_prompt("Prompt L1.0b", "Create the Lab Database and Stage", """Set up the Mevotech lab in this new trial account.
+
+Rules:
+- Use role ACCOUNTADMIN
+- Safe to rerun (IF NOT EXISTS); never drop anything
+- SQL only: don't use PUT, SnowSQL or the Snowflake CLI
+
+Steps:
+0. ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'
+   (so every Cortex model is available in this trial)
+
+1. Create:
+   - warehouse MEVO_WH: SMALL, AUTO_SUSPEND = 60, AUTO_RESUME = TRUE
+   - database MEVO_HOL with schemas BRONZE, SILVER, GOLD, ANALYTICS
+   - internal stage MEVO_HOL.BRONZE.DATA with a directory table
 
 Show what you created.""")
 
@@ -134,10 +181,23 @@ opt_a, opt_b, opt_c = st.tabs([
 ])
 with opt_a:
     st.markdown("""**Fastest, nothing to download.** Snowflake fetches the files from the lab's public GitHub repo itself. This runs **inside Snowflake**, so you don't need Git or anything else on your laptop.""")
-    render_prompt("Prompt L1.0b-git", "Copy the Data from GitHub", """Use role ACCOUNTADMIN and only SQL, safe to rerun:
-1. CREATE API INTEGRATION IF NOT EXISTS MEVO_GIT_API with API_PROVIDER = git_https_api, API_ALLOWED_PREFIXES = ('https://github.com/sfc-gh-cwalker/') and ENABLED = TRUE (public repo, no secret needed).
-2. CREATE OR REPLACE GIT REPOSITORY MEVO_HOL.BRONZE.LAB_REPO with that integration and ORIGIN = 'https://github.com/sfc-gh-cwalker/coco-hol-mevotech.git'.
-3. COPY FILES INTO @MEVO_HOL.BRONZE.DATA FROM @MEVO_HOL.BRONZE.LAB_REPO/branches/main/workshop_guide/data/ PATTERN = '.*[.]csv', then ALTER STAGE MEVO_HOL.BRONZE.DATA REFRESH.
+    render_prompt("Prompt L1.0b-git", "Copy the Data from GitHub", """Copy the lab data from GitHub into the stage.
+Use role ACCOUNTADMIN, SQL only, safe to rerun.
+
+1. CREATE API INTEGRATION IF NOT EXISTS MEVO_GIT_API
+   - API_PROVIDER = git_https_api
+   - API_ALLOWED_PREFIXES = ('https://github.com/sfc-gh-cwalker/')
+   - ENABLED = TRUE (public repo, no secret needed)
+
+2. CREATE OR REPLACE GIT REPOSITORY MEVO_HOL.BRONZE.LAB_REPO
+   - API_INTEGRATION = MEVO_GIT_API
+   - ORIGIN = 'https://github.com/sfc-gh-cwalker/coco-hol-mevotech.git'
+
+3. COPY FILES INTO @MEVO_HOL.BRONZE.DATA
+   FROM @MEVO_HOL.BRONZE.LAB_REPO/branches/main/workshop_guide/data/
+   PATTERN = '.*[.]csv'
+   Then ALTER STAGE MEVO_HOL.BRONZE.DATA REFRESH.
+
 Show the files on the stage (there should be 12).""")
     render_expected("12 CSV files listed on @MEVO_HOL.BRONZE.DATA. Then run Prompt L1.0c.")
     st.caption("INFER_SCHEMA can't read straight from a Git repository stage, so the files are copied into the internal stage first. If your network blocks GitHub, use Option B.")
@@ -178,15 +238,51 @@ Type your password when asked. The account identifier is the one from Getting St
 
 **3. Ask CoCo to upload**
 """)
-    render_prompt("Prompt L1.0b-cli", "Upload with the Snowflake CLI", """Upload the 12 CSV files in my unzipped mevotech_fill_rate_data folder (find it under my Downloads folder; I'm on <Windows or Mac>) to @MEVO_HOL.BRONZE.DATA using the Snowflake CLI connection mevotech-trial: run PUT with AUTO_COMPRESS = FALSE and OVERWRITE = TRUE through `snow sql -c mevotech-trial`, then ALTER STAGE MEVO_HOL.BRONZE.DATA REFRESH and list the files (there should be 12).""")
+    render_prompt("Prompt L1.0b-cli", "Upload with the Snowflake CLI", """Upload the lab CSVs with the Snowflake CLI.
 
-render_prompt("Prompt L1.0c", "Load Bronze and Silver", """First check that the stage @MEVO_HOL.BRONZE.DATA has the 12 Mevotech CSV files. If it has fewer, stop and tell me which are missing (don't try to upload them). Use role ACCOUNTADMIN and warehouse MEVO_WH. Make every statement safe to rerun: CREATE OR REPLACE for the file format and every Bronze and Silver table, so a rerun reloads cleanly with no duplicate rows. Don't use PUT.
+- Files: the 12 CSVs in my unzipped mevotech_fill_rate_data folder
+  (under my Downloads folder; I'm on <Windows or Mac>)
+- Target: @MEVO_HOL.BRONZE.DATA
+- How: run PUT with AUTO_COMPRESS = FALSE and OVERWRITE = TRUE
+  through `snow sql -c mevotech-trial`
 
-1. Create a CSV file format MEVO_HOL.BRONZE.CSV_FORMAT with PARSE_HEADER = TRUE, FIELD_OPTIONALLY_ENCLOSED_BY = '"' and EMPTY_FIELD_AS_NULL = TRUE. For each file on the stage, create a Bronze table of the same name with INFER_SCHEMA and COPY INTO it (MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE). Do not clean anything in Bronze.
-2. Build Silver in MEVO_HOL.SILVER: DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country and lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN when SHIPPED_QTY is NULL), INVENTORY_WEEKLY, PURCHASE_ORDERS and FORECAST_MONTHLY.
+Then ALTER STAGE MEVO_HOL.BRONZE.DATA REFRESH and list the files (there should be 12).""")
+
+render_prompt("Prompt L1.0c", "Load Bronze and Silver", """Load the Mevotech data into Bronze and Silver.
+
+First: check the stage @MEVO_HOL.BRONZE.DATA has the 12 CSV files.
+If it has fewer, stop and tell me which are missing (don't try to upload them).
+
+Rules:
+- Role ACCOUNTADMIN, warehouse MEVO_WH, no PUT
+- CREATE OR REPLACE for the file format and every table, so a rerun reloads cleanly
+
+1. BRONZE (raw, no cleaning)
+   - File format MEVO_HOL.BRONZE.CSV_FORMAT: PARSE_HEADER = TRUE,
+     FIELD_OPTIONALLY_ENCLOSED_BY = '"', EMPTY_FIELD_AS_NULL = TRUE
+   - For each file: a Bronze table of the same name with INFER_SCHEMA,
+     then COPY INTO it (MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE)
+
+2. SILVER (cleaned) in MEVO_HOL.SILVER
+   - DIM_CUSTOMER: add REGION ('US' or 'Canada')
+   - DIM_SUPPLIER, DIM_WAREHOUSE
+   - DIM_PRODUCT: add supplier name, country and lead time
+   - ORDER_LINES: latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)),
+     ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE,
+     IS_OPEN when SHIPPED_QTY is NULL
+   - INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY
 
 Show row counts per table when done.""")
 render_expected("12 Bronze tables (about 4,460 order lines) and 8 Silver tables, with ORDER_LINES at about 4,420 rows after de-duplication.")
+look("Prompt L1.0d", "What did Silver fix?", """Read-only, don't change anything. Show me what Silver cleaned up:
+
+1. How many duplicate LINE_IDs are in BRONZE.RAW_SALES_ORDER_LINES vs SILVER.ORDER_LINES?
+2. 5 example SKUs from Bronze that were lower-case or padded, next to their cleaned Silver value
+3. Customers by REGION and CHANNEL from SILVER.DIM_CUSTOMER
+4. 5 sample rows from SILVER.ORDER_LINES
+
+One short sentence after each result.""")
+render_expected("40 duplicate line versions removed, about 100 messy SKUs fixed, 14 US and 6 Canada customers.")
 render_explanation("What's in the data", """
 - **ERP (QUANTUM_ERP):** sales orders and lines, product master (40 SKUs across Control Arms, Ball Joints, Tie Rods, Stabilizer Links, Wheel Hub Assemblies, TTX Brake Pads), inventory snapshots, purchase orders, and the planners' Excel demand forecast.
 - **Salesforce:** customer master with contract fill-rate targets and penalty rates.
@@ -203,19 +299,38 @@ render_catch_up(CATCH_UP_0)
 
 # ---------------------------------------------------------------- Step 1
 st.markdown("---")
-render_step(1, "Team setup: AGENTS.md and the standards skill", 12)
+render_step(1, "Team setup: AGENTS.md and the standards skill", 7)
 based_on("skill")
-why("Gurvinder asked for *skills for the BI team*. AGENTS.md holds the facts CoCo should always know about Mevotech. A **skill** is a reusable recipe: write the team's standards once, and every build follows them, whoever runs it.")
+story(
+    "Gurvinder asked for **skills for the BI team**. Without them, every analyst prompts CoCo differently and gets differently named, undocumented objects.",
+    """- **AGENTS.md** is a file in the project folder that CoCo reads in **every** chat: the facts it should always know (database names, the fill-rate formula, \"today\" = last order date).
+- A **skill** is a `SKILL.md` recipe CoCo loads **only when the task matches** (or when you type `$mevotech-bi-standards`): naming rules, comments, saving DDL, a checklist at the end.
+- The skill lives in a small **plugin** folder with a manifest (`plugin.json`), which is how CoCo discovers it.""",
+    """Mevotech's BI standards stop living in someone's head. A new analyst, a contractor or Gurvinder himself gets the **same naming, the same comments and the same saved SQL** on every build. The plugin can be checked into Git or published to the Plugins Catalog so the whole team gets it.""",
+)
 
-render_prompt("Prompt L1.1a", "Create AGENTS.md", """Create (or overwrite) an AGENTS.md file at the root of this folder for the Mevotech BI team. Include:
-- Snowflake database MEVO_HOL with schemas BRONZE (raw), SILVER (cleaned), GOLD (business-ready) and ANALYTICS (semantic view, search, agent); warehouse MEVO_WH
-- Bronze is never cleaned in place; Silver and Gold are tables rebuilt from the layer below
-- Fill rate is always SUM(SHIPPED_QTY)/SUM(ORDERED_QTY) on shipped lines; company target 94%
-- "Today" for reporting is MAX(ORDER_DATE) in the data
-- Save every DDL statement you run to the sql/ folder, one file per object
+render_prompt("Prompt L1.1a", "Create AGENTS.md", """Create (or overwrite) AGENTS.md at the root of this folder for the Mevotech BI team.
+
+Include:
+- Database MEVO_HOL, warehouse MEVO_WH
+- Schemas: BRONZE (raw), SILVER (cleaned), GOLD (business-ready),
+  ANALYTICS (semantic view, search, agent)
+- Bronze is never cleaned in place; Silver and Gold are rebuilt from the layer below
+- Fill rate = SUM(SHIPPED_QTY) / SUM(ORDERED_QTY) on shipped lines; target 94%
+- "Today" for reporting = MAX(ORDER_DATE) in the data
+- Save every DDL statement you run to sql/, one file per object
+
 Keep it short.""")
 
-render_prompt("Prompt L1.1b", "Create the mevotech-bi-standards Skill", f"""Create (or overwrite) a skill at {PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md with YAML frontmatter (name: mevotech-bi-standards, and a one-sentence description telling CoCo to use it whenever we build or change a Snowflake database, schema, warehouse, table, view, semantic view or agent for Mevotech BI).
+render_prompt("Prompt L1.1b", "Create the mevotech-bi-standards Skill", f"""Create (or overwrite) a skill at:
+{PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md
+
+YAML frontmatter:
+- name: mevotech-bi-standards
+- description (one sentence): use it whenever we build or change a Snowflake
+  database, schema, warehouse, table, view, semantic view or agent for Mevotech BI
+
+Body:
 
 # Conventions
 1. Naming: UPPER_SNAKE_CASE; DIM_<entity>, FACT_<process>, aggregates <ENTITY>_<GRAIN>_<SUBJECT> (e.g. CUSTOMER_MONTHLY_FILL); booleans start IS_ or HAS_; quantities end _QTY, money ends _VALUE, _REVENUE or _COST.
@@ -230,9 +345,13 @@ render_prompt("Prompt L1.1b", "Create the mevotech-bi-standards Skill", f"""Crea
 
 Keep it concise: no examples, no error handling.
 
-CoCo only discovers skills inside a plugin that has a manifest, so also create (or overwrite) {PLUGIN_DIR}/.cortex-plugin/plugin.json with: name "mevotech-bi", version "1.0.0", description "Mevotech BI standards", skills ["skills"].
+Also create (or overwrite) the plugin manifest, because CoCo only discovers skills in a plugin:
+{PLUGIN_DIR}/.cortex-plugin/plugin.json
+- name "mevotech-bi", version "1.0.0"
+- description "Mevotech BI standards"
+- skills ["skills"]
 
-Don't use the cortex CLI or a terminal; write the files directly.""")
+Write the files directly; don't use the cortex CLI or a terminal.""")
 render_expected("AGENTS.md at the folder root, plus `.cortex/plugins/mevotech-bi/` containing `.cortex-plugin/plugin.json` and `skills/mevotech-bi-standards/SKILL.md`.")
 with st.container(border=True):
     st.markdown("""**:material/visibility: Check the skill shows up (1 min)**
@@ -240,6 +359,12 @@ with st.container(border=True):
 2. Open the **Skills** tab: **mevotech-bi-standards** is listed. Or type **$** in the chat and it appears in the list.
 3. Not there? Click the **refresh (↻)** button in Plugins. Check you clicked **Trust** when you opened the folder: project plugins stay off in untrusted folders. Also check the manifest is at `.cortex/plugins/mevotech-bi/.cortex-plugin/plugin.json` (note the dot folders).""")
     st.caption("Docs: [Plugins in CoCo Desktop](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/plugins) · [Skills in CoCo Desktop](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/skills)")
+look("Prompt L1.1c", "Show me the files", """Read-only. Show me:
+1. The folder tree of this project (including the .cortex folder)
+2. The full contents of AGENTS.md
+3. The full contents of the mevotech-bi-standards SKILL.md
+
+Then explain in 3 bullets when you will load the skill automatically.""")
 render_catch_up(CATCH_UP_1)
 render_explanation("AGENTS.md vs a skill", """
 | | AGENTS.md | Skill |
@@ -253,69 +378,207 @@ The quickstart also shows the built-in **skill-development** skill, which interv
 
 # ---------------------------------------------------------------- Step 2
 st.markdown("---")
-render_step(2, "Package it as a plugin with a safety hook", 8)
+render_step(2, "Package it as a plugin with a safety hook", 5)
 based_on("skill")
-why("Step 1 already made a small plugin (a manifest plus the skill). A **plugin** bundles skills, hooks and agents into one versioned package the whole team installs, and you can publish it to the Plugins Catalog for everyone.")
-why("Now add the second piece. The **hook** is a guard-rail that runs before every tool call. Here it blocks DROP DATABASE and DROP SCHEMA, whatever the prompt says.")
+story(
+    "Skills tell CoCo what to do. **Hooks** stop it doing things it must never do, whatever anyone types. This is how BI keeps control when more people use CoCo.",
+    """- A **PreToolUse hook** is a small script that runs **before every tool call** (every SQL statement, file edit or shell command). It reads the call as JSON.
+- If it finds `DROP DATABASE` or `DROP SCHEMA`, it exits with code 2 and CoCo blocks the call and shows the message. Otherwise it exits 0 and the call goes ahead.
+- The hook ships inside the same **mevotech-bi** plugin as the skill, so installing the plugin installs the guard-rail.""",
+    """An analyst can't wipe the Gold layer that Finance and CoWork depend on by accident, and the rule doesn't rely on people remembering it. Hooks can also enforce things like *no ACCOUNTADMIN in production* or *always use the BI warehouse*.""",
+)
 
-render_prompt("Prompt L1.2", "Add the Safety Hook to the Plugin", f"""Add a safety hook to the mevotech-bi plugin. Write the files directly (overwrite them if they exist); don't use the cortex CLI or a terminal.
+render_prompt("Prompt L1.2", "Add the Safety Hook to the Plugin", f"""Add a safety hook to the mevotech-bi plugin.
+Write the files directly (overwrite if they exist); don't use the cortex CLI or a terminal.
+Hook format: https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/hooks
 
-1. Update {PLUGIN_DIR}/.cortex-plugin/plugin.json (create it if missing): name "mevotech-bi", description "Mevotech BI standards: a build skill and a drop-protection hook", version "1.1.0", author me, skills ["skills"], and point hooks at the hooks config below.
-2. A PreToolUse hook. Check the CoCo Desktop hooks docs (https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/hooks) for the format. Create {PLUGIN_DIR}/hooks/block-drops.sh that reads the hook JSON from stdin and, if the text contains DROP DATABASE or DROP SCHEMA (any case), writes "Dropping databases or schemas is not allowed from CoCo. Ask a Snowflake admin." to stderr and exits 2. Otherwise exit 0. Create {PLUGIN_DIR}/hooks/hooks.json that runs it on PreToolUse with matcher ".*".
+1. Update {PLUGIN_DIR}/.cortex-plugin/plugin.json (create if missing)
+   - name "mevotech-bi", version "1.1.0", author me
+   - description "Mevotech BI standards: a build skill and a drop-protection hook"
+   - skills ["skills"], and point hooks at the hooks config below
 
-Then tell me to check the plugin is on in Agent Settings, Plugins, and to click refresh there.""")
+2. {PLUGIN_DIR}/hooks/block-drops.sh
+   - reads the hook JSON from stdin
+   - if it contains DROP DATABASE or DROP SCHEMA (any case): write
+     "Dropping databases or schemas is not allowed from CoCo. Ask a Snowflake admin."
+     to stderr and exit 2
+   - otherwise exit 0
+   (On Windows, also make it work from PowerShell, or write a .ps1 version.)
+
+3. {PLUGIN_DIR}/hooks/hooks.json: run it on PreToolUse with matcher ".*"
+
+Then tell me to check the plugin is on in Agent Settings > Plugins, and click refresh.""")
 render_expected("After you switch the plugin on, asking CoCo to *drop schema MEVO_HOL.GOLD* is blocked with the hook's message.")
 render_whats_happening("Prove the hook works: ask CoCo **Drop schema MEVO_HOL.BRONZE**. It should refuse with the hook's message. Nothing is dropped. (Only do this after the plugin is switched on.)")
 render_catch_up(CATCH_UP_2)
 
 # ---------------------------------------------------------------- Step 3
 st.markdown("---")
-render_step(3, "Build the Gold fill-rate tables with the skill", 10)
+render_step(3, "Build the Gold fill-rate tables with the skill", 9)
 based_on("ingest")
-why("This is where the skill earns its keep. The prompt only describes the business logic: the skill adds the naming, comments and saved DDL. **Gold** is what the semantic view, agent, notebook and dashboards all read.")
+story(
+    "This is where the skill earns its keep. The prompt only describes the **business logic**; the skill adds the naming, the comments, the saved DDL and the checklist. **Gold** is what the semantic view, agent, notebook, forecast and dashboard all read.",
+    """Three Gold tables, each answering one business question:
 
-render_prompt("Prompt L1.3", "Build the Gold Layer (Fill-Rate Marts)", """$mevotech-bi-standards Build the Gold layer in MEVO_HOL.GOLD from MEVO_HOL.SILVER with CREATE OR REPLACE TABLE (safe to rerun). Use the latest ORDER_DATE in the data as "today".
+| Table | Grain | Answers |
+|---|---|---|
+| **FACT_ORDER_LINE_FILL** | One row per shipped order line | What did we ship vs order, and what did shorts cost us? |
+| **CUSTOMER_MONTHLY_FILL** | Customer × month | Which contracted customers are below their target, and what penalty do we owe? |
+| **SKU_STOCK_RISK** | SKU, latest snapshot | Which SKUs will run out next, and when does supply arrive? |
 
-1. FACT_ORDER_LINE_FILL: one row per shipped order line (IS_OPEN = FALSE) joined to DIM_PRODUCT for UNIT_COST. Columns: LINE_ID, ORDER_ID, ORDER_DATE, ORDER_MONTH, CUSTOMER_ID, SKU, WAREHOUSE_ID, ORDER_TYPE, ORDERED_QTY, SHIPPED_QTY, SHORT_QTY, LINE_FILL_RATE, UNIT_PRICE, UNIT_COST, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN (shipped x (price - cost)), IS_SAME_DAY_SHIP, IS_FULL_SHIP, SHORT_SHIP_REASON.
-2. CUSTOMER_MONTHLY_FILL: per CUSTOMER_ID and ORDER_MONTH: TOTAL_ORDERED_QTY, TOTAL_SHIPPED_QTY, TOTAL_SHIPPED_VALUE, FILL_RATE, CONTRACT_FILL_RATE_TARGET, IS_CONTRACTED, PENALTY_RATE_PCT, IS_BELOW_TARGET, UNITS_BELOW_TARGET = GREATEST(0, CEIL(target x ordered) - shipped), and PENALTY_EXPOSURE = TOTAL_SHIPPED_VALUE x PENALTY_RATE_PCT when contracted AND below target, else 0.
-3. SKU_STOCK_RISK: per SKU from the latest INVENTORY_WEEKLY snapshot: AVAILABLE_QTY, AVG_WEEKLY_DEMAND (last 8 weeks of orders / 8), WEEKS_OF_COVER, OPEN_PO_QTY and NEXT_PROMISED_DATE from open POs, FILL_RATE_LAST_8_WEEKS, supplier name and country, and RISK_TIER: HIGH if cover < 2 weeks or recent fill < 85%, MEDIUM if < 4 weeks or < 92%, else LOW.
+**Medallion in one sentence:** Bronze is *what arrived*, Silver is *what's true*, Gold is *what the business asks about*. Keeping them separate means you can always rebuild and audit a number.""",
+    """For the first time, fill rate, penalty exposure and stock risk are defined **once**, in SQL the BI team owns. The 94% target, each contract's own target and its penalty rate are applied the same way for every customer, every month. That's what Finance needs to trust a penalty number, and what Supply Chain needs to prioritise expedites.""",
+)
 
-Then show network fill rate by month for 2026 and the 5 customers furthest below target in the latest full month.""")
+render_prompt("Prompt L1.3", "Build the Gold Layer (Fill-Rate Marts)", """$mevotech-bi-standards Build the Gold layer in MEVO_HOL.GOLD from MEVO_HOL.SILVER.
+
+Rules:
+- CREATE OR REPLACE TABLE (safe to rerun)
+- "Today" = the latest ORDER_DATE in the data
+
+1. FACT_ORDER_LINE_FILL
+   - One row per shipped order line (IS_OPEN = FALSE), joined to DIM_PRODUCT for UNIT_COST
+   - Columns: LINE_ID, ORDER_ID, ORDER_DATE, ORDER_MONTH, CUSTOMER_ID, SKU,
+     WAREHOUSE_ID, ORDER_TYPE, ORDERED_QTY, SHIPPED_QTY, SHORT_QTY, LINE_FILL_RATE,
+     UNIT_PRICE, UNIT_COST, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE,
+     GROSS_MARGIN = shipped x (price - cost),
+     IS_SAME_DAY_SHIP, IS_FULL_SHIP, SHORT_SHIP_REASON
+
+2. CUSTOMER_MONTHLY_FILL (per CUSTOMER_ID and ORDER_MONTH)
+   - TOTAL_ORDERED_QTY, TOTAL_SHIPPED_QTY, TOTAL_SHIPPED_VALUE, FILL_RATE
+   - CONTRACT_FILL_RATE_TARGET, IS_CONTRACTED, PENALTY_RATE_PCT, IS_BELOW_TARGET
+   - UNITS_BELOW_TARGET = GREATEST(0, CEIL(target x ordered) - shipped)
+   - PENALTY_EXPOSURE = TOTAL_SHIPPED_VALUE x PENALTY_RATE_PCT
+     when contracted AND below target, else 0
+
+3. SKU_STOCK_RISK (per SKU, latest INVENTORY_WEEKLY snapshot)
+   - AVAILABLE_QTY, AVG_WEEKLY_DEMAND (last 8 weeks of orders / 8), WEEKS_OF_COVER
+   - OPEN_PO_QTY and NEXT_PROMISED_DATE from open POs
+   - FILL_RATE_LAST_8_WEEKS, supplier name and country
+   - RISK_TIER: HIGH if cover < 2 weeks or recent fill < 85%;
+     MEDIUM if < 4 weeks or < 92%; else LOW
+
+Then show:
+- network fill rate by month for 2026, as a line chart with the 94% target
+- the 5 customers furthest below target in the latest full month""")
 st.warning(":material/replay: **Rerunning this step after Step 8?** CREATE OR REPLACE rebuilds the Gold tables without their masking and row access policies. Rerun Prompt L1.7 (Step 8) afterwards to put them back.")
-render_expected("3 Gold tables with COMMENTs on every column, DDL saved under sql/, and fill rate sliding below 94% from August 2026.")
+render_expected("3 Gold tables with COMMENTs on every column, DDL saved under sql/, and a fill-rate chart like the one below: a spring dip, a recovery over the summer, then a slide below 94% from August to 89.3% in November.")
+st.image("static/fill_rate_by_month_2026.png", caption="Network fill rate by month, 2026 (target 94%). Keystone Fleet Parts, Heartland and Lone Star are furthest below target in November.")
+look("Prompt L1.3b", "Explore the Gold tables", """Read-only, don't change anything.
+
+1. Show 5 rows from each Gold table and the COMMENT on each table
+2. Which 3 SHORT_SHIP_REASONs cost the most SHORT_VALUE in the last 3 months?
+3. List the HIGH risk SKUs in SKU_STOCK_RISK with weeks of cover, next promised date and supplier
+4. Total PENALTY_EXPOSURE by month for 2026
+5. List the files you saved in sql/ and show the skill checklist result
+
+One sentence on what each result means for Mevotech.""")
+render_expected("Stockouts and quality holds are the top short-ship reasons, 13 SKUs are HIGH risk (mostly Wheel Hub Assemblies), and penalty exposure climbs from September.")
 render_catch_up(CATCH_UP_3)
-render_explanation("Medallion in one sentence", "Bronze is *what arrived*, Silver is *what's true*, Gold is *what the business asks about*. The names don't matter; keeping raw, clean and business-ready data separate does, so you can always rebuild and audit.")
 
 # ---------------------------------------------------------------- Step 4
 st.markdown("---")
-render_step(4, "Create and test the semantic view", 18)
+render_step(4, "Create and test the semantic view", 13)
 based_on("sv", "agents")
-why("Gurvinder asked for *semantic views in more depth*. A semantic view defines fill rate, penalty exposure, MTD and YTD **once**, in business language, so the agent, CoWork, dashboards and BI tools all give the same answer. Synonyms, instructions and verified queries are what make it accurate.")
+story(
+    "Gurvinder asked for **semantic views in more depth**. Tables hold the data, but not its meaning: nothing in a table says fill rate is a ratio of sums, that *service level* means fill rate, or that MTD starts from the last order date. A semantic view captures that **once**, and every AI and BI tool uses it.",
+    """A semantic view is a schema object (`CREATE SEMANTIC VIEW`) with four parts:
 
-render_prompt("Prompt L1.4a", "Create the Semantic View", """/semantic_studio In MEVO_HOL.ANALYTICS, create (CREATE OR REPLACE) a semantic view called MEVO_FILL_RATE_SV for use with Cortex Analyst. It should cover these tables: MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL, MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL, MEVO_HOL.SILVER.DIM_CUSTOMER, MEVO_HOL.SILVER.DIM_PRODUCT, MEVO_HOL.SILVER.DIM_WAREHOUSE.
+| Part | What it does | Mevotech example |
+|---|---|---|
+| **Tables and relationships** | Which tables join, and how (fact to dimension, many-to-one) | FACT_ORDER_LINE_FILL.CUSTOMER_ID → DIM_CUSTOMER |
+| **Facts and dimensions** | The columns people can use, with business names | SHIPPED_QTY, PRODUCT_LINE, REGION |
+| **Metrics** | Calculations, defined once | FILL_RATE = SUM(SHIPPED) / SUM(ORDERED) |
+| **Synonyms, instructions, verified queries** | How people actually talk, and approved answers | \"service level\" = fill rate; \"today\" = MAX(ORDER_DATE) |
 
-Include:
-- Relationships (do NOT specify join_type; left_table = fact/many side, right_table = dimension; primary keys DIM_CUSTOMER.CUSTOMER_ID, DIM_PRODUCT.SKU, DIM_WAREHOUSE.WAREHOUSE_ID): FACT_ORDER_LINE_FILL.CUSTOMER_ID -> DIM_CUSTOMER, FACT_ORDER_LINE_FILL.SKU -> DIM_PRODUCT, FACT_ORDER_LINE_FILL.WAREHOUSE_ID -> DIM_WAREHOUSE, CUSTOMER_MONTHLY_FILL.CUSTOMER_ID -> DIM_CUSTOMER
-- Facts: ORDERED_QTY, SHIPPED_QTY, SHORT_QTY, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN, UNIT_PRICE, UNIT_COST, PENALTY_EXPOSURE, UNITS_BELOW_TARGET
-- Dimensions: ORDER_DATE, ORDER_MONTH, ORDER_TYPE, SHORT_SHIP_REASON, IS_SAME_DAY_SHIP, CUSTOMER_NAME, CHANNEL, COUNTRY, REGION, IS_CONTRACTED, ACCOUNT_MANAGER, PRODUCT_LINE, BRAND, VEHICLE_SEGMENT, SUPPLIER_NAME, SUPPLIER_COUNTRY, WAREHOUSE_NAME
-- Synonyms (fill rate: "fill %", "order fill", "service level"; short-shipped units: "shorts", "backorders"; shipped revenue: "sales", "net sales"; customer: "account", "distributor"; product line: "category")
-- Metrics: FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY); SHORT_SHIPPED_UNITS; TOTAL_SALES = SUM(SHIPPED_REVENUE); GROSS_MARGIN_PCT; SAME_DAY_SHIP_RATE; LOST_SALES_VALUE = SUM(SHORT_VALUE); ORDER_COUNT; TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE) from CUSTOMER_MONTHLY_FILL; CUSTOMERS_BELOW_TARGET
-- An AI_SQL_GENERATION instruction: Mevotech is a build-to-stock aftermarket parts manufacturer. Fill rate = units shipped / units ordered, target 94%; contracted customers have their own CONTRACT_FILL_RATE_TARGET. Always compute fill rate as a ratio of sums. "Today" is MAX(ORDER_DATE), so MTD and YTD are relative to it, not CURRENT_DATE. Penalty exposure only applies to contracted customers. Format fill rate as a percentage with one decimal.
+**Cortex Analyst** turns a question into SQL **against the semantic view**, not the raw tables, so it can only use the definitions BI approved.""",
+    """*What's our fill rate MTD?* now has **one answer**, whether it's asked in CoWork, the agent, a Snowflake dashboard or Power BI. When Finance changes how penalty exposure is calculated, BI changes one metric and every tool follows. No more three versions of the fill-rate number in three decks.""",
+)
+
+render_prompt("Prompt L1.4a", "Create the Semantic View", """/semantic_studio Create (CREATE OR REPLACE) a semantic view
+MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV for use with Cortex Analyst.
+
+TABLES
+- MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL
+- MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL
+- MEVO_HOL.SILVER.DIM_CUSTOMER   (primary key CUSTOMER_ID)
+- MEVO_HOL.SILVER.DIM_PRODUCT    (primary key SKU)
+- MEVO_HOL.SILVER.DIM_WAREHOUSE  (primary key WAREHOUSE_ID)
+
+RELATIONSHIPS (no join_type; left = fact / many side, right = dimension)
+- FACT_ORDER_LINE_FILL.CUSTOMER_ID  -> DIM_CUSTOMER
+- FACT_ORDER_LINE_FILL.SKU          -> DIM_PRODUCT
+- FACT_ORDER_LINE_FILL.WAREHOUSE_ID -> DIM_WAREHOUSE
+- CUSTOMER_MONTHLY_FILL.CUSTOMER_ID -> DIM_CUSTOMER
+
+FACTS
+ORDERED_QTY, SHIPPED_QTY, SHORT_QTY, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE,
+GROSS_MARGIN, UNIT_PRICE, UNIT_COST, PENALTY_EXPOSURE, UNITS_BELOW_TARGET
+
+DIMENSIONS
+ORDER_DATE, ORDER_MONTH, ORDER_TYPE, SHORT_SHIP_REASON, IS_SAME_DAY_SHIP,
+CUSTOMER_NAME, CHANNEL, COUNTRY, REGION, IS_CONTRACTED, ACCOUNT_MANAGER,
+PRODUCT_LINE, BRAND, VEHICLE_SEGMENT, SUPPLIER_NAME, SUPPLIER_COUNTRY, WAREHOUSE_NAME
+
+METRICS
+- FILL_RATE = SUM(SHIPPED_QTY) / SUM(ORDERED_QTY)
+- SHORT_SHIPPED_UNITS, TOTAL_SALES = SUM(SHIPPED_REVENUE), GROSS_MARGIN_PCT
+- SAME_DAY_SHIP_RATE, LOST_SALES_VALUE = SUM(SHORT_VALUE), ORDER_COUNT
+- TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE) from CUSTOMER_MONTHLY_FILL
+- CUSTOMERS_BELOW_TARGET
+
+SYNONYMS
+- fill rate: "fill %", "order fill", "service level"
+- short-shipped units: "shorts", "backorders"
+- shipped revenue: "sales", "net sales"
+- customer: "account", "distributor";  product line: "category"
+
+AI_SQL_GENERATION INSTRUCTION
+Mevotech is a build-to-stock aftermarket parts manufacturer. Fill rate = units shipped /
+units ordered, target 94%; contracted customers have their own CONTRACT_FILL_RATE_TARGET.
+Always compute fill rate as a ratio of sums. "Today" is MAX(ORDER_DATE), so MTD and YTD
+are relative to it, not CURRENT_DATE. Penalty exposure only applies to contracted
+customers. Format fill rate as a percentage with one decimal.
 
 Execute the SQL and confirm with DESCRIBE SEMANTIC VIEW.""")
+look("Prompt L1.4a-view", "What's inside the semantic view?", """Read-only. Describe MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV as a table:
+logical tables, relationships, metrics (with their expressions) and synonyms.
 
-render_prompt("Prompt L1.4b", "Test with Business Questions", """Ask Cortex Analyst these questions using MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV:
+Then run this directly with SEMANTIC_VIEW():
+FILL_RATE and TOTAL_SALES by PRODUCT_LINE, highest sales first.""")
+render_expected("Wheel Hub Assemblies and Control Arms are the biggest lines (about $27M and $26M). Wheel Hub has the lowest fill rate, about 92.6%.")
+
+render_prompt("Prompt L1.4b", "Test with Business Questions", """Ask Cortex Analyst these questions using MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV.
+For each one, show the generated SQL and the result.
 
 1. What is our fill rate month to date versus the 94% target?
-2. Which contracted customers are below their contract target this month, and what is our total penalty exposure?
-3. What are the top 5 SKUs by short-shipped units in the last 3 months, and which supplier makes each one?
-4. Show total sales and fill rate by product line for 2026 year to date, compared to the same period in 2025.
-5. Who are our top 10 customers by sales month to date and year to date?
+2. Which contracted customers are below their contract target this month,
+   and what is our total penalty exposure?
+3. What are the top 5 SKUs by short-shipped units in the last 3 months,
+   and which supplier makes each one?
+4. Show total sales and fill rate by product line for 2026 year to date,
+   compared to the same period in 2025.
+5. Who are our top 10 customers by sales month to date and year to date?""")
 
-Show the generated SQL and results for each.""")
+render_prompt("Prompt L1.4c", "Add Verified Queries", """Expand MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV.
 
-render_prompt("Prompt L1.4c", "Add Verified Queries", """Expand MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV with 3 verified queries (questions with their exact SQL) for: "fill rate MTD vs target", "contracted customers below target this month with penalty exposure", and "top short-shipped SKUs by supplier last 3 months". Also add a custom instruction: when a user asks "why" fill rate is low, break it down by SHORT_SHIP_REASON and PRODUCT_LINE. Execute and DESCRIBE it.""")
-render_expected("Analyst answers all four questions with the right SQL: fill rate is a ratio of sums, MTD is anchored to December 15, 2026, and Keystone Fleet Parts is below its 95% target.")
+1. Add 3 verified queries (a question plus its exact SQL):
+   - "fill rate MTD vs target"
+   - "contracted customers below target this month with penalty exposure"
+   - "top short-shipped SKUs by supplier last 3 months"
+
+2. Add a custom instruction: when a user asks "why" fill rate is low,
+   break it down by SHORT_SHIP_REASON and PRODUCT_LINE.
+
+Execute and DESCRIBE it.""")
+render_expected("Analyst answers all five questions with the right SQL: fill rate is a ratio of sums, MTD is anchored to December 15, 2026, and Keystone Fleet Parts is below its 95% target.")
+look("Prompt L1.4d", "Try to break it", """Ask Cortex Analyst on MEVO_FILL_RATE_SV, and show the SQL for each:
+
+1. "What's our service level for TTX this year?"  (synonyms: service level, TTX brand)
+2. "Why was fill rate low in November?"  (should use the new "why" instruction)
+3. "What's the weather in Toronto?"  (should say it can't answer from this data)
+
+Tell me which parts of the semantic view made each answer right or wrong.""")
 render_explanation("Semantic views in more depth (what the team asked for)", """
 **The four parts that drive accuracy**
 
@@ -334,39 +597,95 @@ render_catch_up(CATCH_UP_4)
 
 # ---------------------------------------------------------------- Step 5
 st.markdown("---")
-render_step(5, "Search over contracts and case notes", 8)
+render_step(5, "Search over contracts and case notes", 6)
 based_on("supply", "rag")
-why("Numbers tell you *what* happened. The *why*, like a shipment held at port or a contract penalty clause, lives in documents. Cortex Search indexes them so the agent can quote them.")
+story(
+    "Numbers tell you **what** happened. The **why** lives in documents: the contract clause that sets a 95% target, the case note saying a shipment was held at port, the supplier report promising stock next week. Analyst can't read those. Search can.",
+    """- We combine three document tables (20 contracts, 40 short-ship case notes, 25 supplier delay reports) into one **knowledge base** table.
+- **Cortex Search** indexes it with **hybrid search**: semantic vectors (meaning) plus keywords (exact SKUs and order numbers), then re-ranks the results.
+- **Attributes** like DOC_TYPE and CUSTOMER_ID let you filter, for example *contracts for Keystone only*. The index refreshes itself on TARGET_LAG, so new case notes appear automatically.""",
+    """A customer service rep or account manager can ask *what did we promise Keystone?* and get the actual clause, instead of digging through SharePoint and email. In Step 6 the agent uses this to explain **why** a customer is short, next to the numbers.""",
+)
 
 render_prompt("Prompt L1.5", "Create the Cortex Search Service", """In MEVO_HOL.ANALYTICS:
 
-1. CREATE OR REPLACE a table MEVO_KNOWLEDGE_BASE (DOC_ID, DOC_TYPE, CONTENT, METADATA_CATEGORY, METADATA_PRIORITY, CUSTOMER_ID, DOC_DATE) that combines BRONZE.CUSTOMER_CONTRACTS (DOC_TYPE 'CONTRACT'), BRONZE.SHORT_SHIP_CASE_NOTES (DOC_TYPE 'CASE_NOTE', CONTENT = 'SKU ' || SKU || ' order ' || ORDER_ID || ': ' || CASE_NOTE) and BRONZE.SUPPLIER_DELAY_REPORTS (DOC_TYPE 'SUPPLIER_REPORT', CONTENT = REPORT_TEXT).
-2. CREATE OR REPLACE CORTEX SEARCH SERVICE MEVO_KNOWLEDGE_SEARCH ON content ATTRIBUTES metadata_category, metadata_priority, doc_type, customer_id WAREHOUSE = MEVO_WH TARGET_LAG = '1 hour' EMBEDDING_MODEL = 'snowflake-arctic-embed-l-v2.0' over that table.
-3. Test it with SEARCH_PREVIEW: "hub assembly shipment held at port supplier delay", and "fill rate penalty credit below target" filtered to doc_type = 'CONTRACT'. Show the top 3 results for each.""")
-render_expected("85 documents indexed. The first search returns Pune Precision Bearings delay reports; the second returns contract penalty clauses.")
+1. CREATE OR REPLACE TABLE MEVO_KNOWLEDGE_BASE
+   Columns: DOC_ID, DOC_TYPE, CONTENT, METADATA_CATEGORY, METADATA_PRIORITY,
+   CUSTOMER_ID, DOC_DATE. Union of:
+   - BRONZE.CUSTOMER_CONTRACTS      -> DOC_TYPE 'CONTRACT'
+   - BRONZE.SHORT_SHIP_CASE_NOTES   -> DOC_TYPE 'CASE_NOTE',
+     CONTENT = 'SKU ' || SKU || ' order ' || ORDER_ID || ': ' || CASE_NOTE
+   - BRONZE.SUPPLIER_DELAY_REPORTS  -> DOC_TYPE 'SUPPLIER_REPORT', CONTENT = REPORT_TEXT
+
+2. CREATE OR REPLACE CORTEX SEARCH SERVICE MEVO_KNOWLEDGE_SEARCH
+   - ON content
+   - ATTRIBUTES metadata_category, metadata_priority, doc_type, customer_id
+   - WAREHOUSE = MEVO_WH, TARGET_LAG = '1 hour'
+   - EMBEDDING_MODEL = 'snowflake-arctic-embed-l-v2.0'
+
+3. Test with SEARCH_PREVIEW, top 3 results each:
+   - "hub assembly shipment held at port supplier delay"
+   - "fill rate penalty credit below target", filtered to doc_type = 'CONTRACT'""")
+render_expected("85 documents indexed. The first search returns Pune Precision Bearings delay reports and hub-assembly case notes; the second returns contract penalty clauses.")
+look("Prompt L1.5b", "Read the documents", """Read-only.
+
+1. Count MEVO_KNOWLEDGE_BASE by DOC_TYPE
+2. Search MEVO_KNOWLEDGE_SEARCH for "allocation policy who gets stock first when we are short"
+   and show the full text of the top result
+3. Search for anything about customer Keystone Fleet Parts (filter on its CUSTOMER_ID)
+   and summarise what we've promised them in 3 bullets""")
 render_whats_happening("Indexing takes a minute or two. Use the time to explain hybrid search: keyword plus semantic matching, with filters on attributes like customer and document type.")
 render_catch_up(CATCH_UP_5)
 
 # ---------------------------------------------------------------- Step 6
 st.markdown("---")
-render_step(6, "Build and test the agent", 10)
+render_step(6, "Build and test the agent", 7)
 based_on("agents")
-why("One assistant for *what happened*, *why* and *what can we do*. The agent decides which tool to use: the semantic view for numbers and search for documents. Build it once, and CoWork, Teams and other clients all call the same governed object.")
+story(
+    "Business users don't want to choose between *the numbers tool* and *the documents tool*. They want one assistant that answers **what happened, why, and what can we do**.",
+    """- A **Cortex Agent** is a Snowflake object (`CREATE AGENT`) with an orchestration model, instructions and **tools**.
+- For each question the agent **plans**: numbers go to **Cortex Analyst** on the semantic view, documents go to **Cortex Search**, and results can be charted. It can call several tools in a row and combine the answers.
+- The **instructions** encode Mevotech's rules: always compare to the 94% target, check reasons and documents for *why* questions, lead with the answer.""",
+    """The BI team builds the assistant **once**, as a governed object. CoWork, Teams, Slack or a custom app all call the same agent, with the same definitions and the same permissions. Gurvinder's team stays in control of what it can see and say.""",
+)
 
-render_prompt("Prompt L1.6a", "Create the Cortex Agent", """In MEVO_HOL.ANALYTICS, create (CREATE OR REPLACE) a Cortex Agent called MEVO_FILL_RATE_AGENT with display name "Mevotech Fill Rate Assistant" and orchestration model auto. Tools: Cortex Analyst on MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV (fill rate, sales, short-shipped units, penalty exposure, MTD/YTD), Cortex Search on MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_SEARCH (id_column DOC_ID, title_column DOC_TYPE; contract terms, allocation policy, case notes, supplier delay reports), and data_to_chart.
+render_prompt("Prompt L1.6a", "Create the Cortex Agent", """Create (CREATE OR REPLACE) a Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT.
+- Display name: "Mevotech Fill Rate Assistant"
+- Orchestration model: auto
 
-Instructions: Mevotech is a build-to-stock aftermarket steering, suspension and driveline parts manufacturer (brands TTX, Supreme, Original Grade). Fill rate target is 94%; contracted customers have their own target and penalty rate. Always state fill rate vs target. When explaining a low fill rate, check both the numbers (by reason, product line, supplier) and the documents. Lead with the answer in one sentence, then supporting numbers. Flag red items clearly. Include 4 sample questions spanning both tools.
+TOOLS
+1. Cortex Analyst on MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV
+   (fill rate, sales, short-shipped units, penalty exposure, MTD/YTD)
+2. Cortex Search on MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_SEARCH
+   (id_column DOC_ID, title_column DOC_TYPE; contract terms, allocation policy,
+   case notes, supplier delay reports)
+3. data_to_chart
 
-Execute and show confirmation.""")
+INSTRUCTIONS
+- Mevotech is a build-to-stock aftermarket steering, suspension and driveline parts
+  manufacturer (brands TTX, Supreme, Original Grade)
+- Fill rate target is 94%; contracted customers have their own target and penalty rate
+- Always state fill rate vs target
+- When explaining a low fill rate, check both the numbers (by reason, product line,
+  supplier) and the documents
+- Lead with the answer in one sentence, then supporting numbers; flag red items clearly
 
-render_prompt("Prompt L1.6b", "Test the Agent", """Test MEVO_FILL_RATE_AGENT in MEVO_HOL.ANALYTICS:
+Include 4 sample questions spanning both tools. Execute and show confirmation.""")
+
+render_prompt("Prompt L1.6b", "Test the Agent", """Test MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT with these questions.
+For each, show the answer and which tools the agent used.
 
 1. "What is our fill rate month to date, and which 3 customers are furthest below their target?"
-2. "Why is Keystone Fleet Parts below target, and what does their contract say happens if this continues?"
-3. "Which SKUs are at high stock risk, and what have the suppliers told us about when stock will arrive?"
+2. "Why is Keystone Fleet Parts below target, and what does their contract say happens
+   if this continues?"
+3. "Which SKUs are at high stock risk, and what have the suppliers told us about when
+   stock will arrive?\"""")
+render_expected("Question 1 uses Analyst only. Questions 2 and 3 use both tools: Keystone has been 82 to 86% for four months, mostly stockouts on Wheel Hub Assemblies, and the contract's 4% penalty credit applies.")
+look("Prompt L1.6c", "Look inside the agent", """Read-only. DESCRIBE AGENT MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT and show me,
+as a short table: its tools, the resource each tool uses, its instructions and sample questions.
 
-Show the responses and which tools the agent used for each.""")
-render_expected("Question 1 uses Analyst only. Questions 2 and 3 use both tools: Keystone is short on Wheel Hub Assemblies from Pune Precision Bearings, and the contract's penalty credit applies.")
+Then ask it one follow-up: "Draft a 3-line email to Keystone's account manager
+explaining the shortfall and what we're doing about it.\"""")
 render_catch_up(CATCH_UP_6)
 render_explanation("How agent evaluations work (from the quickstart)", "The quickstart also runs **agent evaluations**: a set of questions with expected answers, scored for correctness. That's how you'd prove the agent is ready before giving it to Finance. Add it as a stretch goal or a follow-up session.")
 
@@ -374,7 +693,13 @@ render_explanation("How agent evaluations work (from the quickstart)", "The quic
 st.markdown("---")
 render_step(7, "Ask CoWork about your data", 8)
 based_on("agents", "supply")
-why("This is Gurvinder's #1 ask: **CoWork for Finance and Supply Chain**. CoWork is the business-user front end. It uses the agent you just built, and that agent uses the **semantic view (Cortex Analyst)** for numbers and **Cortex Search** for contracts, case notes and supplier reports. No SQL, no new dashboard, and BI still owns the definitions.")
+story(
+    "This is Gurvinder's **#1 ask: CoWork for Finance and Supply Chain**. Everything so far was built by BI in CoCo. This is what the business actually sees.",
+    """- **CoWork** is Snowflake's chat front end for business users, in Snowsight or at ai.snowflake.com (and on mobile).
+- It lists every agent your role can use. Picking **Mevotech Fill Rate Assistant** routes questions to the agent from Step 6, which uses the **semantic view** for numbers and **Cortex Search** for documents.
+- Answers show the SQL, charts and **citations**, so users can check where a number or a clause came from.""",
+    """A planner can ask *who's below target and why* at 8 AM without waiting for a BI ticket. Finance gets MTD and YTD sales on demand. BI still owns every definition, and nobody writes SQL or exports to Excel.""",
+)
 
 with st.container(border=True):
     st.markdown("""**Open CoWork**
@@ -402,19 +727,54 @@ render_catch_up(CATCH_UP_6)
 
 # ---------------------------------------------------------------- Step 8
 st.markdown("---")
-render_step(8, "Governance: same question, two roles, in CoWork", 6)
+render_step(8, "Governance: same question, two roles, in CoWork", 7)
 based_on("zero")
-why("Gurvinder's ask was *CoWork for business users with limited access, while BI controls the data*. Masking and row access policies sit on the tables, so the semantic view, agent and CoWork all respect them automatically. Nobody has to rebuild anything per role.")
+story(
+    "Gurvinder's condition for CoWork was **limited access for business users, with BI in control**. Supply Chain shouldn't see margin, and a regional team should only see its own customers.",
+    """- A **masking policy** decides, per role, whether a column shows its real value or NULL. Here only Finance sees UNIT_COST and GROSS_MARGIN.
+- A **row access policy** decides which rows a role can see. A mapping table (REGION_ACCESS) gives Supply Chain Canada only.
+- Policies sit **on the tables**, so the semantic view, the agent, CoWork and the dashboard all apply them automatically. `EXECUTE USING POLICY_CONTEXT` lets you test a role without switching users.""",
+    """One agent and one semantic view serve every team safely. BI doesn't build a separate report per role, auditors get one place to check (`POLICY_REFERENCES`), and margin data stays with Finance even when Supply Chain uses the same assistant.""",
+)
 
-render_prompt("Prompt L1.7", "Masking + Row Access by Persona", """In MEVO_HOL, set up governance for two business personas. Make it safe to rerun: first, if they exist, detach existing policies (ALTER TABLE ... MODIFY COLUMN ... UNSET MASKING POLICY on each masked column, and ALTER TABLE ... DROP ALL ROW ACCESS POLICIES on each table), then CREATE OR REPLACE the policies and attach them again. Use CREATE ROLE IF NOT EXISTS and CREATE OR REPLACE TABLE for REGION_ACCESS.
+render_prompt("Prompt L1.7", "Masking + Row Access by Persona", """Set up governance in MEVO_HOL for two business personas.
 
-1. Create roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN (IF NOT EXISTS) and grant both to my current user. Grant both: USAGE on warehouse MEVO_WH, database MEVO_HOL and schemas SILVER, GOLD, ANALYTICS; SELECT on all tables in SILVER and GOLD; SELECT on semantic view ANALYTICS.MEVO_FILL_RATE_SV; USAGE on search service ANALYTICS.MEVO_KNOWLEDGE_SEARCH and agent ANALYTICS.MEVO_FILL_RATE_AGENT; and database role SNOWFLAKE.CORTEX_USER.
-2. Create a masking policy ANALYTICS.MASK_COST_MARGIN (NUMBER) that returns the real value only when CURRENT_ROLE() IN ('ACCOUNTADMIN', 'MEVO_FINANCE') and NULL otherwise. Apply it to UNIT_COST and GROSS_MARGIN in GOLD.FACT_ORDER_LINE_FILL and UNIT_COST in SILVER.DIM_PRODUCT.
-3. Create ANALYTICS.REGION_ACCESS (ROLE_NAME, REGION) with ('MEVO_SUPPLY_CHAIN','Canada') and a row access policy ANALYTICS.RAP_CUSTOMER_REGION on CUSTOMER_ID that allows all rows for ACCOUNTADMIN and MEVO_FINANCE, and otherwise only customers whose DIM_CUSTOMER.REGION matches REGION_ACCESS for CURRENT_ROLE(). Apply it to CUSTOMER_ID on GOLD.FACT_ORDER_LINE_FILL and GOLD.CUSTOMER_MONTHLY_FILL.
-4. Prove it: run fill rate, total sales and gross margin by REGION for 2026 using EXECUTE USING POLICY_CONTEXT(CURRENT_ROLE => 'MEVO_FINANCE') and then 'MEVO_SUPPLY_CHAIN', and show both results side by side.
+SAFE TO RERUN
+- First detach existing policies if present: ALTER TABLE ... MODIFY COLUMN ... UNSET
+  MASKING POLICY on each masked column, and ALTER TABLE ... DROP ALL ROW ACCESS POLICIES
+- Then CREATE OR REPLACE the policies and attach them again
+- CREATE ROLE IF NOT EXISTS; CREATE OR REPLACE TABLE for REGION_ACCESS
+
+1. ROLES: MEVO_FINANCE and MEVO_SUPPLY_CHAIN, both granted to my current user.
+   Grant both:
+   - USAGE on warehouse MEVO_WH, database MEVO_HOL, schemas SILVER, GOLD, ANALYTICS
+   - SELECT on all tables in SILVER and GOLD
+   - SELECT on semantic view ANALYTICS.MEVO_FILL_RATE_SV
+   - USAGE on search service ANALYTICS.MEVO_KNOWLEDGE_SEARCH
+   - USAGE on agent ANALYTICS.MEVO_FILL_RATE_AGENT
+   - database role SNOWFLAKE.CORTEX_USER
+
+2. MASKING: policy ANALYTICS.MASK_COST_MARGIN (NUMBER)
+   - real value only when CURRENT_ROLE() IN ('ACCOUNTADMIN', 'MEVO_FINANCE'), else NULL
+   - apply to UNIT_COST and GROSS_MARGIN in GOLD.FACT_ORDER_LINE_FILL,
+     and UNIT_COST in SILVER.DIM_PRODUCT
+
+3. ROW ACCESS:
+   - table ANALYTICS.REGION_ACCESS (ROLE_NAME, REGION) with ('MEVO_SUPPLY_CHAIN', 'Canada')
+   - policy ANALYTICS.RAP_CUSTOMER_REGION on CUSTOMER_ID: all rows for ACCOUNTADMIN and
+     MEVO_FINANCE; otherwise only customers whose DIM_CUSTOMER.REGION matches
+     REGION_ACCESS for CURRENT_ROLE()
+   - apply to CUSTOMER_ID on GOLD.FACT_ORDER_LINE_FILL and GOLD.CUSTOMER_MONTHLY_FILL
+
+4. PROVE IT: fill rate, total sales and gross margin by REGION for 2026, run with
+   EXECUTE USING POLICY_CONTEXT(CURRENT_ROLE => 'MEVO_FINANCE') and then
+   'MEVO_SUPPLY_CHAIN'. Show both results side by side.
 
 Execute all SQL.""")
 render_expected("Finance sees US and Canada with gross margin. Supply Chain sees Canada only, with gross margin blank.")
+look("Prompt L1.7b", "Where are the policies?", """Read-only. List every masking and row access policy in MEVO_HOL, which table and column
+each one is attached to (use POLICY_REFERENCES), and what each role sees.
+Then explain in 3 bullets how an auditor would check who can see margin.""")
 render_catch_up(CATCH_UP_7)
 
 with st.container(border=True):
@@ -442,4 +802,4 @@ with st.expander("Ask the agent in CoWork from your phone, or schedule a daily b
 
 render_check("""Check Lab 1, change nothing: confirm tables in MEVO_HOL.GOLD (FACT_ORDER_LINE_FILL, CUSTOMER_MONTHLY_FILL, SKU_STOCK_RISK), semantic view ANALYTICS.MEVO_FILL_RATE_SV, search service ANALYTICS.MEVO_KNOWLEDGE_SEARCH (ACTIVE), agent ANALYTICS.MEVO_FILL_RATE_AGENT, masking policy ANALYTICS.MASK_COST_MARGIN and row access policy ANALYTICS.RAP_CUSTOMER_REGION, and roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN. PASS or FAIL for each.""")
 
-st.success(""":material/arrow_forward: **Hand-off to Lab 2 (2:00 PM):** you now have governed Gold data, a semantic view and an agent. After Michelle's session you'll forecast next quarter's sales on the **same Gold and Silver tables**, test the model against the planners' Excel forecast, and then **ask this agent about the forecast**.""")
+st.success(""":material/arrow_forward: **Next: Lab 3, Part A (about 15 min, before lunch).** Build a fill-rate **dashboard** on the semantic view you just made, and share it into CoWork with the same roles. Then after lunch, Lab 2 forecasts next quarter's sales on the **same Gold and Silver tables**, and you plug the forecast into this agent and the dashboard.""")
