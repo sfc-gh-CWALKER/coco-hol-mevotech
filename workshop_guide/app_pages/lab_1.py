@@ -798,11 +798,31 @@ story(
     """A planner can ask *who's below target and why* at 8 AM without waiting for a BI ticket. Finance gets MTD and YTD sales on demand. BI still owns every definition, and nobody writes SQL or exports to Excel.""",
 )
 
-with st.container(border=True):
-    st.markdown("""**Open CoWork**
-1. In Snowsight, open **CoWork** from the left navigation (or go to **ai.snowflake.com** and sign in to your trial account).
-2. In the agent picker, choose **Mevotech Fill Rate Assistant**. It appears automatically because your role has USAGE on the agent.
-3. Ask the questions below. After each answer, expand the response to see **which tool it used** (Analyst SQL or Search citations).""")
+st.markdown("#### :material/login: Open CoWork (2 min)")
+c1, c2, c3 = st.columns(3)
+with c1.container(border=True):
+    st.markdown("""**1. Enable CoWork**
+
+In Snowsight, open **AI & ML**, then **CoWork Admin**. In a new trial you'll see *Enable CoWork to get started*: click **Enable CoWork**.
+
+Already enabled? Open **AI & ML**, then **Snowflake CoWork** instead.""")
+    ui_shot("cowork_enable.png", "CoWork Admin: click Enable CoWork")
+with c2.container(border=True):
+    st.markdown("""**2. Sign in again** :red-badge[Don't miss this]
+
+CoWork opens in a **new browser tab** and asks you to **sign in to Snowflake again**. This is expected: CoWork is its own app.
+
+Use the **same username and password** as your trial (the URL shows your account, for example *el12049.east-us.azure*).""")
+    ui_shot("cowork_signin.png", "New tab: sign in with your trial username and password")
+with c3.container(border=True):
+    st.markdown("""**3. You land in CoWork**
+
+You'll see *What insights can I help with?* with **Mevotech Fill Rate Assistant** already selected under the question box, and its **sample questions** below.
+
+If another agent is selected, click its name and choose **Mevotech Fill Rate Assistant**.""")
+    ui_shot("cowork_landing.png", "The CoWork landing page with your agent and its sample questions")
+st.warning(":material/lock: **CoWork asks you to sign in again in a new tab.** Use your trial's username and password. If you see a different account, check the URL contains your account (for example *east-us.azure*) and sign out and back in.")
+st.markdown("**Ask the questions below.** Click a sample question to start, or type your own. After each answer, expand the response to see **which tool it used**: Analyst SQL from either semantic view, or Search citations.")
 
 c1, c2 = st.columns(2)
 with c1.container(border=True):
@@ -818,6 +838,8 @@ with c2.container(border=True):
 - *What does our allocation policy say about who gets stock first when we're short?*""")
 render_expected("Finance questions return tables and charts from the semantic view. The Keystone and allocation questions come back with **citations** to contract and case-note documents from Cortex Search.")
 render_troubleshoot([
+    ("CoWork keeps asking me to sign in, or shows a different account", "Sign in with your **trial** username and password (not your work SSO). Check the tab's URL contains your trial account, for example el12049.east-us.azure."),
+    ("*Enable CoWork* button is greyed out", "Switch your role to **ACCOUNTADMIN** (top left of Snowsight) and refresh."),
     ("The agent isn't in the CoWork picker", "Check your role (top left) is ACCOUNTADMIN, then refresh. Rerun Prompt L1.6a if SHOW AGENTS IN SCHEMA MEVO_HOL.ANALYTICS is empty."),
     ("Model or region error in CoWork", "Run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; as ACCOUNTADMIN (it's in Prompt L1.0b)."),
 ])
