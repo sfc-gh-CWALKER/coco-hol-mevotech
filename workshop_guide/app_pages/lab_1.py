@@ -76,8 +76,8 @@ with st.container(border=True):
 | CoWork for Finance and Supply Chain: top sales, MTD, YTD, limited access, BI in control | 4 (metrics and MTD/YTD questions), 6 (agent), 7 (CoWork questions), 8 (roles, masking, row access) |
 | Skills for the BI team (technical) | 1 (AGENTS.md and skill), 2 (plugin and hook) |
 | Semantic views in more depth: details and limits | 4 (synonyms, instructions, verified queries, what they can't do) |
-| Data governance (good to know) | 8 (masking, row access, same question per role) |
-| Cost control (if there's time) | Stretch goal: budgets, resource monitor and CoCo usage |
+| Data governance (good to know) | 8 (masking, row access, same question per role); stretch goal 3 (tags, classification, audit) |
+| Cost control and warehouse best practices (if there's time) | Stretch goals 1 and 2: right-sized warehouses, resource monitor, per-user AI quota, CoCo daily limits |
 | Notebooks and an ML sales forecast | Lab 2 this afternoon, on the same data |
 """)
 
@@ -94,6 +94,9 @@ DROP ROLE IF EXISTS MEVO_FINANCE;
 DROP ROLE IF EXISTS MEVO_SUPPLY_CHAIN;
 DROP USER IF EXISTS MEVO_FIN_ANALYST;
 DROP USER IF EXISTS MEVO_SC_PLANNER;
+DROP WAREHOUSE IF EXISTS MEVO_BI_WH;
+DROP WAREHOUSE IF EXISTS MEVO_ELT_WH;
+DROP RESOURCE MONITOR IF EXISTS MEVO_BI_MONITOR;
 DROP WAREHOUSE IF EXISTS MEVO_WH;""", language="sql")
 
 st.markdown("""
@@ -989,18 +992,155 @@ render_explanation("Why this is the right pattern", "Policies live on the data, 
 
 # ---------------------------------------------------------------- Stretch
 st.markdown("---")
-st.markdown("### :material/rocket_launch: Stretch goals (fast finishers)")
-with st.expander("Add stock risk to the semantic view"):
-    st.code("""Expand MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV: add MEVO_HOL.GOLD.SKU_STOCK_RISK with a relationship SKU_STOCK_RISK.SKU -> DIM_PRODUCT.SKU, dimensions RISK_TIER and NEXT_PROMISED_DATE, facts WEEKS_OF_COVER, AVAILABLE_QTY and OPEN_PO_QTY, and a metric HIGH_RISK_SKU_COUNT. Then ask: "Which high-risk SKUs are from Indian suppliers and how many units did they short-ship last month?\"""", language="text", wrap_lines=True)
-with st.expander("Add a read-only standards reviewer (subagent)"):
-    st.code(f"""Check the CoCo Desktop agents docs (https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/agents) for the format, then create a subagent at {PLUGIN_DIR}/agents/bi-standards-review.md that reviews every .sql file in sql/ against the mevotech-bi-standards skill and returns a PASS/FAIL table per file. It never edits files; give it only read, grep and glob. Then run it on sql/.""", language="text", wrap_lines=True)
-with st.expander("Cost control: budgets, a resource monitor and CoCo usage (Gurvinder's 'if there's time')"):
-    st.code("""Show me how to control cost for the Mevotech BI team in this account, and set it up:
-1. Create a resource monitor MEVO_BI_MONITOR with a 50-credit monthly quota that notifies at 75% and suspends MEVO_WH at 100%, and assign it to MEVO_WH.
-2. Show credits used by warehouse for the last 7 days from SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY, and Cortex AI credits by service from SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY (note that ACCOUNT_USAGE can lag by up to a few hours in a new account).
-3. Explain in 5 bullets how budgets, per-user CoCo limits and warehouse auto-suspend work together.""", language="text", wrap_lines=True)
-with st.expander("Ask the agent in CoWork from your phone, or schedule a daily brief"):
-    st.markdown("Open CoWork on mobile and ask a question, or see the **Session 7** reference module for the daily red-flag brief (AI_COMPLETE + task).")
+st.markdown("### :material/rocket_launch: Stretch goals: run it like production")
+st.markdown("""Gurvinder asked for **best practices for warehouses, governance and cost control**. These prompts turn this morning's build into something you could hand to IT: right-sized compute, AI spend limits per user, audit-ready governance, and automated delivery. Pick any order; each one is safe to rerun.""")
+
+render_sub("1", "Warehouse best practices")
+render_story(
+    "Most Snowflake cost is warehouse compute. A few settings decide whether BI queries cost cents or dollars.",
+    """- **Separate warehouses by workload**: BI and CoWork, data engineering, and ad hoc, so one heavy job never slows the dashboards.
+- Start **XSMALL or SMALL**, `AUTO_SUSPEND = 60`, `AUTO_RESUME = TRUE`, and scale up only when queries queue.
+- A `STATEMENT_TIMEOUT_IN_SECONDS` stops runaway queries, and a **QUERY_TAG** shows who spent what.""",
+    "The BI team can show IT exactly what each team's queries cost, and the Monday dashboard never waits behind a data load.",
+)
+render_prompt("Prompt L1.S1", "Review and Right-Size the Warehouses", """Act as a Snowflake cost reviewer for the Mevotech BI team. Use role ACCOUNTADMIN.
+
+1. REVIEW: SHOW WAREHOUSES and list each one's size, AUTO_SUSPEND, AUTO_RESUME,
+   scaling policy and STATEMENT_TIMEOUT_IN_SECONDS. Flag anything that breaks these rules:
+   - XSMALL or SMALL unless there's a reason; AUTO_SUSPEND <= 60; AUTO_RESUME = TRUE
+   - a statement timeout is set (for BI: 600 seconds)
+
+2. SEPARATE WORKLOADS (IF NOT EXISTS, safe to rerun):
+   - MEVO_BI_WH: XSMALL, AUTO_SUSPEND 60, STATEMENT_TIMEOUT_IN_SECONDS 600,
+     COMMENT 'BI dashboards, CoWork and the fill-rate agent'
+   - MEVO_ELT_WH: SMALL, AUTO_SUSPEND 60, COMMENT 'Data loading and Gold builds'
+   - Grant USAGE on MEVO_BI_WH to MEVO_FINANCE and MEVO_SUPPLY_CHAIN
+
+3. QUERY TAGS: set QUERY_TAG = 'mevotech-bi' for MEVO_FIN_ANALYST and MEVO_SC_PLANNER.
+
+4. SHOW THE COST: credits by warehouse for the last 7 days from
+   SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY (it can lag a few hours in a new
+   account), plus the 5 slowest queries today from QUERY_HISTORY.
+
+Finish with a 5-bullet warehouse standard I could add to AGENTS.md.""")
+render_expected("A table of warehouses with any rule breaks flagged, two new right-sized warehouses with comments, and a short warehouse standard for the team.")
+
+render_sub("2", "Cost control for AI and CoCo")
+render_story(
+    "AI usage is billed per user, per request. Without limits, one enthusiastic user can spend a month's budget in a day.",
+    """Three layers, from broad to specific:
+
+| Control | What it does |
+|---|---|
+| **Resource monitor** | Caps warehouse credits per month, and suspends the warehouse at 100% |
+| **Per-user quota** | Monthly and daily AI credit limits **per person** for CoCo, Agents and CoWork, with alerts at 80% and an optional automatic block |
+| **CoCo daily limit** | A per-user, rolling 24-hour cap for each CoCo surface (Desktop, Snowsight, CLI) |
+
+Anyone can check their own usage with `SNOWFLAKE.LOCAL.MY_BUDGET_SUMMARY()`.""",
+    "Mevotech can roll CoCo and CoWork out to Finance and Supply Chain with a **known ceiling per person**, instead of waiting for the monthly bill.",
+)
+render_prompt("Prompt L1.S2", "Resource Monitor for the BI Warehouse", """Create a resource monitor MEVO_BI_MONITOR (CREATE OR REPLACE):
+- CREDIT_QUOTA = 50 per month, starting now
+- notify at 75% and 90%, suspend at 100%
+- assign it to MEVO_WH (and MEVO_BI_WH if it exists)
+Then SHOW RESOURCE MONITORS and explain what happens at each threshold.""")
+render_prompt("Prompt L1.S3", "Per-User AI Quota for the Business Roles", """Set up a per-user AI spending quota for Mevotech's business users.
+Docs: https://docs.snowflake.com/en/user-guide/budgets/per-user-quotas
+Use role ACCOUNTADMIN; safe to rerun.
+
+1. CREATE SCHEMA IF NOT EXISTS MEVO_HOL.COST_MGMT; USE SCHEMA MEVO_HOL.COST_MGMT
+2. CREATE SNOWFLAKE.CORE.QUOTA IF NOT EXISTS MEVO_AI_GUARDRAIL()
+3. Monitor the AI domains:
+   CALL MEVO_AI_GUARDRAIL!ADD_SHARED_RESOURCE('SNOWFLAKE COCO');
+   ... and the same for 'CORTEX AGENT' and 'SNOWFLAKE COWORK'
+4. Scope: users directly granted MEVO_FINANCE or MEVO_SUPPLY_CHAIN
+   SET_QUOTA_USER_SCOPE with {"applies_to": {"type": "GROUP_OF_USERS",
+   "operator": "UNION", "roles": ["MEVO_FINANCE", "MEVO_SUPPLY_CHAIN"]}}
+5. Limits: SET_PER_USER_LIMIT(50) monthly and SET_PER_USER_LIMIT(10, 'DAILY')
+6. Warn early: ADD_NOTIFICATION_THRESHOLD(80, 'PROJECTED', TRUE, 'MONTHLY')
+7. Show GET_CONFIG() and GET_USERS(), then
+   SELECT * FROM TABLE(SNOWFLAKE.LOCAL.MY_BUDGET_SUMMARY())
+
+Don't enable block enforcement yet; tell me the command to turn it on
+(SET_BLOCK_ENFORCEMENT_ENABLED) and when I should.""")
+render_expected("Quota MEVO_AI_GUARDRAIL with 50 credits/month and 10/day per user, covering MEVO_FIN_ANALYST and MEVO_SC_PLANNER (GET_USERS can take 10 to 15 minutes to show them), and an 80% projected-spend warning.")
+render_prompt("Prompt L1.S4", "Daily CoCo Credit Limits per User", """Set daily CoCo credit limits.
+Docs: https://docs.snowflake.com/en/user-guide/cortex-code/credit-usage-limit
+Use role ACCOUNTADMIN.
+
+1. Show the current values of CORTEX_CODE_DESKTOP_DAILY_EST_CREDIT_LIMIT_PER_USER,
+   CORTEX_CODE_SNOWSIGHT_DAILY_EST_CREDIT_LIMIT_PER_USER and
+   CORTEX_CODE_CLI_DAILY_EST_CREDIT_LIMIT_PER_USER at account level (-1 = unlimited)
+2. Give MEVO_SC_PLANNER a Snowsight limit of 5 credits per rolling 24 hours, and show
+   SHOW PARAMETERS LIKE 'CORTEX_CODE_SNOWSIGHT%' IN USER MEVO_SC_PLANNER
+3. Explain in a short table what -1, 0 and a positive value mean, and how a user-level
+   value overrides the account level
+
+Don't change the account-level limits (that would affect me too).""")
+st.caption(":material/warning: Don't set an account-level limit of 0 in your trial: it blocks CoCo for **you** too. To undo a user limit: `ALTER USER <name> UNSET <parameter>`.")
+
+render_sub("3", "Governance best practices")
+render_story(
+    "Step 8 protected margin and regions. Production also needs to **find** sensitive data automatically and **prove** who accessed it.",
+    """- **Tags** label columns (for example `SENSITIVITY = 'CONFIDENTIAL'`); a **tag-based masking policy** then protects every tagged column, new ones included.
+- **Classification** (`SYSTEM$CLASSIFY`) scans tables and suggests what's personal or sensitive.
+- **ACCESS_HISTORY** shows which user read which column, through which query, for audits.""",
+    "Gurvinder's team can show auditors and the business that customer and cost data are controlled **by policy, not by hope**, and that adding a new column doesn't create a gap.",
+)
+render_prompt("Prompt L1.S5", "Tag, Classify and Audit", """Apply governance best practices to MEVO_HOL. Use role ACCOUNTADMIN; safe to rerun.
+
+1. TAGS: CREATE TAG IF NOT EXISTS MEVO_HOL.ANALYTICS.SENSITIVITY
+   with ALLOWED_VALUES 'PUBLIC', 'INTERNAL', 'CONFIDENTIAL'.
+   Tag UNIT_COST, GROSS_MARGIN and PENALTY_RATE_PCT as 'CONFIDENTIAL'.
+
+2. CLASSIFY: run SYSTEM$CLASSIFY on MEVO_HOL.SILVER.DIM_CUSTOMER and summarise which
+   columns it thinks are sensitive (don't auto-apply tags).
+
+3. ROLE REVIEW: list every role with access to MEVO_HOL.GOLD and what it can do.
+   Flag anything broader than least privilege (for example grants to PUBLIC).
+
+4. AUDIT: from SNOWFLAKE.ACCOUNT_USAGE.ACCESS_HISTORY (may lag up to 3 hours), show which
+   users read GROSS_MARGIN in the last 7 days. If it's empty because the account is new,
+   show me the query to run tomorrow.
+
+5. Write a 6-bullet governance checklist for the Mevotech BI team.""")
+
+render_sub("4", "Automate it")
+render_story(
+    "The best report is the one nobody has to ask for. Fill-rate red flags should arrive before the 9 AM stand-up.",
+    """- **CoWork automations**: on the CoWork home page, **Try automations** schedules a prompt (for example a *Morning Brief* every weekday at 9 AM) and delivers the answer to you.
+- **A Snowflake task** runs SQL or a stored procedure on a schedule, which suits a daily red-flag table everyone can query.
+- Both run with the owner's or user's permissions, so the policies still apply.""",
+    "Supply Chain starts every day with *which customers and SKUs need attention*, built on the same governed numbers, with no analyst assembling it by hand.",
+)
+st.markdown("""**In CoWork (2 min):** on the CoWork home page, under **Try automations**, choose **Morning Brief** and set it to every weekday at 9 AM, with the prompt:
+*"Using Mevotech Fill Rate Assistant: fill rate month to date vs 94%, the 3 customers furthest below target, any HIGH risk SKUs, and penalty exposure this month. 5 bullets."*""")
+render_prompt("Prompt L1.S6", "Daily Red-Flag Table with a Task", """Create a daily fill-rate red-flag job in MEVO_HOL.ANALYTICS (safe to rerun):
+
+1. CREATE OR REPLACE TABLE FILL_RATE_RED_FLAGS (RUN_DATE, FLAG_TYPE, SUBJECT, DETAIL, SEVERITY)
+2. A stored procedure REFRESH_RED_FLAGS() that, using "today" = MAX(ORDER_DATE), inserts:
+   - contracted customers below their target this month (SEVERITY HIGH if > 5 points below)
+   - SKUs with RISK_TIER = 'HIGH' from GOLD.SKU_STOCK_RISK
+   - a one-line summary written with AI_COMPLETE from those rows
+3. A task REFRESH_RED_FLAGS_DAILY on MEVO_WH with
+   SCHEDULE = 'USING CRON 0 7 * * 1-5 America/Toronto' that calls it.
+   Leave the task SUSPENDED; run the procedure once now and show the table.""")
+
+render_sub("5", "Share it as an artifact")
+render_story(
+    "Not everyone will open CoWork. Leadership wants a one-page, shareable summary.",
+    """- **Artifacts** are dashboards or HTML reports you publish from Snowsight and **share with roles**.
+- Viewers open them in CoWork or Snowsight, and dashboard tiles run with the viewer's own permissions.""",
+    "A *Fill-rate weekly summary* can go to the leadership team as a link, from the same governed data, with no PDFs in email.",
+)
+render_prompt("Prompt L1.S7", "Fill-Rate Weekly Summary as an HTML Artifact", """Build a one-page HTML report "Mevotech Fill Rate: Weekly Summary" from
+MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV, using Mevotech blue #2B75BB and charcoal #24282B:
+- headline: fill rate MTD vs 94% target
+- a small table: the 5 contracted customers furthest below target, with penalty exposure
+- 3 bullets: top short-ship reasons in the last 4 weeks
+Save it as fill_rate_weekly_summary.html in my workspace, then tell me how to create an
+artifact from it and share it with role MEVO_FINANCE.""")
+st.caption(":material/menu_book: Docs: [Create and share a dashboard or HTML report](https://docs.snowflake.com/en/user-guide/snowflake-artifacts-create-share) · [Per-user quotas](https://docs.snowflake.com/en/user-guide/budgets/per-user-quotas) · [CoCo daily credit limits](https://docs.snowflake.com/en/user-guide/cortex-code/credit-usage-limit) · [CoCo cost controls](https://docs.snowflake.com/en/user-guide/cortex-code/cost-controls)")
 
 render_check("""Check Lab 1, change nothing: confirm tables in MEVO_HOL.GOLD (FACT_ORDER_LINE_FILL, CUSTOMER_MONTHLY_FILL, SKU_STOCK_RISK), semantic view ANALYTICS.MEVO_FILL_RATE_SV, search service ANALYTICS.MEVO_KNOWLEDGE_SEARCH (ACTIVE), agent ANALYTICS.MEVO_FILL_RATE_AGENT, masking policy ANALYTICS.MASK_COST_MARGIN and row access policy ANALYTICS.RAP_CUSTOMER_REGION, and roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN. PASS or FAIL for each.""")
 
