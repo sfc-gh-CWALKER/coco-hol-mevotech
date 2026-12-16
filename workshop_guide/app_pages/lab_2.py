@@ -224,6 +224,7 @@ The top 3 root causes in the summary cell:
 
 Pareto: about **20 SKUs make up 80% of the shorts**.""")
 st.image(str(Path(__file__).parent.parent / "static" / "lab2_root_cause.png"), caption="Short-shipped units (left) and short value (right) by reason and product line. The supplier-delay bar is all Wheel Hub Assemblies.")
+st.image(str(Path(__file__).parent.parent / "static" / "lab2_supplier_pareto.png"), caption="Short-shipped units by supplier since August: Pune Precision Bearings alone is about 46% of units and about $1M of short value, twice the next supplier.")
 look("Prompt L2.2b", "Drill into the top SKU", """Read-only. For the SKU with the most short-shipped units since August 2026, show:
 - its product line, supplier and RISK_TIER from MEVO_HOL.GOLD.SKU_STOCK_RISK
 - weekly ordered vs shipped units for the last 12 weeks
