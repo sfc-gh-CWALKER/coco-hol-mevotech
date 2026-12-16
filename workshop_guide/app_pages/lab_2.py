@@ -547,15 +547,28 @@ render_prompt("Prompt L2.6", "Final Model and Q1 2027 Forecast", """Add a final 
 Add these as NEW cells at the end and run only the new cells.
 Don't rerun the earlier cells (that retrains earlier models and takes minutes).""")
 st.caption(":material/timer: Takes about 3 minutes (the final model is trained on all the history).")
-render_expected("""**SALES_FORECAST_NEXT_QTR** with **28 rows** (7 product lines x 4 months, December 2026 to March 2027), each with a forecast, a low and a high. Then a **Q1 2027 vs Q1 2026** table and bar chart.
+render_expected("""**SALES_FORECAST_NEXT_QTR** with **28 rows** (7 product lines x 4 months, December 2026 to March 2027), each with a forecast, a low and a high. Then a **Q1 2027 vs Q1 2026** table and bar chart. Typical results:
 
-**Sanity check:** each line's Q1 2027 should be **in the same range as Q1 2026** (roughly within 20% either way), with Control Arms and Wheel Hub the biggest lines. If most lines come out **60 to 90% lower**, the planners' future months are wrong: use the fix above.""")
+| Product line | Q1 2026 actual | Q1 2027 forecast (likely range) | vs last year |
+|---|---|---|---|
+| Control Arms | $3.7M | **$3.8M** ($3.6M to $4.1M) | about +5% |
+| Wheel Hub Assemblies | $4.1M | **$2.8M** ($2.2M to $3.5M) | about **-30%** |
+| TTX Brake Pads | $1.2M | **$1.3M** ($1.2M to $1.4M) | about +5% |
+| Ball Joints | $1.3M | **$1.2M** ($0.8M to $1.6M) | about -7% |
+| Inner Tie Rods, Outer Tie Rods, Stabilizer Links | $0.4M to $0.7M each | slightly lower | -3% to -12% |
+| **Total** | **$11.9M** | **about $10.7M** | about -10% |
+
+**Sanity check:** every line except Wheel Hub should land **within about 12% of last year**. If most lines come out **60 to 90% lower**, the planners' future months are wrong: use the fix above.""")
+st.image(str(Path(__file__).parent.parent / "static" / "lab2_q1_forecast.png"), caption="Q1 2027 forecast (orange, with its likely range) next to Q1 2026 actuals (blue). Wheel Hub is the one line forecast well below last year, and it has the widest range.")
+
 with st.container(border=True):
     st.markdown("""#### :material/school: How to read this (no ML background needed)
 
 **What we just did.** We stopped testing and did it for real: trained the final model on **all** 23 months, gave it the planners' numbers for the coming months, and saved its forecast as a Gold table the agent and dashboard can use.
 
 **Forecast, low and high.** For each line and month, the model's best guess plus a **likely range** (the same 90% band as before). A **wide** range means *less certain*: plan with more safety stock. A **narrow** range means you can plan tighter.
+
+**Why is Wheel Hub forecast 30% down?** Look back at Step 3's chart: Wheel Hub had a big spike last winter (November 2025 to January 2026), which made Q1 2026 unusually high. This autumn that spike didn't come back, so the model expects a lower Q1. It's also the **least certain** line (the widest range, $2.2M to $3.5M). For Supply Chain, that means **plan stock nearer the top of the range** for Wheel Hub, the same line that's already short.
 
 **Read it critically.** A forecast is only as good as its inputs. This model leans on the planners' numbers, so if those are stale or half-filled, the forecast follows them. Always compare with last year before anyone uses it. That's the check in *You should see* above, and the reason the forecast belongs in governed data everyone can see and question.
 
