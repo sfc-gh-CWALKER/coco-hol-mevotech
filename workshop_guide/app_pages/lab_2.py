@@ -61,6 +61,7 @@ In this lab you analyse fill rate in a notebook, train a forecast in one SQL cal
 Same database (MEVO_HOL), same tables, same semantic view.""")
 
 render_credit_tips()
+st.info(":material/bolt: **Keep it fast: run only the new cells.** Each prompt adds cells to the end of the same notebook. If CoCo says *Running the whole notebook*, stop it and say **run only the cells you just added**. Rerunning everything retrains the earlier models every time, which adds several minutes per step.")
 
 with st.container(border=True):
     st.markdown("""**:material/checklist: What Gurvinder asked for, and where this lab covers it**
@@ -231,7 +232,8 @@ joined to MEVO_HOL.SILVER.DIM_PRODUCT. Since August 2026:
 4. MARKDOWN cell: "Top 3 root causes of the fill-rate decline"
    with the supporting numbers
 
-Run all cells.""")
+Add these as NEW cells at the end and run only the new cells.
+Don't rerun the earlier cells (that retrains earlier models and takes minutes).""")
 render_expected("""Since August: **about 18,000 short-shipped units worth about $1.5M**. By units, **stockouts** are the biggest reason (about 42%), but by value **supplier delays** cost the most (about $720K), and **every supplier delay is a Wheel Hub Assembly** (the all-blue bar in the charts below).
 The top 3 root causes in the summary cell:
 - **Late wheel hubs from Pune Precision Bearings (India): almost half of all short units (about 46%) and two-thirds of short value (about $1M).** Pune is the only supplier with supplier delays.
@@ -300,7 +302,8 @@ Everything uses CREATE OR REPLACE, so it's safe to rerun.
 5. PYTHON: plot actuals vs forecast, with the interval band,
    for Control Arms and Wheel Hub Assemblies
 
-Run all cells.""")
+Add these as NEW cells at the end and run only the new cells.
+Don't rerun the earlier cells (that retrains earlier models and takes minutes).""")
 st.caption(":material/info: CoCo may show its plan first and ask **Proceed, modify, or cancel?** Answer **proceed**. Training takes about 1 to 3 minutes. If CoCo offers to also print the holdout error (MAPE), say yes: it's the number Step 4 uses.")
 render_expected("""**Four things are created in MEVO_HOL.GOLD:**
 - `MONTHLY_SALES_BY_LINE`: **23 months** (Jan 2025 to Nov 2026) of ordered sales per product line. The partial December is left out so it doesn't look like a sudden drop.
@@ -425,7 +428,7 @@ story(
 - The model learns, for each product line, how much to trust the planners.
 - It can show how much the planner number mattered.""",
     """**Today:** it's ML *or* the planners.
-**After this step:** ML **with** the planners, more accurate than either (for example, TTX Brake Pads goes from about 11% error to about 2%).
+**After this step:** ML **with** the planners, more accurate than either on several lines (for example, TTX Brake Pads goes from about 11% error with the planners alone to about 2%).
 **So what:** the planners keep their judgement, and the numbers get better.""",
 )
 render_prompt("Prompt L2.5", "Train with the Planner Forecast as a Feature", """Add a section "ML + planner":
@@ -453,8 +456,36 @@ render_prompt("Prompt L2.5", "Train with the Planner Forecast as a Feature", """
    ML only | ML + planner | planner only
    Then call SALES_PLAN_MODEL!EXPLAIN_FEATURE_IMPORTANCE().
 
-Run all cells.""")
-render_expected("ML + planner is best on TTX Brake Pads (about 2% vs 11% for the planners) and Stabilizer Links (about 7% vs 12.5%), and PLANNER_VALUE ranks as the top feature.")
+Add these as NEW cells at the end and run only the new cells.
+Don't rerun the earlier cells (that retrains earlier models and takes minutes).""")
+st.caption(":material/timer: Takes about 3 to 4 minutes (one new model is trained).")
+render_expected("""A table with three error columns per product line (**ML only**, **ML + planner**, **planner only**) and a feature-importance list where **PLANNER_VALUE is the top feature**. Typical results:
+
+| Product line | ML only | ML + planner | Planner only |
+|---|---|---|---|
+| TTX Brake Pads | 15% | **2%** | 11% |
+| Stabilizer Links | 81% | **7%** | 12% |
+| Wheel Hub Assemblies | 23% | 10% | **8%** |
+| Control Arms | **6%** | 9% | 11% |
+| Ball Joints, Inner and Outer Tie Rods | 26 to 40% | about the same | **11 to 17%** |""")
+with st.container(border=True):
+    st.markdown("""#### :material/school: How to read this (no ML background needed)
+
+**What we just did.** We trained a second model that sees **two things**: the sales history *and* the planners' Excel forecast for each month (`PLANNER_VALUE`). The model learns, line by line, **how much to trust the planners**.
+
+**The three columns.** The same average-miss score as Step 4 (lower is better), for three approaches on the same hidden quarter.
+
+**What the result says:**
+
+| | |
+|---|---|
+| **Big wins** | **TTX Brake Pads** drops from 15% to **2%**, and **Stabilizer Links** from 81% to **7%**. On both, ML + planner now beats the planners on their own. **Wheel Hub** more than halves (23% to 10%). |
+| **No real change** | Ball Joints and the Tie Rods barely move, and the planners still win there. |
+| **One step back** | **Control Arms** gets slightly worse (6% to 9%). ML alone was already best on that steady line. |
+
+**Feature importance** says how much each input mattered. `PLANNER_VALUE` comes out on top, and it's highest exactly on the lines that improved most: the model leaned on the planners where they knew more than the history.
+
+**The so-what:** there's no single winner, and that's the point. **Pick the best approach per line**: ML alone on steady lines like Control Arms, ML + planner where it wins (TTX, Stabilizer Links), and the planners' own number elsewhere. The planners keep their judgement, and the forecast gets better. (This is one three-month test, so treat small differences as directional.)""")
 look("Prompt L2.5b", "Pick the best model per line", """Read-only. From the three-way MAPE comparison, make a table:
 PRODUCT_LINE | best approach | its MAPE | how much better than the planners (points).
 Then recommend in 3 bullets which approach Mevotech should use for each line, and why.""")
@@ -464,7 +495,7 @@ render_explanation("What you just did", """This is the pattern for demand planni
 - Retrain weekly with a task (see the stretch goals).""")
 render_catch_up(CU_5)
 
-render_clue("<b>ML plus the planners beats either alone</b> on the lines that hurt: TTX Brake Pads goes from about 11% error to about 2%. A forecast good enough to size the Wheel Hub safety stock for Q1.", "~2%", "error, ML + planners")
+render_clue("<b>ML plus the planners beats either alone</b> on several lines: TTX Brake Pads goes from about 11% error to about 2%. A forecast good enough to size the Wheel Hub safety stock for Q1.", "~2%", "error, ML + planners")
 
 # ---------------------------------------------------------------- Step 6
 st.markdown("---")
@@ -495,7 +526,8 @@ render_prompt("Prompt L2.6", "Final Model and Q1 2027 Forecast", """Add a final 
 4. Show total Q1 2027 (January to March) forecast by product line
    next to Q1 2026 actuals, and chart it
 
-Run all cells.""")
+Add these as NEW cells at the end and run only the new cells.
+Don't rerun the earlier cells (that retrains earlier models and takes minutes).""")
 render_expected("SALES_FORECAST_NEXT_QTR with 28 rows (7 lines x 4 months). Control Arms leads Q1 2027 at about $3.6M, and Wheel Hub Assemblies has the widest range.")
 look("Prompt L2.6b", "Read the forecast table", """Read-only. Show MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR for January to March 2027 as a pivot:
 product lines as rows, months as columns, forecast values in $K.
