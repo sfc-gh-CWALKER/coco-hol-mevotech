@@ -990,7 +990,7 @@ Include 4 sample questions spanning both tools. Execute and show confirmation.""
 st.markdown("""**Test it in the Snowsight UI (no CoCo credits needed)**
 1. In Snowsight's left navigation, open **AI & ML**, then **Agents**.
 2. Click **MEVO_FILL_RATE_AGENT**, then the **Preview** tab.
-3. If you see **Draft** and **Unpublished changes** at the top, click **Publish**. CoWork (Step 7) only sees the published version.
+3. **You don't need to publish.** Prompt L1.6a already created **Version 1**, which is what CoWork uses. If the page shows *Draft* or *Unpublished changes*, that's just the UI's working copy. Only click **Publish** if you changed the agent in the UI: it makes **Version 2** and, with **Use this version** ticked, CoWork switches to it.
 4. Paste each question below into **Enter a message to test your agent**. Click **New thread** between questions.
 5. Click **Show inspector** (or **Show Traces**) to see which tools the agent used for each answer.""")
 c1, c2 = st.columns([1, 3])
