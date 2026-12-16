@@ -1057,13 +1057,19 @@ Use the **same username and password** as your trial (the URL shows your account
 with c3.container(border=True):
     st.markdown("""**3. You land in CoWork**
 
-You'll see *What insights can I help with?* Just ask: the **Default profile** routes each question to **Mevotech Fill Rate Assistant** for you.
+You'll see *What insights can I help with?* Choose **Mevotech Fill Rate Assistant** in the agent picker, then ask. (If there's no picker, see step 4 below.)
 
-If you see **Mevotech Fill Rate Assistant** under the question box, click it to see its **sample questions**. If CoWork doesn't answer with it, run **Prompt L1.6d** below, then start a new chat.""")
+If you see **Mevotech Fill Rate Assistant** under the question box, click it to see its **sample questions**. If it isn't listed, see step 4 below.""")
     ui_shot("cowork_landing.png", "The CoWork landing page with your agent and its sample questions")
-st.markdown("""**4. Add your agent to the CoWork profile (Prompt L1.6d)**
-CoWork answers through a **profile**, a router that only sends questions to the agents listed in it. Enable CoWork creates a **Default profile** with no Mevotech agent in it, so CoWork can't reach your agent until you add it. Run this prompt once.""")
-with st.container(border=True):
+st.markdown("""**4. Pick your agent (and run L1.6d only if you need to)**
+
+Trial accounts set CoWork up in one of two ways. Check which one you have:
+
+| What you see in CoWork | What to do |
+|---|---|
+| An **agent picker** (under the question box, or the **+** / agent menu) that lists **Mevotech Fill Rate Assistant** | **Pick it** and start asking. Skip Prompt L1.6d. |
+| **No agent picker**, a *Default* profile name under your user name, or answers that don't come from Mevotech Fill Rate Assistant | Your account uses a **profile**: a router that only reaches agents listed in it, and yours isn't listed yet. Run **Prompt L1.6d** below, then start a new chat. |""")
+with st.expander(":material/build: Prompt L1.6d: add the agent to the CoWork profile (only for the second case)"):
     st.caption(":material/verified: **Safe to rerun.** It keeps every agent already in the profile (shared demo accounts can have dozens) and only adds yours if it's missing.")
     render_prompt("Prompt L1.6d", "Make the Agent Available in CoWork", """Make MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT available in Snowflake CoWork.
     Use role ACCOUNTADMIN. Safe to rerun.
