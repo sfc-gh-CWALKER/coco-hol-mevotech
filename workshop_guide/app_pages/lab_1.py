@@ -84,16 +84,16 @@ Watch for the <b>🔍 94% investigation</b> box at the end of each step: each on
 render_credit_tips()
 
 with st.container(border=True):
-    st.markdown("""**:material/checklist: What Gurvinder asked for, and where this lab covers it**
+    st.markdown("""**:material/checklist: What Gurvinder asked for, and the Snowflake features that cover it**
 
-| Ask (Dec 4, in priority order) | Lab 1 step |
+| Ask (Dec 4, in priority order) | Snowflake features we use |
 |---|---|
-| CoWork for Finance and Supply Chain: top sales, MTD, YTD, limited access, BI in control | 4 (metrics and MTD/YTD questions), 6 (agent), 7 (CoWork questions), 8 (roles, masking, row access) |
-| Skills for the BI team (technical) | 1 (AGENTS.md and skill), 2 (plugin and hook) |
-| Semantic views in more depth: details and limits | 4 (synonyms, instructions, verified queries, what they can't do) |
-| Data governance (good to know) | 8 (masking, row access, same question per role); stretch goal 3 (tags, classification, audit) |
-| Cost control and warehouse best practices (if there's time) | Stretch goals 1 and 2: right-sized warehouses, resource monitor, per-user AI quota, CoCo daily limits |
-| Notebooks and an ML sales forecast | Lab 2 this afternoon, on the same data |
+| CoWork for Finance and Supply Chain: top sales, MTD, YTD, limited access, BI in control | Snowflake CoWork, Cortex Agents, Cortex Analyst (semantic views), Cortex Search |
+| Skills for the BI team (technical) | Cortex Code (CoCo) skills, AGENTS.md, plugins and hooks |
+| Semantic views in more depth: details and limits | Semantic views (synonyms, instructions, verified queries), Semantic View Autopilot with a Power BI file |
+| Data governance (good to know) | Roles, masking policies, row access policies; tags, classification and access history (stretch) |
+| Cost control and warehouse best practices (if there's time) | Warehouse sizing and auto-suspend, resource monitors, per-user AI quotas, CoCo daily limits (stretch) |
+| Notebooks and an ML sales forecast | Snowflake Notebooks, ML forecasting (Lab 2, this afternoon) |
 """)
 
 with st.container(border=True):
@@ -146,9 +146,15 @@ render_step(0, "Connect and load the lab data", 12)
 based_on("desktop")
 story(
     "Everyone starts from the same data in a brand-new trial account, so every answer later in the day matches the facilitator's screen. Nothing touches Mevotech's production account.",
-    """- **Bronze** holds the raw ERP (QUANTUM_ERP) and Salesforce extracts exactly as they arrive: duplicate loads, messy SKUs and all. `INFER_SCHEMA` reads the column names and types from each CSV, so nobody hand-writes DDL.
-- **Silver** is the cleaned copy: real data types, the latest version of each order line, `UPPER(TRIM(SKU))` so SKUs join, and a REGION (US or Canada) on every customer.
-- CoCo writes and runs all the SQL. You approve each statement before it runs.""",
+    """You'll see three schemas in **MEVO_HOL**, each a cleaner version of the one before:
+
+| Schema | What's in it | After this step |
+|---|---|---|
+| **BRONZE** | The raw files, exactly as they came out of the ERP and Salesforce (mistakes included) | 12 tables, one per file. `RAW_SALES_ORDER_LINES` has 4,463 rows |
+| **SILVER** | The same data, cleaned up: duplicates removed, part numbers made consistent, each customer tagged US or Canada | 8 tables. `ORDER_LINES` has 4,423 rows (40 duplicates gone) |
+| **GOLD** | Business-ready tables for fill rate, penalties and stock risk | Empty for now. You build it in Step 3 |
+
+CoCo reads the column names from each file and writes all the SQL. You just approve it.""",
     """Today the fill-rate number comes from spreadsheets stitched together from ERP and Salesforce exports, so Finance and Supply Chain argue about whose number is right. Landing the raw extracts once and cleaning them in one governed place is the first step to **one fill-rate number everyone trusts**.""",
 )
 
