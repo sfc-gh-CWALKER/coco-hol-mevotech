@@ -49,6 +49,15 @@ def look(prompt_id, title, text):
         render_prompt(prompt_id, f"Look at the output: {title}", text)
 
 
+WALK = {0: ("Opens a notebook, FILL_RATE_ANALYTICS, on this morning's MEVO_HOL data.", 'CoCo in Snowsight Workspaces creates it and the first cells, running as your role.', 'One shared, governed place instead of a spreadsheet on a laptop; anyone can rerun it.', None), 1: ('Charts 24 months of fill rate against the 94% target.', 'A SQL cell feeds its result straight into a Python chart cell. No export.', "SQL and Python side by side, and proof we're on the same numbers as this morning.", '~92% since August, below target every month.'), 2: ('Breaks short shipments down by reason, product line and supplier.', 'Grouped SQL plus two charts, including suppliers ranked by shorts.', 'Turns "we\'re short" into "here\'s who and what to fix".', 'Pune Precision Bearings drives about half the shorts, mostly Wheel Hub.'), 3: ('Builds monthly sales per line and trains a first forecast with Sep to Nov hidden.', 'One SQL call, SNOWFLAKE.ML.FORECAST: no Python libraries, no servers.', 'Hiding three months is a fair exam: we score it before anyone trusts it. Monthly beats weekly.', 'Weekly to monthly cut Control Arms error from ~49% to ~6%.'), 4: ("Scores ML and the planners' Excel on the same hidden quarter.", 'Compares each forecast with actual sales; average error per line (MAPE).', 'We measure "is ML better?" instead of debating it.', 'ML wins only on Control Arms; planners win the rest.'), 5: ("Retrains with the planners' forecast as an extra input.", "Adds a PLANNER_VALUE column; EXPLAIN_FEATURE_IMPORTANCE shows how much it's used.", "Not ML or people: the planners' judgement becomes an input you can measure.", 'TTX Brake Pads: ~11% error to ~2%.'), 6: ('Forecasts Jan to Mar 2027 per line, with a range, and saves it to Gold.', 'Retrains on all history and writes GOLD.SALES_FORECAST_NEXT_QTR.', 'A governed table everyone can use: Finance, Supply Chain, the agent, the dashboard.', '~$10.7M vs $11.9M last Q1; Wheel Hub ~30% down with the widest range.'), 7: ('Adds the forecast and stock-risk tables to the semantic view, then asks the agent about Q1.', 'CoCo updates the semantic view, re-grants the roles, and we test in the agent Preview.', "One assistant now answers what happened, why, and what's next.", 'Read the table the agent shows, not just its first sentence.'), 8: ('Adds a Forecast tab to the Monday dashboard from Lab 2.', 'CoCo adds the Q1 total, a chart with the range and a table; then Publish.', 'Leadership sees the plan next to fill rate, with the same roles, at the same link.', "One dashboard: where we are and where we're heading.")}
+
+
+def walk(n):
+    what, how, why, found = WALK[n]
+    with st.container(border=True):
+        st.markdown(":material/record_voice_over: **Walkthrough**  \n**What:** " + what + "  \n**How:** " + how + "  \n**Why:** " + why + (("  \n**Result:** " + found) if found else ""))
+
+
 render_hero(
     "Hands-on Lab 3 · Afternoon",
     "Predict Next Quarter's Sales",
@@ -60,7 +69,6 @@ st.info("""**The story for the afternoon.** This morning you built governed Gold
 In this lab you analyse fill rate in a notebook, train a forecast in one SQL call, **test it fairly against the planners' Excel forecast**, combine the two, and hand the result to this morning's agent.
 Same database (MEVO_HOL), same tables, same semantic view.""")
 
-st.info(":material/slideshow: **Short on time?** Open **Lab 3 walkthrough (finished lab)** in the sidebar for a step-by-step tour of the finished lab.")
 render_credit_tips()
 st.info(":material/bolt: **Keep it fast: run only the new cells.** Each prompt adds cells to the end of the same notebook. If CoCo says *Running the whole notebook*, stop it and say **run only the cells you just added**. Rerunning everything retrains the earlier models every time, which adds several minutes per step.")
 
@@ -119,6 +127,7 @@ Your numbers will be close to these. **The takeaway:** ML doesn't replace your p
 # ---------------------------------------------------------------- Step 0
 st.markdown("---")
 render_step(0, "Create the notebook", 3)
+walk(0)
 based_on("ingest", "rag")
 story(
     """Gurvinder asked for **notebooks with Python and SQL**: a place to explore, chart and model data without exporting it to a laptop.""",
@@ -168,6 +177,7 @@ with st.container(border=True):
 # ---------------------------------------------------------------- Step 1
 st.markdown("---")
 render_step(1, "Fill-rate trend (SQL + Python)", 6)
+walk(1)
 based_on("ingest")
 story(
     """Before forecasting, look at the trend you're trying to explain. This step also shows the pattern the whole lab uses.""",
@@ -210,6 +220,7 @@ render_clue("The notebook shows the same story as this morning: the slide below 
 # ---------------------------------------------------------------- Step 2
 st.markdown("---")
 render_step(2, "Root cause by reason, line and supplier", 8)
+walk(2)
 based_on("ingest")
 story(
     """Fill rate fell from August. Before predicting next quarter, Supply Chain needs to know **why**, because the same causes will drive the forecast.""",
@@ -264,6 +275,7 @@ render_clue("<b>The root cause, quantified:</b> one supplier, <b>Pune Precision 
 # ---------------------------------------------------------------- Step 3
 st.markdown("---")
 render_step(3, "Monthly sales series and a fair holdout test", 10)
+walk(3)
 based_on("fcst_ad", "fcst_cls")
 story(
     """Finance asks **how much will we sell next quarter?** Test a forecast the way you'd test a planner: **hide the last quarter, forecast it, and compare with what actually happened.**""",
@@ -359,6 +371,7 @@ render_catch_up(CU_3)
 # ---------------------------------------------------------------- Step 4
 st.markdown("---")
 render_step(4, "Evaluate: ML vs the planners' Excel forecast", 7)
+walk(4)
 based_on("fcst_cls")
 story(
     """Accuracy only means something next to **today's process**. The planners already forecast in Excel, so score both on the same hidden quarter.""",
@@ -422,6 +435,7 @@ render_clue("<b>Can we trust a forecast to plan the fix?</b> On its own, ML only
 # ---------------------------------------------------------------- Step 5
 st.markdown("---")
 render_step(5, "Combine them: the planner forecast as a feature", 9)
+walk(5)
 based_on("fcst_ad")
 story(
     """The planners know things the history doesn't, like supplier issues and customer commitments. The model sees patterns they miss. So **use both**.""",
@@ -502,6 +516,7 @@ render_clue("<b>ML plus the planners beats either alone</b> on several lines: TT
 # ---------------------------------------------------------------- Step 6
 st.markdown("---")
 render_step(6, "Forecast Q1 2027 and save it to Gold", 6)
+walk(6)
 based_on("fcst_ad")
 story(
     """The hidden quarter was only for testing. Now train on **all** the history and forecast the real next quarter.""",
@@ -567,6 +582,7 @@ render_clue("<b>Q1 2027 is forecast</b> by product line with a range. A wide ran
 # ---------------------------------------------------------------- Step 7
 st.markdown("---")
 render_step(7, "Close the loop: ask the agent about the forecast", 6)
+walk(7)
 based_on("agents", "supply")
 story(
     """The forecast is only useful if people can ask about it where they already work: **CoWork and this morning's agent**.""",
@@ -624,6 +640,7 @@ render_catch_up(CU_7)
 # ---------------------------------------------------------------- Step 8
 st.markdown("---")
 render_step(8, "Add a Forecast tab to the morning's dashboard", 5)
+walk(8)
 st.caption(":material/menu_book: Docs: [Snowflake Dashboards](https://docs.snowflake.com/en/user-guide/snowflake-dashboards)")
 story(
     """Leadership's Monday review should show **next quarter**, not just last month. Add it to the dashboard from Lab 2 instead of building a new report.""",
