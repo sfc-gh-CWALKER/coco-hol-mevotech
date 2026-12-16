@@ -570,33 +570,54 @@ based_on("agents", "supply")
 story(
     """The forecast is only useful if people can ask about it where they already work: **CoWork and this morning's agent**.""",
     """- Add the forecast table to the **same semantic view**, with a *forecast sales* metric and words like *next quarter*.
-- The agent already uses that view, so it answers forecast questions **with no changes**.
+- Also add the **stock-risk** table, so it can say which parts are at risk.
+- The agent already uses that view, so it answers these questions **with no changes**.
 - This morning's access rules still apply.""",
     """**Today:** *what's next quarter, and are we ready?* needs three reports and a meeting.
 **After this step:** one assistant answers **what happened, why, and what's next**.
 **So what:** try *Control Arms is our biggest line next quarter. Is its fill rate on target, and are any parts at risk?*""",
 )
-render_prompt("Prompt L2.7", "Add the Forecast to the Semantic View and Ask the Agent", """1. ADD THE FORECAST to semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV
-   (CREATE OR REPLACE with everything it already has, plus the forecast;
-   if the forecast table is already in it, keep it once)
-   - table MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR
-   - dimensions PRODUCT_LINE, FORECAST_MONTH
-   - facts FORECAST_VALUE, LOWER_BOUND, UPPER_BOUND
-   - metric FORECAST_SALES = SUM(FORECAST_VALUE)
-   - synonyms "forecast", "next quarter" for FORECAST_SALES
+render_prompt("Prompt L2.7", "Add the Forecast and Stock Risk to the Semantic View", """Update semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV.
+CREATE OR REPLACE it with EVERYTHING it already has (tables, relationships, facts,
+dimensions, metrics, synonyms, instructions, verified queries), plus:
+
+1. THE FORECAST: table MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR (no relationship needed)
+   - dimensions PRODUCT_LINE, FORECAST_MONTH; facts FORECAST_VALUE, LOWER_BOUND, UPPER_BOUND
+   - metric FORECAST_SALES = SUM(FORECAST_VALUE), synonyms "forecast", "next quarter"
    - instruction: "next quarter" means January to March 2027
-   - GRANT SELECT on the table to MEVO_FINANCE and MEVO_SUPPLY_CHAIN
 
-2. ASK MEVO_FILL_RATE_AGENT:
-   "What is the sales forecast for next quarter by product line, and which line has
-   the widest range of uncertainty?"
+2. STOCK RISK: table MEVO_HOL.GOLD.SKU_STOCK_RISK, related to DIM_PRODUCT on SKU
+   - dimensions RISK_TIER, NEXT_PROMISED_DATE; facts AVAILABLE_QTY, WEEKS_OF_COVER, OPEN_PO_QTY
+   - synonyms "stock risk", "at risk" for RISK_TIER
 
-3. ASK:
-   "Control Arms is our biggest line next quarter. What's its fill rate this month
-   and are any Control Arm SKUs at stock risk?"
+3. GRANTS (CREATE OR REPLACE removes the old ones):
+   - GRANT SELECT on the semantic view, SALES_FORECAST_NEXT_QTR and SKU_STOCK_RISK
+     to MEVO_FINANCE and MEVO_SUPPLY_CHAIN
 
-Show the answers and the tools used.""")
-render_expected("The agent answers the forecast question from the new table, then combines forecast, fill rate and stock risk in one answer. Try the same question in CoWork as MEVO_FINANCE.")
+Then DESCRIBE it and run one test query of FORECAST_SALES by PRODUCT_LINE.
+Don't call the agent: I'll test it in the Snowsight UI.""")
+render_expected("DESCRIBE shows the two new tables and the FORECAST_SALES metric, the grants are back, and the test query returns 7 product lines with Control Arms the biggest (about $3.8M for January to March).")
+
+st.markdown("""**Now ask the agent, in the Snowsight UI** (no CoCo credits). Open **AI & ML, then Agents, then MEVO_FILL_RATE_AGENT, then Preview**, click **New thread**, and paste each question. The agent picks up the new tables automatically, because it already uses this semantic view.""")
+for q in [
+    "What is the sales forecast for next quarter by product line, and which line has the widest range of uncertainty?",
+    "Control Arms is our biggest line next quarter. What's its fill rate this month, and are any Control Arms SKUs at stock risk?",
+]:
+    st.code(q, language="text", wrap_lines=True)
+render_expected("""**Question 1:** a table of the January to March 2027 forecast by product line, often with a range chart. **Control Arms is the biggest** (about $3.8M), and **Wheel Hub Assemblies has the widest range** (about $2.2M to $3.5M, a spread of about $1.2M).
+**Question 2:** Control Arms fill rate this month is about **93.6%**, just under 94%, with a few SKUs short (for example MVT-CA-1001 on allocation and MVT-CA-1015 on quality hold), plus their **risk tier** and when supply is due. It may also quote a supplier note from Search, for example a Ningbo port-congestion delay.""")
+with st.container(border=True):
+    st.markdown("""#### :material/school: How to read this (no AI background needed)
+
+**What we just did.** We gave the morning's semantic view two new tables: the **forecast** from Step 6 and the **stock-risk** table from Lab 1. The agent reads that view, so it can now answer questions about **next quarter** and **which parts are at risk**, without anyone changing the agent.
+
+**Click Show inspector** (or the tool steps) to see how it answered. Question 2 typically uses **Analyst** several times (fill rate, short SKUs, risk tier) and **Search** for the supplier note: one question, several tools, one answer.
+
+**Read the headline critically.** The agent writes its summary sentence from the results, and it can occasionally get it wrong, for example calling Wheel Hub "the biggest" when the table it just showed says Control Arms. The **numbers in the table** come straight from the semantic view, so trust those, and tell people to check the table, not just the first sentence. This is the same lesson as Step 6: check before you rely on it.
+
+**Why the grants step matters.** Replacing a semantic view removes the access you'd granted on it. Without step 3, Finance and Supply Chain would suddenly get *no access* in CoWork. Granting again straight after any replace is a good habit.
+
+**The so-what:** one assistant now covers **what happened** (fill rate), **why** (documents), and **what's next** (the forecast and the parts at risk). A question that used to need three reports and a meeting.""")
 render_catch_up(CU_7)
 
 # ---------------------------------------------------------------- Step 8
