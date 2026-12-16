@@ -511,6 +511,23 @@ story(
 **After this step:** Finance has a **Q1 2027 forecast by product line, with a range**, refreshable any time.
 **So what:** a wide range on Wheel Hub tells Supply Chain to **hold more safety stock** there.""",
 )
+with st.expander(":material/build: Loaded the lab data before December 16? Fix the planners' future months first (1 min)", expanded=False):
+    st.markdown("""An earlier copy of the planners' Excel forecast had **December 2026 to March 2027 far too low** (about a tenth of normal). If your Q1 2027 forecast comes out 60 to 90% below last year on most lines, that's why. Run this once in a **new CoCo chat** (or the SQL in a worksheet), then rerun Prompt L2.6. Data loaded on or after December 16 is already fixed.""")
+    render_prompt("Prompt L2.6-fix", "Fix the Planners' Future Months", """Fix the planner forecast for December 2026 to March 2027. Use role ACCOUNTADMIN.
+
+1. UPDATE MEVO_HOL.BRONZE.RAW_MANUAL_FORECAST t
+   SET FORECAST_QTY = ROUND(p.FORECAST_QTY * 1.05)
+   FROM MEVO_HOL.BRONZE.RAW_MANUAL_FORECAST p
+   WHERE p.SKU = t.SKU AND p.FORECAST_MONTH = DATEADD(year, -1, t.FORECAST_MONTH)
+     AND t.FORECAST_MONTH >= '2026-12-01'
+   (each future month = the same month last year + 5%, as a planner would)
+
+2. Rebuild MEVO_HOL.SILVER.FORECAST_MONTHLY from Bronze the same way it was built
+   (if it's a dynamic table, ALTER DYNAMIC TABLE ... REFRESH instead)
+
+3. Show total planner value (FORECAST_QTY x LIST_PRICE) by month from Sep 2026 to Mar 2027.
+   Every month should now be roughly $3M to $5M.""")
+
 render_prompt("Prompt L2.6", "Final Model and Q1 2027 Forecast", """Add a final section:
 
 1. TRAIN CREATE OR REPLACE SNOWFLAKE.ML.FORECAST MEVO_HOL.GOLD.SALES_FORECAST_MODEL
@@ -529,11 +546,23 @@ render_prompt("Prompt L2.6", "Final Model and Q1 2027 Forecast", """Add a final 
 
 Add these as NEW cells at the end and run only the new cells.
 Don't rerun the earlier cells (that retrains earlier models and takes minutes).""")
-render_expected("SALES_FORECAST_NEXT_QTR with 28 rows (7 lines x 4 months). Control Arms leads Q1 2027 at about $3.6M, and Wheel Hub Assemblies has the widest range.")
+st.caption(":material/timer: Takes about 3 minutes (the final model is trained on all the history).")
+render_expected("""**SALES_FORECAST_NEXT_QTR** with **28 rows** (7 product lines x 4 months, December 2026 to March 2027), each with a forecast, a low and a high. Then a **Q1 2027 vs Q1 2026** table and bar chart.
+
+**Sanity check:** each line's Q1 2027 should be **in the same range as Q1 2026** (roughly within 20% either way), with Control Arms and Wheel Hub the biggest lines. If most lines come out **60 to 90% lower**, the planners' future months are wrong: use the fix above.""")
+with st.container(border=True):
+    st.markdown("""#### :material/school: How to read this (no ML background needed)
+
+**What we just did.** We stopped testing and did it for real: trained the final model on **all** 23 months, gave it the planners' numbers for the coming months, and saved its forecast as a Gold table the agent and dashboard can use.
+
+**Forecast, low and high.** For each line and month, the model's best guess plus a **likely range** (the same 90% band as before). A **wide** range means *less certain*: plan with more safety stock. A **narrow** range means you can plan tighter.
+
+**Read it critically.** A forecast is only as good as its inputs. This model leans on the planners' numbers, so if those are stale or half-filled, the forecast follows them. Always compare with last year before anyone uses it. That's the check in *You should see* above, and the reason the forecast belongs in governed data everyone can see and question.
+
+**The so-what:** Finance now has a **Q1 2027 sales forecast by product line, with a range**, sitting next to the fill-rate data, and it can be refreshed any time with one rerun.""")
 look("Prompt L2.6b", "Read the forecast table", """Read-only. Show MEVO_HOL.GOLD.SALES_FORECAST_NEXT_QTR for January to March 2027 as a pivot:
 product lines as rows, months as columns, forecast values in $K.
 Add a column for the range (upper minus lower) as a % of the forecast, and flag any line over 50%.""")
-render_explanation("Talk track: read the forecast critically", "Some lines (Wheel Hub, TTX) come out well below recent quarters because the planners' future numbers pull them down. Ask the room: *is that a real planned reduction, or a stale Excel tab?* That conversation is exactly why the forecast belongs in governed data that everyone can see.")
 render_catch_up(CU_6)
 
 render_clue("<b>Q1 2027 is forecast</b> by product line with a range. A wide range on Wheel Hub means carrying more safety stock there, which is exactly the line we need to fix.", "", "", "📈")
