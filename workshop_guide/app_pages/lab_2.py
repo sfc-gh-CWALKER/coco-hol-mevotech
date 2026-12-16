@@ -277,7 +277,36 @@ Everything uses CREATE OR REPLACE, so it's safe to rerun.
    for Control Arms and Wheel Hub Assemblies
 
 Run all cells.""")
-render_expected("23 months of history per product line, a trained SALES_BACKTEST_MODEL, 21 forecast rows (7 lines x 3 months) and two charts with an interval band.")
+st.caption(":material/info: CoCo may show its plan first and ask **Proceed, modify, or cancel?** Answer **proceed**. Training takes about 1 to 3 minutes. If CoCo offers to also print the holdout error (MAPE), say yes: it's the number Step 4 uses.")
+render_expected("""**Four things are created in MEVO_HOL.GOLD:**
+- `MONTHLY_SALES_BY_LINE`: **23 months** (Jan 2025 to Nov 2026) of ordered sales per product line. The partial December is left out so it doesn't look like a sudden drop.
+- `MONTHLY_SALES_TRAIN`: the same, but **stopping at August 2026**. September to November is hidden from the model: that's the **holdout quarter**.
+- `SALES_BACKTEST_MODEL`: the trained forecast model.
+- `SALES_BACKTEST`: its forecast for the hidden quarter, **21 rows** (7 product lines x 3 months), each with a forecast, a low and a high.
+
+**And two charts** like the ones below: blue is what really happened, orange is the forecast, the shaded band is the likely range, and the grey area is the hidden quarter.""")
+st.image(str(Path(__file__).parent.parent / "static" / "lab2_backtest.png"), caption="Backtest: Control Arms (left) is close; Wheel Hub Assemblies (right) overshoots in November. The grey area is the quarter the model never saw.")
+with st.container(border=True):
+    st.markdown("""#### :material/school: How to read this (no ML background needed)
+
+**What we just did.** We pretended it was the end of August, asked the model to forecast September to November, then compared that with what actually happened. That's a **backtest**: the fairest way to judge a forecast before anyone relies on it.
+
+**The shaded band (the "90% interval").** The model's likely range. It's saying: *"I'm 90% sure the real number lands in here."* A good model has most actual points inside the band, and a narrow band means it's confident.
+
+**The error number (MAPE).** The average miss, as a percentage. **5.7%** means the forecast was off by about 6 cents in the dollar, on average. Under about 10% is good for monthly sales.
+
+**What our result says:**
+
+| Product line | Average miss | What happened |
+|---|---|---|
+| **Control Arms** | **about 6%** | All 3 months inside the band, and November almost exactly right. A steady line, so the model does well. |
+| **Wheel Hub Assemblies** | **about 23%** | September and October inside the band, but **November overshoots by about $600K**. Look at the chart: last November had a huge spike (about $2.35M), so the model expected the same seasonal jump again. It didn't come. |
+
+**The so-what, in one line:** the model is already good on steady lines, but it **only knows history**. It can't know that a spike last year was a one-off, or that Pune's supply problems are holding Wheel Hub back. Your planners do. That's exactly what the next two steps test: **Step 4** compares the model with the planners' own Excel forecast, and **Step 5** gives the model the planners' numbers as an extra input.""")
+render_presenter("""**Say this out loud:** "We hid the last quarter and asked the model to forecast it. Control Arms: within 6%, every month inside the band. Wheel Hub: fine for two months, then it overshot November because last November had a big spike. The model only knows history. Who in this room would have known last year's spike wasn't coming back? The planners. So let's test the model against them, and then combine the two."
+
+If someone asks *"what's gradient boosting?"*: "It's the method the model uses to learn patterns like trend and seasonality from the history. You don't need to tune it: one SQL statement does it."
+""")
 look("Prompt L2.3b", "What did the model produce?", """Read-only.
 1. Show MONTHLY_SALES_BY_LINE: months per product line, first and last month
 2. Show the 21 rows of GOLD.SALES_BACKTEST (series, month, forecast, lower, upper)
