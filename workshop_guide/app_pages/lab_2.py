@@ -126,11 +126,30 @@ story(
 **So what:** anyone on the team can rerun it next month and **get the same answer**.""",
 )
 with st.container(border=True):
-    st.markdown("""In Snowsight go to **Projects, then Workspaces, then + Add new, then Notebook**. Name it `FILL_RATE_ANALYTICS`, choose warehouse `MEVO_WH`, and use role **ACCOUNTADMIN** (or your lab role).
-Open the **Cortex Code** panel in the workspace. Each prompt below asks CoCo to write and run cells in this notebook.
+    st.markdown("""**1. Create the notebook.** In Snowsight go to **Projects, then Workspaces, then + Add new, then Notebook**. Name it `FILL_RATE_ANALYTICS`, and use role **ACCOUNTADMIN**.
+
+**2. Connect it (first time only).** Click **Connect**. A **Connect your notebook** dialog opens: this creates a small personal compute service that runs your Python cells. Keep the defaults, and change one thing:
+
+| Setting | Use |
+|---|---|
+| Service name | Keep the default (for example `ADMIN_SERVICE_1`) |
+| Artifact repositories | Keep `SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY` |
+| Enable distributed compute | **Off** |
+| Runtime | Keep the default (Python 3.12) |
+| Service settings → Compute type | **CPU** (not GPU) |
+| Service settings → Compute pool | Keep `SYSTEM_COMPUTE_POOL_CPU` |
+| Service settings → **Idle timeout** | **Change 24 hours to 1 hour** (or the shortest option), so it stops costing credits soon after the lab |
+
+Leave secrets, custom image and stage mounts empty. Click **Create and connect**. The first start takes **1 to 3 minutes**: read the next step while it starts.
+
+**3. Set the warehouse.** SQL cells run on a warehouse: choose **MEVO_WH** in the notebook's warehouse selector.
+
+**4. Open the Cortex Code panel** in the workspace. Each prompt below asks CoCo to write and run cells in this notebook.
 
 :material/lightbulb: Read the code CoCo writes. The goal is for the team to leave knowing *how* SQL and Python work together here.""")
 render_troubleshoot([
+    ("Connect is stuck on *Starting* for more than 5 minutes", "Refresh the page and click **Connect** again; it reuses the same service. If it still fails, check the role is ACCOUNTADMIN."),
+    ("You see a GPU option and wonder if you need it", "No. This lab is SQL plus light Python; CPU is enough and much cheaper."),
     ("No rows / *input_data is empty* later on", "Lab 1's row access policy is filtering rows for your role. Use ACCOUNTADMIN or MEVO_FINANCE, and build the series from SILVER tables as the prompts say."),
 ])
 
