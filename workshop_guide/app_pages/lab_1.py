@@ -1059,11 +1059,12 @@ with c3.container(border=True):
 
 You'll see *What insights can I help with?* Just ask: the **Default profile** routes each question to **Mevotech Fill Rate Assistant** for you.
 
-If you see **Mevotech Fill Rate Assistant** under the question box, click it to see its **sample questions**. If CoWork has no agents, open the **Prompt L1.6d** box below, run it, then refresh.""")
+If you see **Mevotech Fill Rate Assistant** under the question box, click it to see its **sample questions**. If CoWork doesn't answer with it, run **Prompt L1.6d** below, then start a new chat.""")
     ui_shot("cowork_landing.png", "The CoWork landing page with your agent and its sample questions")
-st.success(":material/check_circle: **If Mevotech Fill Rate Assistant already answers in CoWork, skip Prompt L1.6d and carry on.** Many accounts pick up the agent automatically.")
-with st.expander(":material/build: Only if CoWork shows **no agents** (or says no agent can help): Prompt L1.6d"):
-    st.markdown("Some accounts start CoWork with an **empty Default profile**, which routes questions to agents but has none yet. This prompt adds your agent to it. It's **safe to rerun**: it keeps everything already in the profile and only adds what's missing.")
+st.markdown("""**4. Add your agent to the CoWork profile (Prompt L1.6d)**
+CoWork answers through a **profile**, a router that only sends questions to the agents listed in it. Enable CoWork creates a **Default profile** with no Mevotech agent in it, so CoWork can't reach your agent until you add it. Run this prompt once.""")
+with st.container(border=True):
+    st.caption(":material/verified: **Safe to rerun.** It keeps every agent already in the profile (shared demo accounts can have dozens) and only adds yours if it's missing.")
     render_prompt("Prompt L1.6d", "Make the Agent Available in CoWork", """Make MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT available in Snowflake CoWork.
     Use role ACCOUNTADMIN. Safe to rerun.
     
