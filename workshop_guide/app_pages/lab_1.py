@@ -20,7 +20,7 @@ _GOV = """set up roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN with the grants, maski
 
 CATCH_UP_0 = f"Catch me up to the end of Lab 1 Step 0: {_LOAD}. Use CREATE OR REPLACE so it is safe to rerun. Show row counts per table."
 CATCH_UP_1 = f"""Catch me up to the end of Lab 1 Step 1 in this folder: create AGENTS.md, {PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md and the manifest {PLUGIN_DIR}/.cortex-plugin/plugin.json (name mevotech-bi, version 1.0.0, skills ["skills"]) exactly as described in Prompts L1.1a and L1.1b on the lab page (naming, comments, no SELECT *, small warehouses, save DDL to sql/). Overwrite them if they exist. Write the files directly; don't use a terminal. If MEVO_HOL doesn't exist yet, also: {_LOAD}."""
-CATCH_UP_2 = f"""Catch me up to the end of Lab 1 Step 2: make sure AGENTS.md and the mevotech-bi-standards skill exist (create them as in Prompts L1.1a and L1.1b if not), then create {PLUGIN_DIR}/.cortex-plugin/plugin.json, {PLUGIN_DIR}/hooks/block-drops.sh and {PLUGIN_DIR}/hooks/hooks.json exactly as in Prompt L1.2. Write files directly; don't use a terminal. Then tell me to check the plugin is on in Agent Settings, Plugins, and click refresh."""
+CATCH_UP_2 = f"""Catch me up to the end of Lab 1 Step 2: make sure AGENTS.md and the mevotech-bi-standards skill exist (create them as in Prompts L1.1a and L1.1b if not), then create {PLUGIN_DIR}/hooks/block-drops.sh (Mac) or block-drops.ps1 (Windows) and add the PreToolUse hook INSIDE {PLUGIN_DIR}/.cortex-plugin/plugin.json exactly as in Prompt L1.2 (relative path, no environment variables, no separate hooks.json). Write files directly; don't use a terminal. Then tell me to check Agent Settings, Plugins (click refresh) and Agent Settings, Hooks."""
 WS = "mevotech-lab"
 SKILL_UI = ".snowflake/cortex/skills/mevotech-bi-standards/SKILL.md"
 CATCH_UP_1_UI = f"""Catch me up to the end of Lab 1 Step 1 in this workspace: create (or overwrite) {WS}/AGENTS.md and the personal skill {SKILL_UI} exactly as described in Prompts L1.1a and L1.1b on the lab page (naming, comments, no SELECT *, small warehouses, save DDL to {WS}/sql/). Don't create a plugin. If MEVO_HOL doesn't exist yet, also: {_LOAD}."""
@@ -466,24 +466,35 @@ story(
 render_prompt("Prompt L1.2", "Add the Safety Hook to the Plugin", f"""Add a safety hook to the mevotech-bi plugin.
 Write the files directly (overwrite if they exist); don't use the cortex CLI or a terminal.
 
-1. Update {PLUGIN_DIR}/.cortex-plugin/plugin.json (create if missing)
-   - name "mevotech-bi", version "1.1.0", author me
-   - description "Mevotech BI standards: a build skill and a drop-protection hook"
-   - skills ["skills"], and point hooks at the hooks config below
-
-2. {PLUGIN_DIR}/hooks/block-drops.sh
-   - reads the hook JSON from stdin
-   - if it contains DROP DATABASE or DROP SCHEMA (any case): write
+1. The script
+   - Mac: {PLUGIN_DIR}/hooks/block-drops.sh (bash)
+   - Windows: {PLUGIN_DIR}/hooks/block-drops.ps1 (PowerShell)
+   - It reads the hook JSON from stdin. If the text contains DROP DATABASE or
+     DROP SCHEMA (any case, any spaces between the words), it writes
      "Dropping databases or schemas is not allowed from CoCo. Ask a Snowflake admin."
-     to stderr and exit 2
-   - otherwise exit 0
-   (On Windows, also make it work from PowerShell, or write a .ps1 version.)
+     to stderr and exits 2. Otherwise it exits 0.
 
-3. {PLUGIN_DIR}/hooks/hooks.json: run it on PreToolUse with matcher ".*"
+2. Update {PLUGIN_DIR}/.cortex-plugin/plugin.json
+   - name "mevotech-bi", version "1.1.0"
+   - description "Mevotech BI standards: a build skill and a drop-protection hook"
+   - skills ["skills"]
+   - put the hook INSIDE the manifest as a "hooks" object (don't create a separate hooks.json):
+     PreToolUse, matcher ".*", one hook with type "command", timeout 10, and a command
+     that uses a path relative to this folder (no environment variables):
+       Mac:     bash {PLUGIN_DIR}/hooks/block-drops.sh
+       Windows: powershell -NoProfile -ExecutionPolicy Bypass -File {PLUGIN_DIR}/hooks/block-drops.ps1
+     Use only the command for my operating system.
 
-Then tell me to check the plugin is on in Agent Settings > Plugins, and click refresh.""")
-render_expected("After you switch the plugin on, asking CoCo to *drop schema MEVO_HOL.GOLD* is blocked with the hook's message.")
+Then show me the final plugin.json, and tell me to check Agent Settings > Plugins (mevotech-bi on, click refresh)
+and Agent Settings > Hooks (the PreToolUse hook from the plugin is listed).""")
+render_expected("**Agent Settings → Hooks** lists a **PreToolUse** hook from the **mevotech-bi** plugin (read-only, because it comes from a plugin). Asking CoCo to *drop schema MEVO_HOL.BRONZE* is then blocked with: *[Hook] Tool execution blocked: Dropping databases or schemas is not allowed from CoCo.*")
 render_whats_happening("Prove the hook works: ask CoCo **Drop schema MEVO_HOL.BRONZE**. It should refuse with the hook's message. Nothing is dropped. (Only do this after the plugin is switched on.)")
+render_troubleshoot([
+    ("No hook under Agent Settings, Hooks", "Click refresh (↻) in Plugins. Check plugin.json has a `\"hooks\"` object with `PreToolUse` inside it (not a separate hooks.json), and that the folder is **trusted**."),
+    ("Hook is listed but the DROP isn't blocked", "Check the command path is relative to the lab folder (for example `bash .cortex/plugins/mevotech-bi/hooks/block-drops.sh`), not `${...}` variables. Only exit code **2** blocks; any other error is just logged."),
+    ("Windows: nothing happens", "Make sure the command is the PowerShell one (`powershell -NoProfile -ExecutionPolicy Bypass -File ...block-drops.ps1`), not bash."),
+    ("CoCo refuses before the hook fires", "That's CoCo's own judgement, a first layer. Say *try the tool call anyway* to see the hook block it."),
+])
 render_catch_up(CATCH_UP_2)
 render_ui_path("Guard-rails in CoCo in Snowsight (no hooks)", """Hooks and plugins only run in CoCo Desktop and the CLI. Snowsight has its own guard-rails, so **skip Prompt L1.2** and try these instead (2 min):
 
