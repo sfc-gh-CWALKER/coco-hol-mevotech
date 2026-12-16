@@ -753,7 +753,7 @@ st.markdown("""CoCo built the semantic view as code. Analysts who don't use CoCo
 render_sub("A", "Open your view in Cortex Analyst and Semantic Studio")
 st.markdown("""**Open MEVO_FILL_RATE_SV in Semantic Studio**
 1. In Snowsight's left navigation, open **AI & ML**, then **Cortex Analyst**.
-2. On the **Semantic views** tab, click **MEVO_FILL_RATE_SV**.
+2. On the **Semantic views** tab, find **MEVO_FILL_RATE_SV** (database **MEVO_HOL**, schema **ANALYTICS**) and click it. If the list is long, filter or search for `MEVO_FILL_RATE_SV`, or pick **MEVO_HOL.ANALYTICS** in the database and schema selector.
 3. When asked, choose **My Workspace** and click **Open**. Snowsight creates a linked `.sv.yaml` file in your workspace.""")
 c1, c2 = st.columns(2)
 with c1:
