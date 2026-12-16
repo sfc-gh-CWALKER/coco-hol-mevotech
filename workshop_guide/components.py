@@ -239,11 +239,19 @@ CREDIT_TIPS = """**:material/savings: Save AI credits: your trial has a limited 
 | Do this | Why |
 |---|---|
 | **Start a new chat for every step** (the **+** at the top of the CoCo panel, or the **💬 New chat** chip on each step) | Keeps each prompt small. The single biggest saving |
-| In the **model picker** under the chat box, choose **Auto (Efficient)**, not plain Auto or Balanced, with **low** thinking effort | Efficient routes to lower-cost models. Opus-class models with high effort cost several times more per prompt |
+| In the **model picker** under the chat box, change **Auto (Balanced)** (the default) to **Auto (Efficient)**, with **low** thinking effort | Efficient routes to lower-cost models. Opus-class models with high effort cost several times more per prompt |
 | Skip the **optional** *Look at the output* prompts unless you need them | They're read-only extras |
 | Use **MEVO_WH (XSMALL)** everywhere, and don't leave dashboards or notebooks running | Warehouses were about 20% of the dry-run spend |
 | If you fall behind, use the step's **Catch me up** prompt in a new chat, instead of debugging in a long chat | One focused prompt instead of many retries |
 """
+
+
+def render_model_tip():
+    """Reminder to switch the CoCo model picker from Auto (Balanced) to Auto (Efficient)."""
+    st.warning(":material/tune: **Model picker: switch to Auto (Efficient).** CoCo starts on **Auto (Balanced)**. "
+               "Click the model name under the chat box and choose **Auto (Efficient)** (and **low** effort if offered). "
+               "Do this in **every** new CoCo chat or panel: CoCo Desktop, the Workspace notebook and the dashboard. "
+               "It's the easiest way to make the trial's AI credits last the whole day.")
 
 
 def render_credit_tips():

@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step, render_trial_link, render_ui_path
+from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step, render_trial_link, render_ui_path, render_model_tip
 
 PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
 
@@ -177,6 +177,7 @@ render_ui_path("Run this lab in CoCo in Snowsight", f"""Can't install CoCo Deskt
 
 **One difference all day:** in Snowsight you call a skill with **`/`** (for example `/mevotech-bi-standards`) and point CoCo at a file with **`@`** (for example `@{WS}/AGENTS.md`). It's the same `/` in CoCo Desktop.""")
 
+render_model_tip()
 render_prompt("Prompt L1.0a", "Check Your Connection", """Tell me:
 - which Snowflake account, user, role and warehouse I'm connected to
 - which databases I can see

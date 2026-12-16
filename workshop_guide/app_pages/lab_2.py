@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step
+from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step, render_model_tip
 
 QS = {
     "ingest": ("Data Ingestion, Transformation & Delivery with CoCo", "https://www.snowflake.com/en/developers/guides/data-ingestion-transformation-delivery-coco/"),
@@ -147,6 +147,7 @@ Leave secrets, custom image and stage mounts empty. Click **Create and connect**
 **4. Open the Cortex Code panel** in the workspace. Each prompt below asks CoCo to write and run cells in this notebook.
 
 :material/lightbulb: Read the code CoCo writes. The goal is for the team to leave knowing *how* SQL and Python work together here.""")
+render_model_tip()
 render_troubleshoot([
     ("Connect is stuck on *Starting* for more than 5 minutes", "Refresh the page and click **Connect** again; it reuses the same service. If it still fails, check the role is ACCOUNTADMIN."),
     ("You see a GPU option and wonder if you need it", "No. This lab is SQL plus light Python; CPU is enough and much cheaper."),

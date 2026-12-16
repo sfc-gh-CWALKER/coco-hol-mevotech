@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_hero, render_sub, render_story, render_findings, render_before_after, render_clue, render_prompt, render_explanation, render_expected, render_troubleshoot, render_step, render_whats_happening
+from components import render_hero, render_sub, render_story, render_findings, render_before_after, render_clue, render_prompt, render_explanation, render_expected, render_troubleshoot, render_step, render_whats_happening, render_model_tip
 
 DOCS_DASH = "https://docs.snowflake.com/en/user-guide/snowflake-dashboards"
 DOCS_APP = "https://docs.snowflake.com/en/developer-guide/snowflake-app-runtime/about-snowflake-app-runtime"
@@ -46,7 +46,9 @@ st.markdown("""This part uses **CoCo in the Snowsight UI**, not CoCo Desktop. Da
 
 1. In Snowsight, go to **Projects**, then **Workspaces**, then **My Workspace**.
 2. Open the **CoCo** panel on the right (the ✦ button), and click **+** for a new chat.
-3. Check the top bar shows role **ACCOUNTADMIN** and a warehouse (MEVO_WH or COMPUTE_WH).""")
+3. Check the top bar shows role **ACCOUNTADMIN** and a warehouse (MEVO_WH or COMPUTE_WH).
+4. In the model picker under the chat box, change **Auto (Balanced)** to **Auto (Efficient)**.""")
+render_model_tip()
 
 render_sub("A2", "Ask CoCo to build the dashboard")
 render_prompt("Prompt L3.1", "Build the Fill-Rate Dashboard", """/dashboard Build (or rebuild, overwriting the existing file) a "Mevotech Fill Rate" dashboard.
