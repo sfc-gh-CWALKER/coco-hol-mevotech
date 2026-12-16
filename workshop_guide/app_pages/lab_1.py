@@ -884,6 +884,27 @@ story(
 **So what:** the agent (next step) can explain **why** a customer is short, not just by how much.""",
 )
 
+with st.container(border=True):
+    st.markdown("""#### :material/search: What is Cortex Search?
+
+**What it is.** Snowflake's built-in search engine for text. You point it at a column of documents, and it builds a search index that stays inside Snowflake, under your roles. There's no separate search tool to buy, host or secure.
+
+**What it does.**
+- **Finds by meaning, not just exact words.** Search *"hub assembly held at port"* and it also finds a report that says *"delayed in customs"*, even though the words differ.
+- **Still matches exact terms.** Part numbers like `MVT-HA-1008`, order numbers and customer names come back exactly.
+- **Filters before it searches.** For example *only contracts* or *only Keystone*, using the columns you list as **attributes**.
+- **Keeps itself up to date.** New case notes are picked up automatically (here, within an hour).
+
+**Why it matters in this lab.**
+
+| | Cortex Analyst (Step 4) | Cortex Search (this step) |
+|---|---|---|
+| Works on | Tables of numbers | Documents and text |
+| Answers | **What** happened: fill rate, sales, penalties | **Why** it happened: the contract clause, the case note, the supplier report |
+| Mevotech example | *"Keystone is below its contract fill-rate target this month"* | *"Keystone's contract sets that target and a penalty; the case notes and Pune Precision Bearings' delay reports explain the shortfall"* |
+
+In Step 6 the agent uses **both**, so one question gets the number **and** the reason, with the source document cited. Search is also what stops the agent guessing at reasons: it answers from Mevotech's own documents, not from general knowledge.""")
+
 render_prompt("Prompt L1.5", "Create the Cortex Search Service", """In MEVO_HOL.ANALYTICS:
 
 1. CREATE OR REPLACE TABLE MEVO_KNOWLEDGE_BASE
@@ -911,7 +932,7 @@ look("Prompt L1.5b", "Read the documents", """Read-only.
    and show the full text of the top result
 3. Search for anything about customer Keystone Fleet Parts (filter on its CUSTOMER_ID)
    and summarise what we've promised them in 3 bullets""")
-render_whats_happening("Indexing takes a minute or two. Use the time to explain hybrid search: keyword plus semantic matching, with filters on attributes like customer and document type.")
+render_whats_happening("Building the index takes a minute or two. Use the time to look at the panel above: Search finds documents by **meaning and by exact words** (like a part number), and can **filter first** by customer or document type.")
 render_catch_up(CATCH_UP_5)
 
 render_clue("<b>The why, in the documents:</b> supplier delay reports from <b>Pune Precision Bearings</b> (hub assemblies held at port) and case notes about stockouts. Numbers told us <i>what</i>; documents tell us <i>why</i>.", "", "", "📄")
