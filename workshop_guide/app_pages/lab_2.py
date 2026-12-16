@@ -166,7 +166,7 @@ Run all cells.""")
 render_expected("A line chart with a 94% target line: a spring dip (88.5% in April), a summer recovery, then a slide below target from August to 89.3% in November, plus a 3-bullet summary.")
 st.image(str(Path(__file__).parent.parent / "static" / "fill_rate_by_month_2026.png"), caption="Your chart should look like this (2026 shown). Same data as Lab 1, Step 3.")
 
-render_clue("The notebook shows the same story as this morning: the slide below 94% starts in August. Now dig into <b>which SKUs and suppliers</b> are behind it.", "92.1%", "since Aug")
+render_clue("The notebook shows the same story as this morning: the slide below 94% starts in August. Now dig into <b>which SKUs and suppliers</b> are behind it.", "~92%", "since Aug")
 
 # ---------------------------------------------------------------- Step 2
 st.markdown("---")

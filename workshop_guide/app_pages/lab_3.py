@@ -109,10 +109,10 @@ st.markdown("---")
 st.html("""<div class="mv-hero" style="padding:24px 30px"><div class="mv-kicker">The answer to the day's question</div>
 <h1 style="font-size:1.9rem">What does it take to get back above 94%?</h1>
 <p>Not a fix across 22,000 parts. <b>One product line, one supplier, a handful of SKUs and the customers with penalty clauses.</b> Before today Mevotech could see the fill rate; now it can see <b>what to fix, what each fix is worth, and who needs to act</b>.</p>
-<div class="mv-chips"><span class="mv-chip">Today <b>92.1%</b></span><span class="mv-chip">Target <b>94%</b></span><span class="mv-chip">Fix Wheel Hub → <b>95.3%</b></span></div></div>""")
+<div class="mv-chips"><span class="mv-chip">Today <b>~92%</b></span><span class="mv-chip">Target <b>94%</b></span><span class="mv-chip">Fix Wheel Hub → <b>95.3%</b></span></div></div>""")
 
 render_findings([
-    {"big": "95.3%", "label": "fill rate if Wheel Hub shortages were fixed (from 92.1%)", "color": "#2B75BB",
+    {"big": "95.3%", "label": "fill rate if Wheel Hub shortages were fixed (from about 92%)", "color": "#2B75BB",
      "what": "Stockouts and supplier delays on <b>Wheel Hub Assemblies</b>, one of 7 product lines, explain the whole miss.",
      "action": "Put the expedite budget and safety stock on Wheel Hub first, not spread across every line.", "who": "Supply Chain"},
     {"big": "46%", "label": "of all short-shipped units since August", "color": "#24282B",

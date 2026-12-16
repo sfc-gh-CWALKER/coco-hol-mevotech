@@ -590,13 +590,15 @@ st.image(str(Path(__file__).parent.parent / "static" / "fill_rate_by_month_2026.
 look("Prompt L1.3b", "Explore the Gold tables", """Read-only, don't change anything.
 
 1. Show 5 rows from each Gold table and the COMMENT on each table
-2. Which 3 SHORT_SHIP_REASONs cost the most SHORT_VALUE in the last 3 months?
-3. List the HIGH risk SKUs in SKU_STOCK_RISK with weeks of cover, next promised date and supplier
+2. Where are we short? Since 2026-08-01, join FACT_ORDER_LINE_FILL to SILVER.DIM_PRODUCT and show
+   short units and SHORT_VALUE by PRODUCT_LINE and SHORT_SHIP_REASON, biggest first,
+   plus each product line's share of total short units
+3. List the HIGH risk SKUs in SKU_STOCK_RISK with PRODUCT_LINE, weeks of cover, next promised date and supplier
 4. Total PENALTY_EXPOSURE by month for 2026
 5. List the files you saved in sql/ and show the skill checklist result
 
 One sentence on what each result means for Mevotech.""")
-render_expected("Stockouts and quality holds are the top short-ship reasons, 13 SKUs are HIGH risk (mostly Wheel Hub Assemblies), and penalty exposure climbs from September.")
+render_expected("**Wheel Hub Assemblies** is at the top of the short-ship table by a wide margin (about half of all short units and two-thirds of short value since August), mostly **SUPPLIER_DELAY**. Almost every HIGH-risk SKU is a Wheel Hub part (MVT-HA-...) from **Pune Precision Bearings**, and penalty exposure climbs again from September.")
 render_catch_up(CATCH_UP_3)
 render_ui_path("Build Gold with the skill in Snowsight", f"""Use Prompt L1.3 with **one change at the start**: add **`@{WS}/AGENTS.md`**, so the first line reads:
 
@@ -604,7 +606,7 @@ render_ui_path("Build Gold with the skill in Snowsight", f"""Use Prompt L1.3 wit
 
 Keep the rest of the prompt as it is. The DDL is saved to `{WS}/sql/` in your workspace, and the chart appears in the chat. **From Step 4 on, every prompt works as written in either surface.**""")
 
-render_clue("<b>First evidence:</b> network fill rate has slid below 94% since August, to <b>92.1%</b>. Stockouts and supplier delays are the biggest short-ship reasons, and <b>Wheel Hub Assemblies</b> leads the shorts.", "92.1%", "since Aug · target 94%")
+render_clue("<b>First evidence:</b> network fill rate has slid below 94% since August, to <b>about 92%</b>. One line, <b>Wheel Hub Assemblies</b>, accounts for about half of all short units, and most of those are <b>supplier delays</b> (look at question 2 of the output).", "~92%", "since Aug · target 94%")
 
 # ---------------------------------------------------------------- Step 4
 st.markdown("---")
