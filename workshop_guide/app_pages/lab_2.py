@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_whats_happening, render_step, render_model_tip
+from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_whats_happening, render_step, render_model_tip, render_findings, render_before_after
 
 QS = {
     "ingest": ("Data Ingestion, Transformation & Delivery with CoCo", "https://www.snowflake.com/en/developers/guides/data-ingestion-transformation-delivery-coco/"),
@@ -666,6 +666,51 @@ with st.container(border=True):
 **The so-what:** leadership's Monday dashboard now shows **last month and next quarter side by side**, from the same governed data the agent uses. No new report, no new link.""")
 
 render_clue("<b>The loop is closed:</b> the same agent now answers <i>what happened, why, and what's next</i>, and the dashboard has a Forecast tab. Mevotech can watch the Wheel Hub fix land month by month.", "", "", "🔁")
+
+
+# ---------------------------------------------------------------- Finale
+st.markdown("---")
+st.html("""<div class="mv-hero" style="padding:24px 30px"><div class="mv-kicker">What the afternoon found</div>
+<h1 style="font-size:1.9rem">Can Mevotech plan next quarter with confidence?</h1>
+<p>Yes, <b>if it combines the model with the planners</b>. On its own, ML only beat the planners' Excel on one steady line. Given the planners' forecast as an input, it beat both on the lines that swing most, and it produced a tested <b>Q1 2027 forecast with a range</b> that Finance, Supply Chain and the agent can all use.</p>
+<div class="mv-chips"><span class="mv-chip">Q1 2027 <b>~$10.7M</b></span><span class="mv-chip">vs Q1 2026 <b>$11.9M</b></span><span class="mv-chip">Best error <b>~2%</b> (TTX)</span></div></div>""")
+
+render_findings([
+    {"big": "~$10.7M", "label": "Q1 2027 sales forecast, all product lines", "color": "#2B75BB",
+     "what": "About 10% below Q1 2026. Six of seven lines land within about 12% of last year; <b>Wheel Hub</b> is the exception, forecast about 30% down after last winter's spike.",
+     "action": "Use it as the Q1 baseline in the Monday review, next to the fill-rate tiles.", "who": "Finance"},
+    {"big": "~2%", "label": "forecast error on TTX Brake Pads, ML + planners", "color": "#24282B",
+     "what": "Down from 11% with the planners alone and 15% with ML alone. Stabilizer Links improved the same way (12% to 7%).",
+     "action": "Feed the planners' Excel into the model every month instead of choosing one or the other.", "who": "Demand Planning"},
+    {"big": "1 of 7", "label": "lines where ML alone beat the planners", "color": "#1B5A94",
+     "what": "<b>Control Arms</b>, the steadiest line (about 6% error). Elsewhere the planners knew things the history couldn't show.",
+     "action": "Pick the best approach per line: ML on steady lines, ML + planners where it wins, planners elsewhere.", "who": "BI + Demand Planning"},
+    {"big": "$2.2M–$3.5M", "label": "Wheel Hub Q1 2027 range, the widest of any line", "color": "#F2A900",
+     "what": "The least certain forecast is on the line that's already short, from the supplier that's already late.",
+     "action": "Plan Wheel Hub stock toward the top of the range, and track it against the Pune delivery dates.", "who": "Supply Chain"},
+    {"big": "30% → 6%", "label": "error from weekly to monthly forecasting", "color": "#C0392B",
+     "what": "Weekly totals were mostly noise from a handful of large orders. Forecasting monthly, the way Finance plans, removed most of the error, for free.",
+     "action": "Forecast at the grain of the decision: monthly for the quarter plan.", "who": "BI team"},
+])
+
+st.markdown("#### :material/compare_arrows: Before and after")
+render_before_after([
+    ("Next quarter planned from an Excel workbook nobody had ever scored",
+     "<b>Every forecast scored on a hidden quarter</b>, so Finance knows how far to trust each line"),
+    ("ML <i>or</i> the planners, a debate with no data behind it",
+     "<b>ML with the planners</b>: their judgement as an input, and accuracy you can measure (TTX 11% to 2%)"),
+    ("One number per line, with no idea how certain it is",
+     "<b>A forecast and a likely range</b>, so Supply Chain can size safety stock where it's least certain (Wheel Hub)"),
+    ("Analysis on someone's laptop, rebuilt every month",
+     "<b>One governed notebook</b> anyone can rerun, on the same data and roles as the rest of the day"),
+    ("Forecast in one file, fill rate in another, and a meeting to join them",
+     "<b>One agent and one dashboard</b> answer what happened, why, and what's next, at the same CoWork link"),
+])
+
+st.html("""<div class="mv-clue" style="border-left-color:#2B75BB;background:linear-gradient(90deg,#EAF2FA 0%,#FFFFFF 100%);border-color:#BCD6EE">
+<div class="mv-ic">🎯</div><div><div class="mv-k" style="color:#1B5A94">The one-line story for Gurvinder</div>
+<div class="mv-t" style="font-size:1.08rem"><i>“We didn't replace the planners, we made them measurable. Mevotech now has a tested Q1 2027 forecast of about $10.7M, with a range on every line, built in SQL by the BI team in an afternoon, and the line we need to fix, Wheel Hub, is also the one we're least sure about.”</i></div></div></div>""")
+st.caption("Numbers from the lab data (holdout September to November 2026; forecast January to March 2027). Your figures will be close, but may differ slightly.")
 
 # ---------------------------------------------------------------- Stretch
 st.markdown("---")
