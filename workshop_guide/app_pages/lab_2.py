@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step, render_model_tip
+from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_whats_happening, render_step, render_model_tip
 
 QS = {
     "ingest": ("Data Ingestion, Transformation & Delivery with CoCo", "https://www.snowflake.com/en/developers/guides/data-ingestion-transformation-delivery-coco/"),
@@ -95,12 +95,14 @@ st.markdown("""
 Times are typical: the four model trainings took about 6 minutes of compute in total; the rest is CoCo writing cells and you reading the results. The *Look at the output* prompts are short and read-only.
 """)
 
-render_presenter("""
-**Run of show:** Michelle introduces the ML lifecycle (1:00 to 2:00), then this lab. Steps 3 to 5 are the heart of it, so protect that time: if the room is behind after Step 2, skip straight to Step 3.
+with st.container(border=True):
+    st.markdown("""**:material/schedule: Where we should be**
 
-**Checkpoints:** 2:09 trend chart · 2:17 root cause · 2:27 first forecast trained · 2:34 ML vs planner table · 2:43 combined model · 2:49 Q1 2027 saved · 2:55 agent answers about Q1 · 3:00 Forecast tab on the dashboard.
+2:09 trend chart · 2:17 root cause · 2:27 first forecast trained · 2:34 ML vs planner table · 2:43 combined model · 2:49 Q1 2027 saved · 2:55 agent answers about Q1 · 3:00 Forecast tab on the dashboard
 
-**Numbers from the dry run (demo account, Dec 2026 data):**
+Steps 3 to 5 are the heart of this lab. Behind after Step 2? Run the Step 2 **Catch me up** prompt and jump straight to Step 3.""")
+with st.container(border=True):
+    st.markdown("""**:material/insights: The results you'll build** (average forecast error on the hidden quarter, Sep to Nov 2026; lower is better)
 
 | Model (holdout = Sep to Nov 2026) | Control Arms | TTX Brake Pads | Stabilizer Links | Wheel Hub |
 |---|---|---|---|---|
@@ -109,8 +111,8 @@ render_presenter("""
 | Planner Excel | 11.0% | 10.9% | 12.5% | 7.5% |
 | ML + planner feature | 8.7% | **1.8%** | **7.3%** | 9.8% |
 
-**The line to land:** "ML doesn't replace your planners. It learns from their forecast and history together, and you can prove when it helps."
-""")
+Your numbers will be close to these. **The takeaway:** ML doesn't replace your planners. It learns from their forecast and from history together, and you can **prove** when it helps.""")
+
 
 # ---------------------------------------------------------------- Step 0
 st.markdown("---")
@@ -303,10 +305,13 @@ with st.container(border=True):
 | **Wheel Hub Assemblies** | **about 23%** | September and October inside the band, but **November overshoots by about $600K**. Look at the chart: last November had a huge spike (about $2.35M), so the model expected the same seasonal jump again. It didn't come. |
 
 **The so-what, in one line:** the model is already good on steady lines, but it **only knows history**. It can't know that a spike last year was a one-off, or that Pune's supply problems are holding Wheel Hub back. Your planners do. That's exactly what the next two steps test: **Step 4** compares the model with the planners' own Excel forecast, and **Step 5** gives the model the planners' numbers as an extra input.""")
-render_presenter("""**Say this out loud:** "We hid the last quarter and asked the model to forecast it. Control Arms: within 6%, every month inside the band. Wheel Hub: fine for two months, then it overshot November because last November had a big spike. The model only knows history. Who in this room would have known last year's spike wasn't coming back? The planners. So let's test the model against them, and then combine the two."
+with st.container(border=True):
+    st.markdown("""**:material/record_voice_over: The takeaway, in plain words**
 
-If someone asks *"what's gradient boosting?"*: "It's the method the model uses to learn patterns like trend and seasonality from the history. You don't need to tune it: one SQL statement does it."
-""")
+*We hid the last quarter and asked the model to forecast it. Control Arms: within about 6%, every month inside the band. Wheel Hub: fine for two months, then it overshot November, because last November had a big spike. The model only knows history. Who would have known last year's spike wasn't coming back? The planners. So next we test the model against them, then combine the two.*
+
+**Common question: what does the model actually do?** It learns the patterns in the history, the overall trend and the repeating seasonal shape like the spring dip, and projects them forward. The method is called *gradient boosting*, but you don't need to tune anything: one SQL statement does it.""")
+
 look("Prompt L2.3b", "What did the model produce?", """Read-only.
 1. Show MONTHLY_SALES_BY_LINE: months per product line, first and last month
 2. Show the 21 rows of GOLD.SALES_BACKTEST (series, month, forecast, lower, upper)

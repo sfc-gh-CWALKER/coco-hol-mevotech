@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step, render_trial_link, render_ui_path, render_model_tip
+from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_whats_happening, render_step, render_trial_link, render_ui_path, render_model_tip
 
 PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
 
@@ -100,7 +100,7 @@ with st.container(border=True):
     st.markdown("""**:material/fast_forward: Fell behind or broke something?** Every step has a **Catch me up** prompt that rebuilds everything up to the end of that step, so you can rejoin the room.
 They're safe to rerun (CREATE OR REPLACE). If a step went wrong, run that step's catch-up instead of trying to fix it by hand.""")
 
-with st.expander(":material/restart_alt: Facilitator / dry run: wipe everything and start completely fresh"):
+with st.expander(":material/restart_alt: Start completely fresh: wipe everything and rebuild from an empty account"):
     st.markdown("""Every prompt in the labs is **safe to rerun** as-is. You only need this to test the lab from a truly empty account.
 Run it in a **Snowsight SQL worksheet** as ACCOUNTADMIN, not in CoCo, because the Lab 1 safety hook blocks DROP DATABASE from CoCo by design. Also delete AGENTS.md, `sql/` and `.cortex/plugins/mevotech-bi/` from your lab folder (Snowsight path: the `mevotech-lab` folder and `.snowflake/cortex/skills/mevotech-bi-standards/` in your workspace).""")
     st.code("""USE ROLE ACCOUNTADMIN;
@@ -133,12 +133,13 @@ st.markdown("""
 Times are typical: each CoCo prompt takes 1 to 3 minutes to run, plus time to read the output. The *Look at the output* prompts are short and read-only.
 """)
 
-render_presenter("""
-**Run of show:** keep each step to its time box. Demo the first prompt of each step on screen, then let the room run it.
-If more than a third of the room is behind at the end of a step, have them use the **Catch me up** prompt and move on together.
+with st.container(border=True):
+    st.markdown("""**:material/schedule: Where we should be**
 
-**Checkpoints to say out loud:** 10:42 data loaded · 10:55 skill and hook working · 11:05 Gold built · 11:18 semantic view answers questions · 11:30 agent answers *why* · 11:38 Finance questions in CoWork · 11:45 redacted answer in CoWork · 12:00 dashboard shared (Lab 3, Part A).
-""")
+10:42 data loaded · 10:55 skill and hook working · 11:05 Gold built · 11:18 semantic view answers questions · 11:30 agent answers *why* · 11:38 Finance questions in CoWork · 11:45 different answers per role · 12:00 dashboard shared (Lab 3, Part A)
+
+Behind the clock? Run that step's **Catch me up** prompt in a new chat and rejoin the room. You won't miss anything later.""")
+
 
 # ---------------------------------------------------------------- Step 0
 st.markdown("---")
@@ -1235,7 +1236,7 @@ render_troubleshoot([
     ("Side-by-side: both windows show the same answer", "The second window reused the first sign-in. Use a different browser or a guest profile, not just a new tab."),
     ("The Supply Chain answer says US data is 'missing'", "Rerun Prompt L1.6a so the agent gets the instruction to explain role-filtered results."),
 ])
-with st.expander(":material/co_present: Facilitator option: one screen, no second sign-in"):
+with st.expander(":material/co_present: Optional: prove it from CoCo on one screen (no second sign-in)"):
     st.markdown("Prove the same thing in **CoCo** by running the agent under each role: *Run MEVO_FILL_RATE_AGENT with SNOWFLAKE.CORTEX.DATA_AGENT_RUN on the question above, once with USE ROLE MEVO_FINANCE and once with USE ROLE MEVO_SUPPLY_CHAIN, and show both answers side by side.* Snowsight's role picker (bottom left) also changes the role for the agent playground under AI & ML, then Agents.")
 render_explanation("Why this is the right pattern", "Policies live on the data, not in the app. One agent serves every role, and audit is one place (ACCOUNT_USAGE.POLICY_REFERENCES). That's what lets BI hand CoWork to the business without giving up control.")
 
