@@ -216,7 +216,14 @@ joined to MEVO_HOL.SILVER.DIM_PRODUCT. Since August 2026:
    with the supporting numbers
 
 Run all cells.""")
-render_expected("Stockouts and supplier delays on Wheel Hub Assemblies dominate, with Pune Precision Bearings (India) the biggest supplier contributor and TTX Brake Pads a secondary hotspot. A small number of SKUs make up most of the shorts.")
+render_expected("""Since August: **about 18,000 short-shipped units worth about $1.5M**. By units, **stockouts** are the biggest reason (about 42%), but by value **supplier delays** cost the most (about $720K), and **every supplier delay is a Wheel Hub Assembly** (the all-blue bar in the charts below).
+The top 3 root causes in the summary cell:
+- **Late wheel hubs from Pune Precision Bearings (India): almost half of all short units (about 46%) and two-thirds of short value (about $1M).** Pune is the only supplier with supplier delays.
+- **Brake pads from Taichung Friction Materials (Taiwan):** about a quarter of short units, from stockouts, quality holds and allocation.
+- **Stockouts on chassis and steering parts** from three Chinese suppliers, about a quarter of short units.
+
+Pareto: about **20 SKUs make up 80% of the shorts**.""")
+st.image(str(Path(__file__).parent.parent / "static" / "lab2_root_cause.png"), caption="Short-shipped units (left) and short value (right) by reason and product line. The supplier-delay bar is all Wheel Hub Assemblies.")
 look("Prompt L2.2b", "Drill into the top SKU", """Read-only. For the SKU with the most short-shipped units since August 2026, show:
 - its product line, supplier and RISK_TIER from MEVO_HOL.GOLD.SKU_STOCK_RISK
 - weekly ordered vs shipped units for the last 12 weeks
