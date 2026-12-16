@@ -147,7 +147,7 @@ with tab_ui:
 2. Make sure the role is **ACCOUNTADMIN** and the warehouse is set.
 3. Run the same test prompt: `What account, role and warehouse am I connected to?`
 
-**Best for:** notebooks (Lab 2), Semantic Studio (Lab 1 Step 4), CoWork (Lab 1 Step 7), and Dashboards (Lab 3). There's nothing to install.
+**Best for:** notebooks (Lab 3), Semantic Studio (Lab 1 Step 4), CoWork (Lab 1 Step 7), and Dashboards (Lab 2). There's nothing to install.
 
 **Can't install CoCo Desktop?** No problem: you can do **every lab in CoCo in Snowsight**. Lab 1 Steps 0 to 3 have a **No CoCo Desktop?** box with the Snowsight version (workspace folder instead of a laptop folder, a personal skill called with `/`, and read-only chats instead of the hook). Everything from Lab 1 Step 4 onwards works as written.
 """)

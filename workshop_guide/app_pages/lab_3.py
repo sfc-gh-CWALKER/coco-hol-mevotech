@@ -8,7 +8,7 @@ QS_DASH = ("Getting Started with Snowflake Dashboards", "https://www.snowflake.c
 QS_APP = ("Building AI Apps with CoCo", "https://www.snowflake.com/en/developers/guides/accelerate-app-dev-coco/")
 
 render_hero(
-    "Hands-on Lab 3 · Before lunch",
+    "Hands-on Lab 2 · Before lunch",
     "The Fill-Rate Dashboard, and the Answer",
     "Turn the morning's work into a <b>Monday-morning fill-rate dashboard</b> shared through CoWork, and land the answer to the day's question: <b>what does it take to get back above 94%?</b>",
     ["⏱ <b>11:45</b> to 12:00", "📊 Snowflake Dashboards", "🔗 Shared via CoWork link", "🎯 The 94% answer"],
@@ -51,7 +51,7 @@ st.markdown("""This part uses **CoCo in the Snowsight UI**, not CoCo Desktop. Da
 render_model_tip()
 
 render_sub("A2", "Ask CoCo to build the dashboard")
-render_prompt("Prompt L3.1", "Build the Fill-Rate Dashboard", """/dashboard Build (or rebuild, overwriting the existing file) a "Mevotech Fill Rate" dashboard.
+render_prompt("Prompt L2.1", "Build the Fill-Rate Dashboard", """/dashboard Build (or rebuild, overwriting the existing file) a "Mevotech Fill Rate" dashboard.
 - Data: semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV, warehouse MEVO_WH
 - "Today" = the latest ORDER_DATE in the data
 
@@ -73,13 +73,13 @@ st.markdown("""**Follow CoCo's lead (3 to 5 min):**
 shot("dash_coco_panel.png", "CoCo in Workspaces builds the dashboard from the prompt: review the tiles, then Keep all")
 render_expected("Four scorecards (**fill rate MTD 93.6%** in red against 94%, sales MTD, penalty exposure, 5 contracted customers below target), the monthly fill-rate trend with a red 94% line (the spring 2026 dip and the slide from August), the short-ship chart by reason and product line (**Wheel Hub Assemblies** on top), and the customers-below-target table (**Keystone Fleet Parts** first), plus Product Line and Region filters.")
 shot("dash_built.png", "The finished Mevotech Fill Rate dashboard")
-render_prompt("Prompt L3.1b", "Look at the output: interrogate the dashboard", """Read-only. For the Mevotech Fill Rate dashboard:
+render_prompt("Prompt L2.1b", "Look at the output: interrogate the dashboard", """Read-only. For the Mevotech Fill Rate dashboard:
 1. Show me the SQL behind each tile and confirm it uses MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV
 2. Which tile answers "why did fill rate drop in November?", and what does it show?
 3. If we fixed only Wheel Hub Assemblies stockouts and supplier delays since August 2026,
    what would network fill rate have been? Add that as a scorecard called
    "Fill rate if Wheel Hub was fixed".""")
-st.caption(":material/schedule: The **Forecast** tab is added this afternoon at the end of Lab 2, once the forecast exists.")
+st.caption(":material/schedule: The **Forecast** tab is added this afternoon at the end of Lab 3, once the forecast exists.")
 
 render_sub("A3", "Publish it as an artifact and share it through CoWork")
 c1, c2 = st.columns([1.1, 1])
@@ -144,7 +144,7 @@ render_before_after([
     ("Finance, Supply Chain and Power BI each with their own number",
      "<b>Each role sees only what it should</b>, from the same agent and the same CoWork link"),
     ("Next quarter planned from an untested spreadsheet",
-     "<b>A tested Q1 2027 forecast</b> that combines ML with the planners' knowledge (Lab 2)"),
+     "<b>A tested Q1 2027 forecast</b> that combines ML with the planners' knowledge (Lab 3)"),
 ])
 
 st.html("""<div class="mv-clue" style="border-left-color:#2B75BB;background:linear-gradient(90deg,#EAF2FA 0%,#FFFFFF 100%);border-color:#BCD6EE">
@@ -152,7 +152,7 @@ st.html("""<div class="mv-clue" style="border-left-color:#2B75BB;background:line
 <div class="mv-t" style="font-size:1.08rem"><i>“Mevotech doesn't have a fill-rate problem across 22,000 parts. It has a <b>Wheel Hub and one-supplier problem</b> worth about <b>$1M in lost sales and $152K in penalties</b>. Now the business can see it, ask about it and act on it themselves, every morning, without waiting for BI.”</i></div></div></div>""")
 st.caption("Numbers from the lab data (orders from August 1 to December 11, 2026). Every one comes from the semantic view, so anyone can reproduce it in CoWork: ask *What would our fill rate be since August if Wheel Hub stockouts and supplier delays were fixed?*")
 
-st.success(""":material/restaurant: **That's the morning. Stop here for lunch.** After Michelle's session (1:00), **Lab 2** checks whether the fix holds next quarter: a tested Q1 2027 forecast, plugged into the agent and a Forecast tab on this dashboard.""")
+st.success(""":material/restaurant: **That's the morning. Stop here for lunch.** After Michelle's session (1:00), **Lab 3** checks whether the fix holds next quarter: a tested Q1 2027 forecast, plugged into the agent and a Forecast tab on this dashboard.""")
 
 # ---------------------------------------------------------------- Part B
 st.markdown("---")
@@ -162,7 +162,7 @@ with st.expander(":material/web: Optional: a custom web app on Snowflake App Run
     st.error(""":material/do_not_touch: **App Runtime isn't available on trial accounts.** Watch the facilitator run this from a Snowflake demo account, or run it later in Mevotech's own (paid) account. The prompt below is what you'd use.""")
     st.markdown(":material/help: **Why:** when a workflow needs a custom UI (an expedite-approval screen, multi-step forms, rich interactions), CoCo builds a full **Next.js** web app and deploys it inside Snowflake to one URL, with **Snowflake SSO and RBAC inherited**. No servers, no credentials to manage.")
 
-    render_prompt("Prompt L3.2", "Build and Deploy the Expedite App (paid account)", """/snowflake-apps Build a Next.js app called "Mevotech Expedite Desk" on Snowflake App Runtime:
+    render_prompt("Prompt L2.2", "Build and Deploy the Expedite App (paid account)", """/snowflake-apps Build a Next.js app called "Mevotech Expedite Desk" on Snowflake App Runtime:
 
     1. Page 1, "At-risk SKUs": a table from MEVO_HOL.GOLD.SKU_STOCK_RISK of HIGH and MEDIUM risk SKUs (SKU, product line, weeks of cover, open PO qty, next promised date, supplier), sortable, with a risk-tier filter.
     2. Page 2, "Customer impact": for a selected SKU, the contracted customers who ordered it in the last 8 weeks, with their fill rate vs target from MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL.
@@ -174,7 +174,7 @@ with st.expander(":material/web: Optional: a custom web app on Snowflake App Run
 
 with st.expander(":material/dashboard_customize: Optional: a Streamlit in Snowflake app (works on the trial)"):
     st.markdown("Streamlit in Snowflake runs on trial accounts. It's the Python-first, guardrailed option for data apps, while App Runtime is for full custom web apps.")
-    render_prompt("Prompt L3.3", "Fill-Rate Command Center (Streamlit, trial-friendly)", """Create (CREATE OR REPLACE) a Streamlit in Snowflake app called FILL_RATE_COMMAND_CENTER in MEVO_HOL.ANALYTICS using warehouse MEVO_WH. Use only built-in Streamlit charts (no extra packages).
+    render_prompt("Prompt L2.3", "Fill-Rate Command Center (Streamlit, trial-friendly)", """Create (CREATE OR REPLACE) a Streamlit in Snowflake app called FILL_RATE_COMMAND_CENTER in MEVO_HOL.ANALYTICS using warehouse MEVO_WH. Use only built-in Streamlit charts (no extra packages).
 
     1. Page "Overview": fill rate MTD vs 94% as a metric, monthly fill rate line chart, and short units by reason as a bar chart, from MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL.
     2. Page "At-risk SKUs": HIGH and MEDIUM SKUs from MEVO_HOL.GOLD.SKU_STOCK_RISK with a product-line filter.
@@ -183,4 +183,4 @@ with st.expander(":material/dashboard_customize: Optional: a Streamlit in Snowfl
     Deploy it and give me the URL.""")
     render_expected("A three-page app in Snowsight, under Projects, then Streamlit.")
 
-st.success(""":material/flag: **The full stack on one governed copy of the data:** pipeline, semantic view, agent and CoWork (Lab 1) → dashboard and the 94% answer (Lab 3) → a tested forecast, plugged into the agent and the dashboard (Lab 2).""")
+st.success(""":material/flag: **The full stack on one governed copy of the data:** pipeline, semantic view, agent and CoWork (Lab 1) → dashboard and the 94% answer (Lab 2) → a tested forecast, plugged into the agent and the dashboard (Lab 3).""")

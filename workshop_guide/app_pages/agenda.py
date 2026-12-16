@@ -5,8 +5,8 @@ from components import render_hero
 render_hero(
     "Wednesday, December 16, 2026 · 9:00 AM to 4:00 PM",
     "Workshop agenda",
-    "<b>Morning:</b> materials, then Lab 1 (the assistant) and Lab 3 Part A (the dashboard). <b>Afternoon:</b> ML with Michelle Li, then Lab 2 (the forecast), then AI for BI. Every lab builds on the same data.",
-    ["☕ 8:45 arrival", "🛠 10:30 Lab 1 + Lab 3 A", "🍽 12:00 lunch", "🎓 1:00 Michelle Li", "📈 2:00 Lab 2", "💬 3:00 AI for BI"],
+    "<b>Morning:</b> materials, then Lab 1 (the assistant) and Lab 2 (the dashboard). <b>Afternoon:</b> ML with Michelle Li, then Lab 3 (the forecast), then AI for BI. Every lab builds on the same data.",
+    ["☕ 8:45 arrival", "🛠 10:30 Lab 1 + Lab 2", "🍽 12:00 lunch", "🎓 1:00 Michelle Li", "📈 2:00 Lab 3", "💬 3:00 AI for BI"],
 )
 
 AGENDA = [
@@ -15,10 +15,10 @@ AGENDA = [
     ("9:15 AM", "AI for the Data Platform Team: CoCo, skills, plugins, data engineering and semantic layers (materials)", "60 min", "M"),
     ("10:15 AM", ":orange-badge[BREAK]", None, None),
     ("10:30 AM", "Lab 1: Build the Fill-Rate Assistant (CoCo, skills, Gold, semantic view, search, agent, CoWork, governance)", "75 min", "L1"),
-    ("11:45 AM", "Lab 3, Part A: Build and share the fill-rate dashboard (Snowflake Dashboards in CoWork)", "15 min", "L3"),
+    ("11:45 AM", "Lab 2: Build and share the fill-rate dashboard (Snowflake Dashboards in CoWork)", "15 min", "L2"),
     ("12:00 PM", ":orange-badge[LUNCH]", None, None),
     ("1:00 PM", "ML in Snowflake with Michelle Li (materials and ML Studio demo)", "60 min", "M"),
-    ("2:00 PM", "Lab 2: Predict Next Quarter's Sales (notebook, forecast, test vs planners, plug into the agent)", "60 min", "L2"),
+    ("2:00 PM", "Lab 3: Predict Next Quarter's Sales (notebook, forecast, test vs planners, plug into the agent)", "60 min", "L3"),
     ("3:00 PM", "AI for BI: CoWork, Cortex Sense and Snowflake Dashboards (materials and demo)", "60 min", "M"),
     ("4:00 PM", "Questions & next steps", None, None),
 ]

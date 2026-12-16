@@ -73,12 +73,12 @@ st.info("**No CoCo Desktop?** Do this lab in **CoCo in Snowsight** instead. Step
 
 st.info("""**The story for the morning.** Finance and Supply Chain can't self-serve fill rate today, and the *why* behind a short shipment sits in contracts and case notes.
 In 90 minutes the BI team builds one governed assistant that answers *what happened* (semantic view), *why* (search over documents) and *what can we do* (agent), and that shows each role only what it's allowed to see.
-This afternoon (Lab 2) you add a **next-quarter forecast** to the same data and plug it into this assistant.""")
+This afternoon (Lab 3) you add a **next-quarter forecast** to the same data and plug it into this assistant.""")
 
 st.html("""<div class="mv-clue" style="border-left-color:#2B75BB;background:linear-gradient(90deg,#EAF2FA 0%,#FFFFFF 100%);border-color:#BCD6EE">
 <div class="mv-ic">🎯</div><div><div class="mv-k" style="color:#1B5A94">The question we answer today</div>
 <div class="mv-t" style="font-size:1.05rem"><b>Mevotech's fill rate is below its 94% target. Why, what would it take to get back above 94%, and who needs to act?</b>
-Watch for the <b>🔍 94% investigation</b> box at the end of each step: each one adds a clue. Lab 3 puts them together into the answer.</div></div>
+Watch for the <b>🔍 94% investigation</b> box at the end of each step: each one adds a clue. Lab 2 puts them together into the answer.</div></div>
 <div class="mv-n"><b>94%</b><span>target</span></div></div>""")
 
 render_credit_tips()
@@ -93,7 +93,7 @@ with st.container(border=True):
 | Semantic views in more depth: details and limits | Semantic views (synonyms, instructions, verified queries), Semantic View Autopilot with a Power BI file |
 | Data governance (good to know) | Roles, masking policies, row access policies; tags, classification and access history (stretch) |
 | Cost control and warehouse best practices (if there's time) | Warehouse sizing and auto-suspend, resource monitors, per-user AI quotas, CoCo daily limits (stretch) |
-| Notebooks and an ML sales forecast | Snowflake Notebooks, ML forecasting (Lab 2, this afternoon) |
+| Notebooks and an ML sales forecast | Snowflake Notebooks, ML forecasting (Lab 3, this afternoon) |
 """)
 
 with st.container(border=True):
@@ -127,7 +127,7 @@ st.markdown("""
 | 7 | **Ask CoWork about your data** (the agent, with Analyst and Search as tools) | 8 min | Building AI Agents with CoCo and CoWork; Supply Chain Assistant |
 | 8 | Governance: same question, two roles, in CoWork | 7 min | From Zero to Agents |
 | | **Lab 1 total** | **~83 min** | |
-| → | **Then Lab 3, Part A: build the fill-rate dashboard** (next page) | 15 min | Getting Started with Snowflake Dashboards |
+| → | **Then Lab 2: build the fill-rate dashboard** (next page) | 15 min | Getting Started with Snowflake Dashboards |
 | | **Morning total** | **~98 min** | Tight: if the room is behind, skip Prompt L1.4d and tab C in Step 4 |
 
 Times are typical: each CoCo prompt takes 1 to 3 minutes to run, plus time to read the output. The *Look at the output* prompts are short and read-only.
@@ -136,7 +136,7 @@ Times are typical: each CoCo prompt takes 1 to 3 minutes to run, plus time to re
 with st.container(border=True):
     st.markdown("""**:material/schedule: Where we should be**
 
-10:42 data loaded · 10:55 skill and hook working · 11:05 Gold built · 11:18 semantic view answers questions · 11:30 agent answers *why* · 11:38 Finance questions in CoWork · 11:45 different answers per role · 12:00 dashboard shared (Lab 3, Part A)
+10:42 data loaded · 10:55 skill and hook working · 11:05 Gold built · 11:18 semantic view answers questions · 11:30 agent answers *why* · 11:38 Finance questions in CoWork · 11:45 different answers per role · 12:00 dashboard shared (Lab 2)
 
 Behind the clock? Run that step's **Catch me up** prompt in a new chat and rejoin the room. You won't miss anything later.""")
 
@@ -168,7 +168,7 @@ with st.container(border=True):
 
 You **don't** need SnowSQL, the Snowflake CLI or Git installed. Everything below works the same on Windows and Mac.""")
 
-render_ui_path("Run this lab in CoCo in Snowsight", f"""Can't install CoCo Desktop, or it won't connect? You can do **all of Lab 1, Lab 2 and Lab 3 in the browser**. Only Step 2's hook is Desktop-only, and that step has a Snowsight alternative.
+render_ui_path("Run this lab in CoCo in Snowsight", f"""Can't install CoCo Desktop, or it won't connect? You can do **all of Lab 1, Lab 3 and Lab 2 in the browser**. Only Step 2's hook is Desktop-only, and that step has a Snowsight alternative.
 
 1. In Snowsight, set the role (bottom left) to **ACCOUNTADMIN**.
 2. Go to **Projects, then Workspaces**, open **My Workspace**, and create a folder named **`{WS}`** (**+ Add new, then Folder**). AGENTS.md and `sql/` go here instead of a laptop folder.
@@ -1240,7 +1240,7 @@ with st.expander(":material/co_present: Optional: prove it from CoCo on one scre
     st.markdown("Prove the same thing in **CoCo** by running the agent under each role: *Run MEVO_FILL_RATE_AGENT with SNOWFLAKE.CORTEX.DATA_AGENT_RUN on the question above, once with USE ROLE MEVO_FINANCE and once with USE ROLE MEVO_SUPPLY_CHAIN, and show both answers side by side.* Snowsight's role picker (bottom left) also changes the role for the agent playground under AI & ML, then Agents.")
 render_explanation("Why this is the right pattern", "Policies live on the data, not in the app. One agent serves every role, and audit is one place (ACCOUNT_USAGE.POLICY_REFERENCES). That's what lets BI hand CoWork to the business without giving up control.")
 
-render_clue("<b>Safe to share:</b> one agent and one link, and each role sees only what it should. Next, in Lab 3, we put the clues together into <b>the answer: what it takes to get back above 94%</b>.", "", "", "🔐")
+render_clue("<b>Safe to share:</b> one agent and one link, and each role sees only what it should. Next, in Lab 2, we put the clues together into <b>the answer: what it takes to get back above 94%</b>.", "", "", "🔐")
 
 # ---------------------------------------------------------------- Stretch
 st.markdown("---")
@@ -1412,4 +1412,4 @@ st.caption(":material/menu_book: Docs: [Create and share a dashboard or HTML rep
 
 render_check("""Check Lab 1, change nothing: confirm tables in MEVO_HOL.GOLD (FACT_ORDER_LINE_FILL, CUSTOMER_MONTHLY_FILL, SKU_STOCK_RISK), semantic view ANALYTICS.MEVO_FILL_RATE_SV, search service ANALYTICS.MEVO_KNOWLEDGE_SEARCH (ACTIVE), agent ANALYTICS.MEVO_FILL_RATE_AGENT, masking policy ANALYTICS.MASK_COST_MARGIN and row access policy ANALYTICS.RAP_CUSTOMER_REGION, and roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN. PASS or FAIL for each.""")
 
-st.success(""":material/arrow_forward: **Next: Lab 3, Part A (about 15 min, before lunch).** Build a fill-rate **dashboard** on the semantic view you just made, and share it into CoWork with the same roles. Then after lunch, Lab 2 forecasts next quarter's sales on the **same Gold and Silver tables**, and you plug the forecast into this agent and the dashboard.""")
+st.success(""":material/arrow_forward: **Next: Lab 2 (about 15 min, before lunch).** Build a fill-rate **dashboard** on the semantic view you just made, and share it into CoWork with the same roles. Then after lunch, Lab 3 forecasts next quarter's sales on the **same Gold and Silver tables**, and you plug the forecast into this agent and the dashboard.""")

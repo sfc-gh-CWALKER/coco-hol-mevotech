@@ -13,10 +13,10 @@ render_trial_link()
 _DAY = [
     ("9:15", "Materials", "AI for the data platform team", "#5F6366"),
     ("10:30", "Lab 1", "Build the Fill-Rate Assistant", BRAND_BLUE),
-    ("11:45", "Lab 3 A", "Fill-rate dashboard", BRAND_BLUE),
+    ("11:45", "Lab 2", "Fill-rate dashboard", BRAND_BLUE),
     ("12:00", "Lunch", "", "#D9D8D6"),
     ("1:00", "Michelle Li", "ML in Snowflake", "#5F6366"),
-    ("2:00", "Lab 2", "Predict next quarter", BRAND_BLUE),
+    ("2:00", "Lab 3", "Predict next quarter", BRAND_BLUE),
     ("3:00", "AI for BI", "CoWork, Cortex Sense, Dashboards", "#5F6366"),
 ]
 st.html('<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 18px">' + "".join(
@@ -27,7 +27,7 @@ st.html('<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 18px">' + 
 st.space("small")
 
 col1, col2, col3 = st.columns(3)
-col1.metric("Hands-on labs", "3", help="Morning: Lab 1 (75 min) CoCo, skills, semantic view, agent, CoWork, governance, then Lab 3 Part A (15 min) the dashboard. Afternoon: Lab 2 (60 min) notebook and ML forecast")
+col1.metric("Hands-on labs", "3", help="Morning: Lab 1 (75 min) CoCo, skills, semantic view, agent, CoWork, governance, then Lab 2 (15 min) the dashboard. Afternoon: Lab 3 (60 min) notebook and ML forecast")
 col2.metric("Lab prompts", "40+", help="Copy-and-paste build prompts plus read-only Look at the output prompts, across all three labs")
 col3.metric("Duration", "Full day", help="9:00 AM to 4:00 PM")
 
@@ -54,10 +54,10 @@ with st.container(border=True):
     st.markdown("""
 | # | Your ask | Where it's covered |
 |---|---|---|
-| 1 | CoWork for Finance and Supply Chain: top sales, MTD, YTD, with BI in control | Lab 1, Steps 4, 6, 7, 8; Lab 3, Part A (dashboard in CoWork) |
-| 2 | Notebooks with Python and SQL, with use cases by business area | Lab 2, Steps 0 to 2 |
+| 1 | CoWork for Finance and Supply Chain: top sales, MTD, YTD, with BI in control | Lab 1, Steps 4, 6, 7, 8; Lab 2 (dashboard in CoWork) |
+| 2 | Notebooks with Python and SQL, with use cases by business area | Lab 3, Steps 0 to 2 |
 | 3 | Skills for the BI team | Lab 1, Steps 1 and 2 |
-| 4 | An ML model or agent on sales data (next quarter's sales) | Lab 2, Steps 3 to 8 |
+| 4 | An ML model or agent on sales data (next quarter's sales) | Lab 3, Steps 3 to 8 |
 | 5 | Semantic views in more depth | Lab 1, Step 4 |
 | 6 | Data governance and cost control | Lab 1, Step 8; cost control in the Lab 1 stretch goals |
 """)
@@ -70,16 +70,16 @@ with st.container(border=True):
 
 **9:15 Materials: AI for the data platform team.** CoCo, skills and plugins, data engineering, semantic layers.
 
-**10:30 Lab 1: Build the Fill-Rate Assistant (75 min), then Lab 3 Part A: the fill-rate dashboard (15 min).** Team AGENTS.md, a standards skill and a safety-hook plugin; Gold fill-rate tables built with the skill; a semantic view with synonyms and verified queries; search over contracts and case notes; an agent; and masking and row access so Finance and Supply Chain get different answers to the same CoWork question.
+**10:30 Lab 1: Build the Fill-Rate Assistant (75 min), then Lab 2: the fill-rate dashboard (15 min).** Team AGENTS.md, a standards skill and a safety-hook plugin; Gold fill-rate tables built with the skill; a semantic view with synonyms and verified queries; search over contracts and case notes; an agent; and masking and row access so Finance and Supply Chain get different answers to the same CoWork question.
 
 **1:00 Materials: ML in Snowflake with Michelle Li.** The ML lifecycle, notebooks, ML Studio.
 
-**2:00 Lab 2: Predict Next Quarter's Sales (60 min).** A notebook on the same Gold data: fill-rate trend and root cause, then a forecast tested against the planners' Excel forecast, combined with it, saved to Gold and added to the morning's agent.
+**2:00 Lab 3: Predict Next Quarter's Sales (60 min).** A notebook on the same Gold data: fill-rate trend and root cause, then a forecast tested against the planners' Excel forecast, combined with it, saved to Gold and added to the morning's agent.
 
 **3:00 Materials and demo: AI for BI.** CoWork, Cortex Sense and Snowflake Dashboards on what you built.
 
 **Format:** an hour of materials, then a hands-on lab, twice. In the labs you copy numbered prompts into CoCo.
-Order: Lab 1, then Lab 3 Part A before lunch, then Lab 2 after Michelle. Each lab builds on the one before, and every lab step shows the quickstart it's based on. The numbered session pages under **Reference modules** go deeper on each topic.
+Order: Lab 1, then Lab 2 before lunch, then Lab 3 after Michelle. Each lab builds on the one before, and every lab step shows the quickstart it's based on. The numbered session pages under **Reference modules** go deeper on each topic.
 """)
 
 st.markdown("#### 4. What we're hoping to show")
