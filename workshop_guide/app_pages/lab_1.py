@@ -14,7 +14,7 @@ _SV = """create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FAC
 
 _SEARCH = """create table MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_BASE from BRONZE.CUSTOMER_CONTRACTS, SHORT_SHIP_CASE_NOTES and SUPPLIER_DELAY_REPORTS and Cortex Search service MEVO_KNOWLEDGE_SEARCH on it exactly as in Prompt L1.5"""
 
-_AGENT = """create Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT (display name "Mevotech Fill Rate Assistant", orchestration auto) with two Cortex Analyst tools, fill_rate_analyst on MEVO_FILL_RATE_SV (default) and powerbi_finance_analyst on MEVO_FILL_RATE_PBI_SV (Power BI definitions and cross-checks; leave this tool out if that view doesn't exist), Cortex Search on MEVO_KNOWLEDGE_SEARCH and data_to_chart, with the instructions from Prompt L1.6a"""
+_AGENT = """create Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT (display name "Mevotech Fill Rate Assistant", orchestration model claude-sonnet-4-5, not auto) with two Cortex Analyst tools, fill_rate_analyst on MEVO_FILL_RATE_SV (default) and powerbi_finance_analyst on MEVO_FILL_RATE_PBI_SV (Power BI definitions and cross-checks; leave this tool out if that view doesn't exist), Cortex Search on MEVO_KNOWLEDGE_SEARCH and data_to_chart, with the instructions from Prompt L1.6a"""
 
 _GOV = """set up roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN with the grants, masking policy ANALYTICS.MASK_COST_MARGIN, row access policy ANALYTICS.RAP_CUSTOMER_REGION and the persona users MEVO_FIN_ANALYST and MEVO_SC_PLANNER (with CoWork object access) exactly as in Prompt L1.7, detaching any existing policies first so it is safe to rerun"""
 
@@ -953,7 +953,8 @@ story(
 
 render_prompt("Prompt L1.6a", "Create the Cortex Agent", """Create (CREATE OR REPLACE) a Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT.
 - Display name: "Mevotech Fill Rate Assistant"
-- Orchestration model: auto
+- Orchestration model: claude-sonnet-4-5 (set it explicitly; don't use auto,
+  which can pick a much more expensive model and use up the trial's AI credits)
 
 TOOLS
 1. fill_rate_analyst: Cortex Analyst on MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV
