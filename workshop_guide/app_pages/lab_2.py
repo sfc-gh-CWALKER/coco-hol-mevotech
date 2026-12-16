@@ -60,6 +60,7 @@ st.info("""**The story for the afternoon.** This morning you built governed Gold
 In this lab you analyse fill rate in a notebook, train a forecast in one SQL call, **test it fairly against the planners' Excel forecast**, combine the two, and hand the result to this morning's agent.
 Same database (MEVO_HOL), same tables, same semantic view.""")
 
+st.page_link("app_pages/lab_3_walkthrough.py", label="Short on time? Read the walkthrough of the finished lab, step by step", icon=":material/slideshow:")
 render_credit_tips()
 st.info(":material/bolt: **Keep it fast: run only the new cells.** Each prompt adds cells to the end of the same notebook. If CoCo says *Running the whole notebook*, stop it and say **run only the cells you just added**. Rerunning everything retrains the earlier models every time, which adds several minutes per step.")
 
