@@ -840,18 +840,26 @@ st.markdown("""**+ Add new, then Semantic view** offers four starting points:
 **Try it (optional):** **Create with Autopilot**, skip the file, pick `MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL` and `MEVO_HOL.SILVER.DIM_PRODUCT`, and select the columns. Compare what it guesses with your CoCo-built view.""")
 
 render_explanation("Semantic views in more depth (what the team asked for)", """
-**The four parts that drive accuracy**
+#### What makes the answers accurate
 
-| Part | What it does | Example |
+You built all four of these in this step:
+
+| You add… | So that… | In your view |
 |---|---|---|
-| Facts and dimensions | The columns Analyst may use | `SHIPPED_QTY`, `PRODUCT_LINE` |
-| Metrics | Business definitions, written once | `FILL_RATE = SUM(SHIPPED)/SUM(ORDERED)` |
-| Synonyms and instructions | How people actually talk | "service level" means fill rate; "today" is MAX(ORDER_DATE) |
-| Verified queries | Approved answers to key questions | "Fill rate MTD vs target" |
+| **Business names for columns** | Analyst only uses columns BI approved | Product line, Region, Shipped quantity |
+| **Metrics** | A number is calculated one way, everywhere | Fill rate = units shipped ÷ units ordered |
+| **Synonyms and instructions** | It understands how people actually talk | "Service level" = fill rate; "today" = the last order date |
+| **Verified queries** | Key questions always get the approved answer | "Fill rate MTD vs target" |
 
-**What semantic views can't do (yet):** they don't replace modelling (dirty Gold gives wrong answers), very large views slow the model down (keep one per domain), and relationships must be many-to-one from fact to dimension.
+#### What a semantic view won't do
 
-**Autopilot** (Snowsight, AI & ML, Semantic views) can draft a view from query history. Use it to start, then curate with the parts above.
+- **Fix bad data.** If Gold is wrong, the answer is wrong. Clean data comes first.
+- **Cover everything in one view.** Keep one view per business area (here, fill rate). Huge views get slower and less accurate.
+- **Join any way you like.** Joins go one direction: from the detail table (orders) to the lookup tables (customers, products, warehouses).
+
+#### Don't start from scratch
+
+**Autopilot** drafts a view for you from what you already have, like a Power BI file (you did this in part B) or past queries. Let it draft, then check and tidy it using the four parts above.
 """)
 render_catch_up(CATCH_UP_4)
 
