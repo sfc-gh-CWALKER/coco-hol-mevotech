@@ -1293,10 +1293,12 @@ Anyone can check their own usage with `SNOWFLAKE.LOCAL.MY_BUDGET_SUMMARY()`.""",
 **So what:** roll CoCo and CoWork out to more people **with no budget surprises**.""",
 )
 render_prompt("Prompt L1.S2", "Resource Monitor for the BI Warehouse", """Create a resource monitor MEVO_BI_MONITOR (CREATE OR REPLACE):
-- CREDIT_QUOTA = 50 per month, starting now
-- notify at 75% and 90%, suspend at 100%
+- CREDIT_QUOTA = 200 per month, starting now (well above this trial's credits)
+- NOTIFY at 75%, 90% and 100% only. Do NOT add SUSPEND or SUSPEND_IMMEDIATE:
+  this is a lab, and a suspended MEVO_WH would stop every later step
 - assign it to MEVO_WH (and MEVO_BI_WH if it exists)
-Then SHOW RESOURCE MONITORS and explain what happens at each threshold.""")
+Then SHOW RESOURCE MONITORS and explain what each trigger would do,
+including what SUSPEND would do in production.""")
 render_prompt("Prompt L1.S3", "Per-User AI Quota for the Business Roles", """Set up a per-user AI spending quota for Mevotech's business users.
 Use role ACCOUNTADMIN; safe to rerun.
 
@@ -1308,27 +1310,32 @@ Use role ACCOUNTADMIN; safe to rerun.
 4. Scope: users directly granted MEVO_FINANCE or MEVO_SUPPLY_CHAIN
    SET_QUOTA_USER_SCOPE with {"applies_to": {"type": "GROUP_OF_USERS",
    "operator": "UNION", "roles": ["MEVO_FINANCE", "MEVO_SUPPLY_CHAIN"]}}
-5. Limits: SET_PER_USER_LIMIT(50) monthly and SET_PER_USER_LIMIT(10, 'DAILY')
+5. Limits (deliberately high for the lab): SET_PER_USER_LIMIT(100) monthly and
+   SET_PER_USER_LIMIT(50, 'DAILY')
 6. Warn early: ADD_NOTIFICATION_THRESHOLD(80, 'PROJECTED', TRUE, 'MONTHLY')
 7. Show GET_CONFIG() and GET_USERS(), then
    SELECT * FROM TABLE(SNOWFLAKE.LOCAL.MY_BUDGET_SUMMARY())
 
-Don't enable block enforcement yet; tell me the command to turn it on
-(SET_BLOCK_ENFORCEMENT_ENABLED) and when I should.""")
-render_expected("Quota MEVO_AI_GUARDRAIL with 50 credits/month and 10/day per user, covering MEVO_FIN_ANALYST and MEVO_SC_PLANNER (GET_USERS can take 10 to 15 minutes to show them), and an 80% projected-spend warning.")
+Do NOT enable block enforcement in this lab. Just tell me the command
+(SET_BLOCK_ENFORCEMENT_ENABLED) and when I'd use it in production.""")
+render_expected("Quota MEVO_AI_GUARDRAIL with 100 credits/month and 50/day per user (alerts only, no blocking), covering MEVO_FIN_ANALYST and MEVO_SC_PLANNER (GET_USERS can take 10 to 15 minutes to show them), and an 80% projected-spend warning.")
 render_prompt("Prompt L1.S4", "Daily CoCo Credit Limits per User", """Set daily CoCo credit limits.
 Use role ACCOUNTADMIN.
 
 1. Show the current values of CORTEX_CODE_DESKTOP_DAILY_EST_CREDIT_LIMIT_PER_USER,
    CORTEX_CODE_SNOWSIGHT_DAILY_EST_CREDIT_LIMIT_PER_USER and
    CORTEX_CODE_CLI_DAILY_EST_CREDIT_LIMIT_PER_USER at account level (-1 = unlimited)
-2. Give MEVO_SC_PLANNER a Snowsight limit of 5 credits per rolling 24 hours, and show
+2. Give only the persona user MEVO_SC_PLANNER a Snowsight limit of 50 credits per rolling
+   24 hours (high on purpose, so it never gets in the way), and show
    SHOW PARAMETERS LIKE 'CORTEX_CODE_SNOWSIGHT%' IN USER MEVO_SC_PLANNER
 3. Explain in a short table what -1, 0 and a positive value mean, and how a user-level
    value overrides the account level
 
 Don't change the account-level limits (that would affect me too).""")
-st.caption(":material/warning: Don't set an account-level limit of 0 in your trial: it blocks CoCo for **you** too. To undo a user limit: `ALTER USER <name> UNSET <parameter>`.")
+st.warning(""":material/shield: **These limits are set high on purpose so they never stop the lab.** Your trial has about **$40 of AI** and **$400 of total credits**. The monitor only **notifies** (no suspend), the AI quota only **alerts** (no blocking), and the CoCo limit applies only to the persona user, not to you. In production you'd set lower numbers and turn on suspend or blocking.
+
+- **Never** set an account-level CoCo limit of 0 here: it blocks CoCo for you too.
+- To undo anything: `ALTER USER MEVO_SC_PLANNER UNSET CORTEX_CODE_SNOWSIGHT_DAILY_EST_CREDIT_LIMIT_PER_USER;` · `DROP RESOURCE MONITOR MEVO_BI_MONITOR;` · `DROP SNOWFLAKE.CORE.QUOTA MEVO_HOL.COST_MGMT.MEVO_AI_GUARDRAIL;`""")
 
 render_sub("3", "Governance best practices")
 render_story(
