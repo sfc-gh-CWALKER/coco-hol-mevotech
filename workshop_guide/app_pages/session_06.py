@@ -21,7 +21,7 @@ render_whats_happening("One agent that knows when to ask the semantic view (numb
 PROMPT_6_1 = """In MEVO_HOL.ANALYTICS, create a Cortex Agent called MEVO_FILL_RATE_AGENT.
 
 It should:
-- Use auto as the orchestration model
+- Use claude-sonnet-4-5 as the orchestration model (not auto, to save trial credits)
 - Have a COMMENT and PROFILE display name "Mevotech Fill Rate Assistant"
 - Have three tools: the MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV semantic view (Cortex Analyst, for structured data queries), the MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_SEARCH Cortex Search service (for unstructured document search, with id_column DOC_ID and title_column DOC_TYPE), and data_to_chart
 - Include instructions defining it as the Mevotech Fill Rate Assistant for Finance, Supply Chain and Sales, guiding it to use structured data for fill rate, sales, short-shipped units, penalty exposure, stock risk and MTD/YTD questions, and search for contract terms, penalty clauses, allocation policy, customer case notes and supplier delay reports
