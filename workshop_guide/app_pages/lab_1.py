@@ -175,7 +175,7 @@ render_ui_path("Run this lab in CoCo in Snowsight", f"""Can't install CoCo Deskt
 4. Run **Prompts L1.0a, L1.0b and L1.0c below exactly as written.** They're SQL-only and work the same in both surfaces.
 5. For the data, use **Option A (GitHub)** or **Option B (drag and drop)**. Option C needs a terminal, so skip it.
 
-**One difference all day:** in Snowsight you call a skill with **`/`** (for example `/mevotech-bi-standards`) and point CoCo at a file with **`@`** (for example `@{WS}/AGENTS.md`). Desktop uses `$` for skills.""")
+**One difference all day:** in Snowsight you call a skill with **`/`** (for example `/mevotech-bi-standards`) and point CoCo at a file with **`@`** (for example `@{WS}/AGENTS.md`). It's the same `/` in CoCo Desktop.""")
 
 render_prompt("Prompt L1.0a", "Check Your Connection", """Tell me:
 - which Snowflake account, user, role and warehouse I'm connected to
@@ -394,7 +394,7 @@ render_expected("AGENTS.md at the folder root, plus `.cortex/plugins/mevotech-bi
 with st.container(border=True):
     st.markdown("""**:material/visibility: Check the skill shows up (1 min)**
 1. In CoCo Desktop open **Agent Settings** (left sidebar), then **Plugins**. You should see **mevotech-bi** with source **Project**. Switch it **on** if it's off.
-2. Open the **Skills** tab and expand the **mevotech-bi** plugin dropdown: **mevotech-bi-standards** is listed under it. Plugin skills are grouped under their plugin, so they may not show up if you search the whole Skills list. You can also type **$mevo** in the chat to call it.
+2. Open the **Skills** tab and expand the **mevotech-bi** plugin dropdown: **mevotech-bi-standards** is listed under it. Plugin skills are grouped under their plugin, so they may not show up if you search the whole Skills list. To call it, type **/mevo** in the chat and pick it from the list.
 3. Not there? Click the **refresh (↻)** button in Plugins. Check you clicked **Trust** when you opened the folder: project plugins stay off in untrusted folders. Also check the manifest is at `.cortex/plugins/mevotech-bi/.cortex-plugin/plugin.json` (note the dot folders).""")
     st.caption("Docs: [Plugins in CoCo Desktop](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/plugins) · [Skills in CoCo Desktop](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/skills)")
 look("Prompt L1.1c", "Show me the files", """Read-only. Show me:
@@ -440,7 +440,7 @@ Keep it concise. Don't create a plugin."""),
 render_explanation("AGENTS.md vs a skill", """
 | | AGENTS.md | Skill |
 |---|---|---|
-| Loaded | In every chat, always | Only when the task matches (or you type `$skill-name`) |
+| Loaded | In every chat, always | Only when the task matches (or you type `/skill-name`) |
 | Holds | Facts: names, KPIs, rules | A procedure: steps, checklists, standards |
 | Best for | "What we always know" | "How we always do it" |
 
@@ -519,7 +519,7 @@ story(
 **So what:** Finance can trust the penalty number, and Supply Chain knows **which parts to chase first**.""",
 )
 
-render_prompt("Prompt L1.3", "Build the Gold Layer (Fill-Rate Marts)", """$mevotech-bi-standards Build the Gold layer in MEVO_HOL.GOLD from MEVO_HOL.SILVER.
+render_prompt("Prompt L1.3", "Build the Gold Layer (Fill-Rate Marts)", """/mevotech-bi-standards Build the Gold layer in MEVO_HOL.GOLD from MEVO_HOL.SILVER.
 
 Rules:
 - CREATE OR REPLACE TABLE (safe to rerun)
@@ -564,7 +564,7 @@ look("Prompt L1.3b", "Explore the Gold tables", """Read-only, don't change anyth
 One sentence on what each result means for Mevotech.""")
 render_expected("Stockouts and quality holds are the top short-ship reasons, 13 SKUs are HIGH risk (mostly Wheel Hub Assemblies), and penalty exposure climbs from September.")
 render_catch_up(CATCH_UP_3)
-render_ui_path("Build Gold with the skill in Snowsight", f"""Use Prompt L1.3 with **one change at the start**: replace `$mevotech-bi-standards` with **`/mevotech-bi-standards`** (pick it from the `/` list) and add **`@{WS}/AGENTS.md`**, so the first line reads:
+render_ui_path("Build Gold with the skill in Snowsight", f"""Use Prompt L1.3 with **one change at the start**: add **`@{WS}/AGENTS.md`**, so the first line reads:
 
 `/mevotech-bi-standards @{WS}/AGENTS.md Build the Gold layer in MEVO_HOL.GOLD from MEVO_HOL.SILVER.`
 

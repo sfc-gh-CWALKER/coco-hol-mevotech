@@ -71,7 +71,7 @@ render_expected("About 40 duplicated LINE_IDs, about 120 SKU mismatches (`mvt-ha
 
 render_step(3, "Build Silver", 9)
 render_whats_happening("Silver fixes everything the profile found. Notice the prompt is only business logic; the skill adds the comments, naming and saved DDL.")
-PROMPT_2_3 = """$mevotech-bi-standards Build the Silver layer in MEVO_HOL.SILVER from MEVO_HOL.BRONZE:
+PROMPT_2_3 = """/mevotech-bi-standards Build the Silver layer in MEVO_HOL.SILVER from MEVO_HOL.BRONZE:
 
 1. DIM_CUSTOMER from RAW_CUSTOMERS: trimmed text, IS_CONTRACTED as BOOLEAN, CONTRACT_FILL_RATE_TARGET and PENALTY_RATE_PCT as NUMBER(5,4), plus REGION ('US' or 'Canada' from COUNTRY)
 2. DIM_SUPPLIER from RAW_SUPPLIERS and DIM_WAREHOUSE from RAW_WAREHOUSES (typed and trimmed)
@@ -85,7 +85,7 @@ render_expected("8 tables in MEVO_HOL.SILVER. ORDER_LINES has about 4,400 rows (
 
 render_step(4, "Build Gold", 10)
 render_whats_happening("Gold is what the semantic view, the agent and CoWork will read: one fact table and two business-ready summaries.")
-PROMPT_2_4 = """$mevotech-bi-standards Build the Gold layer in MEVO_HOL.GOLD from MEVO_HOL.SILVER. Use the latest ORDER_DATE in the data as "today".
+PROMPT_2_4 = """/mevotech-bi-standards Build the Gold layer in MEVO_HOL.GOLD from MEVO_HOL.SILVER. Use the latest ORDER_DATE in the data as "today".
 
 1. FACT_ORDER_LINE_FILL: one row per shipped order line (IS_OPEN = FALSE) joined to DIM_PRODUCT for UNIT_COST. Columns: LINE_ID, ORDER_ID, ORDER_DATE, ORDER_MONTH, CUSTOMER_ID, SKU, WAREHOUSE_ID, ORDER_TYPE, ORDERED_QTY, SHIPPED_QTY, SHORT_QTY, LINE_FILL_RATE, UNIT_PRICE, UNIT_COST, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN (shipped x (price - cost)), IS_SAME_DAY_SHIP, IS_FULL_SHIP, SHORT_SHIP_REASON.
 2. CUSTOMER_MONTHLY_FILL: per CUSTOMER_ID and ORDER_MONTH: TOTAL_ORDERED_QTY, TOTAL_SHIPPED_QTY, TOTAL_SHIPPED_VALUE, FILL_RATE, CONTRACT_FILL_RATE_TARGET, IS_CONTRACTED, PENALTY_RATE_PCT, IS_BELOW_TARGET, UNITS_BELOW_TARGET = GREATEST(0, CEIL(target x ordered) - shipped), and PENALTY_EXPOSURE = TOTAL_SHIPPED_VALUE x PENALTY_RATE_PCT when contracted AND below target, else 0.
@@ -113,7 +113,7 @@ SHIPPED_QTY < 80% of ORDERED_QTY (join RAW_SALES_ORDERS and SILVER.DIM_CUSTOMER,
 """)
 
 render_check("""Check Session 2, change nothing: list tables in MEVO_HOL.BRONZE, SILVER and GOLD with row counts (expect 12, 8 and 3), confirm SILVER.ORDER_LINES has no duplicate LINE_IDs, and confirm the DDL for Silver and Gold is saved in sql/. PASS or FAIL for each.""")
-render_catch_up("""Catch me up on Session 2: load the 12 Mevotech CSVs from ~/Downloads/mevotech_fill_rate_data/ into MEVO_HOL.BRONZE as-is with INFER_SCHEMA, then build Silver tables DIM_CUSTOMER, DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT, ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY, and Gold tables FACT_ORDER_LINE_FILL, CUSTOMER_MONTHLY_FILL and SKU_STOCK_RISK exactly as described on this page, using $mevotech-bi-standards. Show row counts when done.""")
+render_catch_up("""Catch me up on Session 2: load the 12 Mevotech CSVs from ~/Downloads/mevotech_fill_rate_data/ into MEVO_HOL.BRONZE as-is with INFER_SCHEMA, then build Silver tables DIM_CUSTOMER, DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT, ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY, and Gold tables FACT_ORDER_LINE_FILL, CUSTOMER_MONTHLY_FILL and SKU_STOCK_RISK exactly as described on this page, using /mevotech-bi-standards. Show row counts when done.""")
 
 render_presenter("""
 **Timing:** budget 30 min: about 5 min of slides, then hands-on. Start Prompt 2.1 straight away; the upload takes the longest. Explain the 12 tables while it runs.

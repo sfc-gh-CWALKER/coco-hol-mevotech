@@ -93,15 +93,15 @@ PROMPT_1_3 = f"""Create a skill at {PLUGIN_DIR}/skills/mevotech-bi-standards/SKI
 
 Keep it concise: no examples, no error handling. Don't use the cortex CLI; write the file directly."""
 render_prompt("Prompt 1.3", "Create the mevotech-bi-standards Skill", PROMPT_1_3)
-render_expected("The new `SKILL.md`. Click **Keep**. Type `$` in the chat box and **mevotech-bi-standards** appears in the list (if not yet, it will once the plugin is on in Step 5).")
+render_expected("The new `SKILL.md`. Click **Keep**. Type `/` in the chat box and **mevotech-bi-standards** appears in the list (if not yet, it will once the plugin is on in Step 5).")
 
 render_step(4, "Use the skill to create the lab database", 7)
 render_whats_happening("The prompt only describes what you need. It says nothing about comments, auto-suspend or saving the DDL. Watch CoCo apply all of them anyway.")
-PROMPT_1_4 = """$mevotech-bi-standards Set up the Mevotech lab: database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS; an internal stage MEVO_HOL.BRONZE.DATA with a directory table; and a SMALL warehouse MEVO_WH."""
+PROMPT_1_4 = """/mevotech-bi-standards Set up the Mevotech lab: database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS; an internal stage MEVO_HOL.BRONZE.DATA with a directory table; and a SMALL warehouse MEVO_WH."""
 render_prompt("Prompt 1.4", "Build with the Skill", PROMPT_1_4)
 render_expected("MEVO_HOL with 4 commented schemas, the DATA stage, MEVO_WH with auto-suspend 60, the DDL saved in `sql/`, and a checklist at the end.")
 render_troubleshoot([
-    ("CoCo ignores the conventions", "Start a new chat and type `$mevotech-bi-standards` at the start of the prompt."),
+    ("CoCo ignores the conventions", "Start a new chat and type `/mevotech-bi-standards` at the start of the prompt."),
     ("Nothing saved in sql/", "Ask: *Follow AGENTS.md and save the DDL to sql/.*"),
 ])
 
