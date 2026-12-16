@@ -235,10 +235,14 @@ Show the files on the stage (there should be 12).""")
     render_expected("12 CSV files listed on @MEVO_HOL.BRONZE.DATA. Then run Prompt L1.0c.")
     st.caption("INFER_SCHEMA can't read straight from a Git repository stage, so the files are copied into the internal stage first. If your network blocks GitHub, use Option B.")
 with opt_b:
+    _ZIP = Path(__file__).parent.parent / "data" / "mevotech_fill_rate_data.zip"
+    if _ZIP.exists():
+        st.download_button(":material/download: Download the lab data (zip)", _ZIP.read_bytes(),
+                           file_name="mevotech_fill_rate_data.zip", mime="application/zip", type="primary")
     st.markdown(f"""**Works on any laptop and browser (Windows or Mac). Nothing to install.**
 
 **1. Download and unzip the data**
-- Download **[mevotech_fill_rate_data.zip]({DATA_ZIP})**. If it opens as a page, right-click the link and choose **Save link as**.
+- Click **Download the lab data (zip)** (the blue button above), or use **[this link]({DATA_ZIP})**.
 - Unzip it. **Windows:** open Downloads, right-click the zip, **Extract All**, then **Extract**. **Mac:** double-click the zip.
 - You now have a folder with **12 .csv files**. Upload the .csv files, not the .zip.
 
@@ -769,10 +773,14 @@ st.markdown("""**Look around (3 min)**
 ui_shot("sv_studio_visual_editor.png", "Semantic Studio: Visual editor with Suggestions on the right")
 
 render_sub("B", "Create a second semantic view from a Power BI file (Autopilot)")
+_PBIT = Path(__file__).parent.parent / "data" / "Mevotech_Fill_Rate.pbit"
+if _PBIT.exists():
+    st.download_button(":material/download: Download Mevotech_Fill_Rate.pbit", _PBIT.read_bytes(),
+                       file_name="Mevotech_Fill_Rate.pbit", mime="application/octet-stream", type="primary")
 st.markdown(f"""Most BI teams already have their metrics defined in **Power BI**. Autopilot reads a Power BI file and turns its **tables, relationships and DAX measures** into a semantic view, so you don't redefine them by hand.
 
 **1. Download the sample Power BI template**
-- **[Mevotech_Fill_Rate.pbit]({{PBIT_URL}})** (right-click and **Save link as** if it opens as a page). It's a template with **no data**: just a model pointing at MEVO_HOL Gold and Silver tables, with 3 relationships and 10 DAX measures (Fill Rate, Total Sales, Lost Sales, Penalty Exposure and more).
+- Click **Download Mevotech_Fill_Rate.pbit** (the blue button above). It saves the file to your Downloads folder. It's a template with **no data**: just a model pointing at MEVO_HOL Gold and Silver tables, with 3 relationships and 10 DAX measures (Fill Rate, Total Sales, Lost Sales, Penalty Exposure and more).
 
 **2. Start Autopilot**
 - In **Workspaces**, click **+ Add new**, then **Semantic view**.
