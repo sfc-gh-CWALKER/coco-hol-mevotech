@@ -629,7 +629,7 @@ story(
 **So what:** change a definition once and every tool follows. **No more arguing over whose number is right.**""",
 )
 
-render_prompt("Prompt L1.4a", "Create the Semantic View", """/semantic_studio Create (CREATE OR REPLACE) a semantic view
+render_prompt("Prompt L1.4a", "Create the Semantic View", """/semantic-view Create (CREATE OR REPLACE) a semantic view
 MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV for use with Cortex Analyst.
 
 TABLES

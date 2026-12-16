@@ -21,9 +21,9 @@ with CoCo, and getting fill-rate business rules right so the agent and CoWork gi
 """)
 
 render_step(1, "Create the semantic view", 12)
-render_whats_happening("`/semantic_studio` loads CoCo's semantic-view skill. It may ask a few questions or show a draft before creating it; answer and approve.")
+render_whats_happening("`/semantic-view` loads CoCo's semantic-view skill. It may ask a few questions or show a draft before creating it; answer and approve.")
 
-PROMPT_3_1 = """/semantic_studio In MEVO_HOL.ANALYTICS, create a semantic view called MEVO_FILL_RATE_SV for use with Cortex Analyst. It should cover these tables: MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL, MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL, MEVO_HOL.SILVER.DIM_CUSTOMER, MEVO_HOL.SILVER.DIM_PRODUCT, MEVO_HOL.SILVER.DIM_WAREHOUSE.
+PROMPT_3_1 = """/semantic-view In MEVO_HOL.ANALYTICS, create a semantic view called MEVO_FILL_RATE_SV for use with Cortex Analyst. It should cover these tables: MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL, MEVO_HOL.GOLD.CUSTOMER_MONTHLY_FILL, MEVO_HOL.SILVER.DIM_CUSTOMER, MEVO_HOL.SILVER.DIM_PRODUCT, MEVO_HOL.SILVER.DIM_WAREHOUSE.
 
 Include:
 - Relationships between the tables following these rules:
