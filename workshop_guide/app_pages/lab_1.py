@@ -987,16 +987,32 @@ INSTRUCTIONS
 
 Include 4 sample questions spanning both tools. Execute and show confirmation.""")
 
-render_prompt("Prompt L1.6b", "Test the Agent", """Test MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT with these questions.
-For each, show the answer and which tools the agent used.
+st.markdown("""**Test it in the Snowsight UI (no CoCo credits needed)**
+1. In Snowsight's left navigation, open **AI & ML**, then **Agents**.
+2. Click **MEVO_FILL_RATE_AGENT**, then the **Preview** tab.
+3. If you see **Draft** and **Unpublished changes** at the top, click **Publish**. CoWork (Step 7) only sees the published version.
+4. Paste each question below into **Enter a message to test your agent**. Click **New thread** between questions.
+5. Click **Show inspector** (or **Show Traces**) to see which tools the agent used for each answer.""")
+c1, c2 = st.columns([1, 3])
+with c1:
+    ui_shot("agent_list.png", "AI & ML, then Agents")
+with c2:
+    ui_shot("agent_preview.png", "The agent's Preview tab: sample questions, the message box, Show inspector, and Publish (top right)")
+for q in [
+    "What is our fill rate month to date, and which 3 customers are furthest below their target?",
+    "Why is Keystone Fleet Parts below target, and what does their contract say happens if this continues?",
+    "Which SKUs are at high stock risk, and what have the suppliers told us about when stock will arrive?",
+    "Using the Power BI definitions, what were total sales and lost sales by product line for 2026? Does the fill rate match the BI model?",
+]:
+    st.code(q, language="text", wrap_lines=True)
+with st.expander(":material/smart_toy: Prefer to test from CoCo instead? (uses AI credits)"):
+    render_prompt("Prompt L1.6b", "Test the Agent from CoCo", """Test MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT with the 4 questions on the lab page.
 
-1. "What is our fill rate month to date, and which 3 customers are furthest below their target?"
-2. "Why is Keystone Fleet Parts below target, and what does their contract say happens
-   if this continues?"
-3. "Which SKUs are at high stock risk, and what have the suppliers told us about when
-   stock will arrive?"
-4. "Using the Power BI definitions, what were total sales and lost sales by product line
-   for 2026? Does the fill rate match the BI model?\"""")
+How: use ONLY your SQL tool. For each question run SNOWFLAKE.CORTEX.DATA_AGENT_RUN
+('MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT', <request JSON with the question>), one at a time.
+Don't load the chat-with-agent skill, write scripts, use Python or uv, or call the REST API.
+
+For each, show the answer and which tools the agent used.""")
 render_expected("Question 1 uses fill_rate_analyst only. Question 4 uses **both** Analyst tools and confirms the Power BI and CoCo views match to the cent (2026: about $38.5M sales, $3.1M lost sales, Wheel Hub lowest). Questions 2 and 3 use Analyst plus Search: Keystone has been 82 to 86% for four months, mostly stockouts on Wheel Hub Assemblies, and the contract's 4% penalty credit applies.")
 look("Prompt L1.6c", "Look inside the agent", """Read-only. DESCRIBE AGENT MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT and show me,
 as a short table: its tools, the resource each tool uses, its instructions and sample questions.
