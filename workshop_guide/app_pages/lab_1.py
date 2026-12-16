@@ -783,7 +783,7 @@ st.markdown(f"""Most BI teams already have their metrics defined in **Power BI**
 - Click **Download Mevotech_Fill_Rate.pbit** (the blue button above). It saves the file to your Downloads folder. It's a template with **no data**: just a model pointing at MEVO_HOL Gold and Silver tables, with 3 relationships and 10 DAX measures (Fill Rate, Total Sales, Lost Sales, Penalty Exposure and more).
 
 **2. Start Autopilot**
-- In **Workspaces**, click **+ Add new**, then **Semantic view**. If it asks for a file name, type **`mevotech_fill_rate_pbi`** and press Enter.
+- In **Workspaces**, click **+ Add new**, then **Semantic view**. A new file opens called `Untitled.sv.yaml`: rename it to **`MEVO_FILL_RATE_PBI_SV.sv.yaml`** (right-click the file in the file list, **Rename**), so it matches the view you're about to create.
 - Choose **Create with Autopilot**. On **Provide context**, choose **Power BI**.
 
 **3. Upload the file**
