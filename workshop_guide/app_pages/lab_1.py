@@ -614,7 +614,9 @@ render_step(4, "Create and test the semantic view (CoCo, then the UI)", 21)
 based_on("sv", "agents")
 story(
     """Gurvinder asked for **semantic views in more depth**. A table holds numbers but not their meaning, for example that *service level* means fill rate. A semantic view writes that meaning down once.""",
-    """| It holds | Mevotech example |
+    """A semantic view is a layer on top of the Gold tables that stores four things:
+
+| What it stores | Mevotech example |
 |---|---|
 | **Which tables connect** | Orders → customers, products, warehouses |
 | **Business names for columns** | Product line, Region, Shipped quantity |
