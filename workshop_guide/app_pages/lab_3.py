@@ -109,22 +109,22 @@ st.markdown("---")
 st.html("""<div class="mv-hero" style="padding:24px 30px"><div class="mv-kicker">The answer to the day's question</div>
 <h1 style="font-size:1.9rem">What does it take to get back above 94%?</h1>
 <p>Not a fix across 22,000 parts. <b>One product line, one supplier, a handful of SKUs and the customers with penalty clauses.</b> Before today Mevotech could see the fill rate; now it can see <b>what to fix, what each fix is worth, and who needs to act</b>.</p>
-<div class="mv-chips"><span class="mv-chip">Today <b>~92%</b></span><span class="mv-chip">Target <b>94%</b></span><span class="mv-chip">Fix Wheel Hub → <b>95.3%</b></span></div></div>""")
+<div class="mv-chips"><span class="mv-chip">Today <b>~92%</b></span><span class="mv-chip">Target <b>94%</b></span><span class="mv-chip">Fix Wheel Hub → <b>~95%</b></span></div></div>""")
 
 render_findings([
-    {"big": "95.3%", "label": "fill rate if Wheel Hub shortages were fixed (from about 92%)", "color": "#2B75BB",
+    {"big": "~95%", "label": "fill rate if Wheel Hub shortages were fixed (from about 92%) · found in Lab 1, Step 6", "color": "#2B75BB",
      "what": "Stockouts and supplier delays on <b>Wheel Hub Assemblies</b>, one of 7 product lines, explain the whole miss.",
      "action": "Put the expedite budget and safety stock on Wheel Hub first, not spread across every line.", "who": "Supply Chain"},
-    {"big": "46%", "label": "of all short-shipped units since August", "color": "#24282B",
+    {"big": "~½", "label": "of all short-shipped units since August (about 47%) · found in Lab 1, Step 5", "color": "#24282B",
      "what": "One supplier, <b>Pune Precision Bearings</b>, drives almost half the shorts. Its delay reports explain why.",
      "action": "A supplier review backed by the delay reports, and a dual-source decision for hub assemblies.", "who": "Procurement"},
-    {"big": "~$900K", "label": "lost sales recoverable, Aug to Dec", "color": "#1B5A94",
+    {"big": "~$1M", "label": "lost sales recoverable since August · found in Lab 1, Step 6", "color": "#1B5A94",
      "what": "Revenue Mevotech ordered but couldn't ship, on that one line alone.",
      "action": "Track recovered sales weekly on the dashboard as the fix lands.", "who": "Finance"},
-    {"big": "$152K", "label": "contract penalty exposure, Aug to Nov", "color": "#F2A900",
+    {"big": "$152K", "label": "contract penalty exposure, Aug to Nov · found in Lab 1, Step 6", "color": "#F2A900",
      "what": "<b>9 contracted customers</b> below their targets, <b>Keystone Fleet Parts</b> first, at 82 to 86% for four months.",
      "action": "Allocate scarce stock to the accounts with penalty clauses first, as the contracts allow.", "who": "Sales + Supply Chain"},
-    {"big": "1 in 2", "label": "HIGH-risk SKUs with no PO arriving before they run out", "color": "#C0392B",
+    {"big": "1 in 2", "label": "HIGH-risk SKUs with no PO arriving before they run out · found in Lab 1, Steps 3 and 6", "color": "#C0392B",
      "what": "The next stockouts are already visible: half of today's HIGH-risk SKUs have no supply arriving in time.",
      "action": "Expedite those purchase orders this week, before they hit next month's fill rate.", "who": "Supply Chain"},
 ])
@@ -136,7 +136,7 @@ render_before_after([
     ("The <i>why</i> buried in contracts, case notes and supplier emails",
      "<b>The why on demand:</b> the agent combines the numbers with the contract clause and the supplier report"),
     ("“We're below 94%” with no clear next step",
-     "<b>The fix, ranked:</b> Wheel Hub and one supplier get Mevotech back to <b>95.3%</b>, worth ~$900K"),
+     "<b>The fix, ranked:</b> Wheel Hub and one supplier get Mevotech back to <b>about 95%</b>, worth about $1M"),
     ("Penalty exposure discovered when the credit note arrives",
      "<b>$152K of exposure visible now</b>, by customer, before the quarter closes"),
     ("Finance, Supply Chain and Power BI each with their own number",
@@ -147,7 +147,7 @@ render_before_after([
 
 st.html("""<div class="mv-clue" style="border-left-color:#2B75BB;background:linear-gradient(90deg,#EAF2FA 0%,#FFFFFF 100%);border-color:#BCD6EE">
 <div class="mv-ic">🎯</div><div><div class="mv-k" style="color:#1B5A94">The one-line story for Gurvinder</div>
-<div class="mv-t" style="font-size:1.08rem"><i>“Mevotech doesn't have a fill-rate problem across 22,000 parts. It has a <b>Wheel Hub and one-supplier problem</b> worth about <b>$900K in lost sales and $152K in penalties</b>. Now the business can see it, ask about it and act on it themselves, every morning, without waiting for BI.”</i></div></div></div>""")
+<div class="mv-t" style="font-size:1.08rem"><i>“Mevotech doesn't have a fill-rate problem across 22,000 parts. It has a <b>Wheel Hub and one-supplier problem</b> worth about <b>$1M in lost sales and $152K in penalties</b>. Now the business can see it, ask about it and act on it themselves, every morning, without waiting for BI.”</i></div></div></div>""")
 st.caption("Numbers from the lab data (orders from August 1 to December 11, 2026). Every one comes from the semantic view, so anyone can reproduce it in CoWork: ask *What would our fill rate be since August if Wheel Hub stockouts and supplier delays were fixed?*")
 
 st.success(""":material/restaurant: **That's the morning. Stop here for lunch.** After Michelle's session (1:00), **Lab 2** checks whether the fix holds next quarter: a tested Q1 2027 forecast, plugged into the agent and a Forecast tab on this dashboard.""")

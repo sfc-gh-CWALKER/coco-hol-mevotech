@@ -203,7 +203,7 @@ look("Prompt L2.2b", "Drill into the top SKU", """Read-only. For the SKU with th
 
 Then one sentence: is supply arriving in time?""")
 
-render_clue("<b>The root cause, quantified:</b> one supplier, <b>Pune Precision Bearings</b>, drives about <b>46%</b> of short-shipped units since August, mostly on Wheel Hub Assemblies. Fixing that line alone takes the network to <b>95.3%</b>.", "46%", "of shorts, one supplier")
+render_clue("<b>The root cause, quantified:</b> one supplier, <b>Pune Precision Bearings</b>, drives <b>almost half</b> (about 47%) of short-shipped units since August, mostly on Wheel Hub Assemblies. Fixing that line alone takes the network to <b>about 95%</b>.", "~½", "of shorts, one supplier")
 
 # ---------------------------------------------------------------- Step 3
 st.markdown("---")

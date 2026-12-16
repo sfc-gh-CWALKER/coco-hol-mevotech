@@ -935,7 +935,7 @@ look("Prompt L1.5b", "Read the documents", """Read-only.
 render_whats_happening("Building the index takes a minute or two. Use the time to look at the panel above: Search finds documents by **meaning and by exact words** (like a part number), and can **filter first** by customer or document type.")
 render_catch_up(CATCH_UP_5)
 
-render_clue("<b>The why, in the documents:</b> supplier delay reports from <b>Pune Precision Bearings</b> (hub assemblies held at port) and case notes about stockouts. Numbers told us <i>what</i>; documents tell us <i>why</i>.", "", "", "📄")
+render_clue("<b>The why, in the documents:</b> supplier delay reports from <b>Pune Precision Bearings</b> (hub assemblies held at port) and case notes about stockouts. Pune supplies the Wheel Hub parts behind <b>almost half of all short units</b>. Numbers told us <i>what</i>; documents tell us <i>why</i>.", "~½", "of shorts trace to Pune", "📄")
 
 # ---------------------------------------------------------------- Step 6
 st.markdown("---")
@@ -1003,6 +1003,8 @@ for q in [
     "Why is Keystone Fleet Parts below target, and what does their contract say happens if this continues?",
     "Which SKUs are at high stock risk, and what have the suppliers told us about when stock will arrive?",
     "Using the Power BI definitions, what were total sales and lost sales by product line for 2026? Does the fill rate match the BI model?",
+    "What would our fill rate be since August if Wheel Hub stockouts and supplier delays were fixed, and how much lost sales is that?",
+    "What is our total contract penalty exposure from August to November, and how many contracted customers does it cover?",
 ]:
     st.code(q, language="text", wrap_lines=True)
 with st.expander(":material/smart_toy: Prefer to test from CoCo instead? (uses AI credits)"):
@@ -1013,7 +1015,7 @@ How: use ONLY your SQL tool. For each question run SNOWFLAKE.CORTEX.DATA_AGENT_R
 Don't load the chat-with-agent skill, write scripts, use Python or uv, or call the REST API.
 
 For each, show the answer and which tools the agent used.""")
-render_expected("Question 1 uses fill_rate_analyst only. Question 4 uses **both** Analyst tools and confirms the Power BI and CoCo views match to the cent (2026: about $38.5M sales, $3.1M lost sales, Wheel Hub lowest). Questions 2 and 3 use Analyst plus Search: Keystone has been 82 to 86% for four months, mostly stockouts on Wheel Hub Assemblies, and the contract's 4% penalty credit applies.")
+render_expected("Question 1 uses fill_rate_analyst only. Question 4 uses **both** Analyst tools and confirms the Power BI and CoCo views match to the cent (2026: about $38.5M sales, $3.1M lost sales, Wheel Hub lowest). Questions 2 and 3 use Analyst plus Search: Keystone has been 82 to 86% for four months, mostly stockouts on Wheel Hub Assemblies, and the contract's 4% penalty credit applies. Question 5: about **95%** fill rate since August if Wheel Hub stockouts and supplier delays were fixed, worth **about $1M** in lost sales. Question 6: about **$152K** of penalty exposure across **9 contracted customers**. In question 3, about **half of the HIGH-risk SKUs** have no PO arriving in time.")
 look("Prompt L1.6c", "Look inside the agent", """Read-only. DESCRIBE AGENT MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT and show me,
 as a short table: its tools, the resource each tool uses, its instructions and sample questions.
 
@@ -1022,7 +1024,7 @@ explaining the shortfall and what we're doing about it.\"""")
 render_catch_up(CATCH_UP_6)
 render_explanation("How agent evaluations work (from the quickstart)", "The quickstart also runs **agent evaluations**: a set of questions with expected answers, scored for correctness. That's how you'd prove the agent is ready before giving it to Finance. Add it as a stretch goal or a follow-up session.")
 
-render_clue("<b>Who it hurts:</b> Keystone Fleet Parts has been at 82 to 86% for four months against a 95% contract target, and its contract credits 4% of shipped value for each month below target. The agent joins numbers, documents and contract terms in one answer.", "82–86%", "Keystone vs 95% target")
+render_clue("<b>What it's worth, and who it hurts:</b> fixing Wheel Hub stockouts and supplier delays would lift fill rate since August to <b>about 95%</b> and recover <b>about $1M</b> in lost sales. <b>$152K</b> of contract penalty exposure (Aug to Nov) sits with <b>9 contracted customers</b>, led by <b>Keystone Fleet Parts</b> at 82 to 86% for four months. And <b>half of the HIGH-risk SKUs</b> have no purchase order arriving before they run out.", "~95%", "if Wheel Hub is fixed")
 
 # ---------------------------------------------------------------- Step 7: CoWork
 st.markdown("---")
