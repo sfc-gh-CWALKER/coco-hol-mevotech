@@ -468,6 +468,7 @@ render_expected("""A table with three error columns per product line (**ML only*
 | Wheel Hub Assemblies | 23% | 10% | **8%** |
 | Control Arms | **6%** | 9% | 11% |
 | Ball Joints, Inner and Outer Tie Rods | 26 to 40% | about the same | **11 to 17%** |""")
+st.image(str(Path(__file__).parent.parent / "static" / "lab2_feature_importance.png"), caption="EXPLAIN_FEATURE_IMPORTANCE(): one row per product line. SCORE is how much the model leaned on the planners' number: high for Stabilizer Links (1.17), TTX Brake Pads (0.38) and Wheel Hub (0.24), the lines that improved most; close to 0 for the rest.")
 with st.container(border=True):
     st.markdown("""#### :material/school: How to read this (no ML background needed)
 
