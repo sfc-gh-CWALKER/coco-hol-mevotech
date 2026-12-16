@@ -156,6 +156,13 @@ render_troubleshoot([
     ("No rows / *input_data is empty* later on", "Lab 1's row access policy is filtering rows for your role. Use ACCOUNTADMIN or MEVO_FINANCE, and build the series from SILVER tables as the prompts say."),
 ])
 
+with st.container(border=True):
+    st.markdown("""#### :material/school: What you just set up, in plain words
+
+- **The notebook** is like a document where each block (a **cell**) is either **SQL** (to pull and total data) or **Python** (to chart it or do maths). It runs inside Snowflake, so the data never leaves.
+- **Connect** started a small private computer for you that runs the Python cells. The **warehouse** (MEVO_WH) runs the SQL cells.
+- **CoCo** writes the cells for you. Your job is to read what it wrote and check the output makes sense.""")
+
 # ---------------------------------------------------------------- Step 1
 st.markdown("---")
 render_step(1, "Fill-rate trend (SQL + Python)", 6)
@@ -188,6 +195,13 @@ Run all cells.""")
 st.caption(":material/lock_open: CoCo asks permission before it adds or runs cells. Click **Allow** (or **Allow in this chat**) each time; it only touches this notebook.")
 render_expected("Four cells that all run. A chart of **24 months (Jan 2025 to Dec 2026)** with a dashed 94% line and **red markers on the 10 months below target**. The summary should say: a **spring dip every March to May** (88.5% in April 2026, the worst month), **strong months in between** (up to about 98%), and **four months in a row of decline from July (96%) to November (89.3%)**. December is month to date only.")
 st.image(str(Path(__file__).parent.parent / "static" / "lab2_fill_rate_chart.png"), caption="What the notebook chart looks like: 24 months, 94% target line, red markers on months below target. Same data as Lab 1, Step 3.")
+with st.container(border=True):
+    st.markdown("""#### :material/school: How to read this
+
+- **The SQL cell** added up about 4,400 order lines into **one row per month** (24 rows). That's the pattern for the whole lab: SQL does the heavy lifting inside Snowflake, so Python only gets a small, tidy result.
+- **The Python cell** turned those 24 rows into the chart. The dashed green line is the **94% target**; each **red dot is a month below it**.
+- **What it says:** Mevotech misses 94% every spring and has slid again since July. It's the same story as this morning's Lab 1, now in a notebook the team can rerun next month.""")
+
 
 render_clue("The notebook shows the same story as this morning: the slide below 94% starts in August. Now dig into <b>which SKUs and suppliers</b> are behind it.", "~92%", "since Aug")
 
@@ -227,6 +241,14 @@ The top 3 root causes in the summary cell:
 Pareto: about **20 SKUs make up 80% of the shorts**.""")
 st.image(str(Path(__file__).parent.parent / "static" / "lab2_root_cause.png"), caption="Short-shipped units (left) and short value (right) by reason and product line. The supplier-delay bar is all Wheel Hub Assemblies.")
 st.image(str(Path(__file__).parent.parent / "static" / "lab2_supplier_pareto.png"), caption="Short-shipped units by supplier since August: Pune Precision Bearings alone is about 46% of units and about $1M of short value, twice the next supplier.")
+with st.container(border=True):
+    st.markdown("""#### :material/school: How to read this
+
+- **Left chart (units):** each bar is a *reason* for a short shipment, split by product line. Stockouts are the most common reason.
+- **Right chart (dollars):** the same, but in money. **Supplier delay** is the most expensive reason, and the whole bar is one colour: **Wheel Hub Assemblies**.
+- **Bottom chart (suppliers):** one supplier, **Pune Precision Bearings**, is about twice the next one.
+- **What it says:** the problem isn't spread across 22,000 parts. It's **one product line and one supplier**. That's where Supply Chain and Procurement should look first.""")
+
 look("Prompt L2.2b", "Drill into the top SKU", """Read-only. For the SKU with the most short-shipped units since August 2026, show:
 - its product line, supplier and RISK_TIER from MEVO_HOL.GOLD.SKU_STOCK_RISK
 - weekly ordered vs shipped units for the last 12 weeks
@@ -359,8 +381,30 @@ render_prompt("Prompt L2.4", "Score ML Against the Planner Forecast", """Add an 
 4. Grouped bar chart of both, plus a MARKDOWN cell:
    where does ML win, where do the planners win, and why?
 
-Run all cells.""")
-render_expected("ML wins on Control Arms (about 6% vs 11%). The planners win on most other lines (about 7% to 17%), because their Excel includes knowledge the sales history doesn't, like supplier issues and customer commitments.")
+Only add and run the NEW cells. Don't rerun the earlier cells:
+that would retrain the model and cost another few minutes.""")
+st.caption(":material/timer: Takes about 2 to 3 minutes.")
+render_expected("""A bar chart and a table with one row per product line. **ML wins only Control Arms** (about 6% error vs the planners' 11%). **The planners win the other 6 lines**, often by a lot: for example Wheel Hub 23% (ML) vs 8% (planners), and Stabilizer Links 81% vs 12%.""")
+st.image(str(Path(__file__).parent.parent / "static" / "lab2_ml_vs_planner.png"), caption="Average error on the hidden quarter, per product line: blue is ML, orange is the planners. Shorter bars are better.")
+with st.container(border=True):
+    st.markdown("""#### :material/school: How to read this (no ML background needed)
+
+**What we just did.** Two forecasts for the same hidden quarter (September to November): the ML model from Step 3, and the planners' own Excel forecast. Then we scored both against what really happened.
+
+**The bars.** Each bar is an **average miss**: 10% means the forecast was off by about 10 cents in the dollar. **Shorter is better.** Blue is ML, orange is the planners.
+
+**What the result says:**
+
+| | |
+|---|---|
+| **ML wins 1 line: Control Arms** | Control Arms is Mevotech's steadiest line, so learning from history works well (about 6% error). |
+| **Planners win 6 lines** | The other lines jump around more, and the model has only about 20 months of history, less than two full years, so it can't yet tell a seasonal pattern from a one-off. It overshoots some lines and undershoots others. |
+| **The planners' misses are steady** | They're about 10 to 18% **high** on most lines, every month. A steady miss is easy to correct, and planners know things the history can't show: promotions, customer programmes, new parts. |
+
+**Other columns you may see:** `CV_MAPE` is the model's own self-test on its training data, and it warned us: high numbers there meant it would struggle on those lines. `BIAS` says whether a forecast runs high (positive) or low (negative).
+
+**The so-what:** this is an **honest** result, and that's good. It tells Finance exactly where ML is ready (steady lines) and where people still know better. Instead of choosing one, **Step 5 combines them**: the model gets the planners' forecast as an extra input.""")
+
 render_explanation("Reading the metrics", """
 - **MAPE:** average % error. Lower is better.
 - **SHOW_EVALUATION_METRICS** uses cross-validation inside the training data. Your holdout test uses data the model never saw, so it's the one to trust.
