@@ -69,6 +69,7 @@ render_hero(
 )
 
 render_trial_link(compact=True)
+st.info("**No CoCo Desktop?** Do this lab in **CoCo in Snowsight** instead. Steps 0 to 3 each have a blue **No CoCo Desktop?** box with the browser version; from Step 4 on, every prompt works as written.", icon=":material/web:")
 
 st.info("""**The story for the morning.** Finance and Supply Chain can't self-serve fill rate today, and the *why* behind a short shipment sits in contracts and case notes.
 In 90 minutes the BI team builds one governed assistant that answers *what happened* (semantic view), *why* (search over documents) and *what can we do* (agent), and that shows each role only what it's allowed to see.

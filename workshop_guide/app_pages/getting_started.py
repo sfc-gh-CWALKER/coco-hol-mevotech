@@ -108,7 +108,12 @@ st.space("small")
 
 st.markdown("#### Step 5: Open Cortex Code (Desktop, Snowsight, or both)")
 
-st.markdown("Today you use **both** surfaces. Each session page shows which one fits best. Set up both if you can.")
+st.markdown("**CoCo Desktop is the main path today. CoCo in Snowsight is the backup:** every lab can be finished in the browser if Desktop won't install or connect.")
+
+st.html("""<div style="display:flex;gap:14px;align-items:center;background:#EAF2FA;border-left:6px solid #2B75BB;border-radius:10px;padding:12px 16px;margin:4px 0 12px">
+<div style="font-size:1.5rem">🌐</div><div style="color:#24282B"><div style="font-weight:800;color:#1B5A94">Can't install CoCo Desktop? You can still do every lab.</div>
+Use <b>CoCo in Snowsight</b> (second tab below). In Lab 1, Steps 0 to 3 each have a <b>"No CoCo Desktop?"</b> box with the browser version:
+a workspace folder instead of a laptop folder, a personal skill called with <b>/</b>, and read-only chats instead of the hook. From Lab 1 Step 4 on, every prompt works as written.</div></div>""")
 
 tab_desktop, tab_ui = st.tabs([":material/laptop_mac: CoCo Desktop", ":material/web: CoCo in Snowsight"])
 
