@@ -511,23 +511,6 @@ story(
 **After this step:** Finance has a **Q1 2027 forecast by product line, with a range**, refreshable any time.
 **So what:** a wide range on Wheel Hub tells Supply Chain to **hold more safety stock** there.""",
 )
-with st.expander(":material/build: Loaded the lab data before December 16? Fix the planners' future months first (1 min)", expanded=False):
-    st.markdown("""An earlier copy of the planners' Excel forecast had **December 2026 to March 2027 far too low** (about a tenth of normal). If your Q1 2027 forecast comes out 60 to 90% below last year on most lines, that's why. Run this once in a **new CoCo chat** (or the SQL in a worksheet), then rerun Prompt L2.6. Data loaded on or after December 16 is already fixed.""")
-    render_prompt("Prompt L2.6-fix", "Fix the Planners' Future Months", """Fix the planner forecast for December 2026 to March 2027. Use role ACCOUNTADMIN.
-
-1. UPDATE MEVO_HOL.BRONZE.RAW_MANUAL_FORECAST t
-   SET FORECAST_QTY = ROUND(p.FORECAST_QTY * 1.05)
-   FROM MEVO_HOL.BRONZE.RAW_MANUAL_FORECAST p
-   WHERE p.SKU = t.SKU AND p.FORECAST_MONTH = DATEADD(year, -1, t.FORECAST_MONTH)
-     AND t.FORECAST_MONTH >= '2026-12-01'
-   (each future month = the same month last year + 5%, as a planner would)
-
-2. Rebuild MEVO_HOL.SILVER.FORECAST_MONTHLY from Bronze the same way it was built
-   (if it's a dynamic table, ALTER DYNAMIC TABLE ... REFRESH instead)
-
-3. Show total planner value (FORECAST_QTY x LIST_PRICE) by month from Sep 2026 to Mar 2027.
-   Every month should now be roughly $3M to $5M.""")
-
 render_prompt("Prompt L2.6", "Final Model and Q1 2027 Forecast", """Add a final section:
 
 1. TRAIN CREATE OR REPLACE SNOWFLAKE.ML.FORECAST MEVO_HOL.GOLD.SALES_FORECAST_MODEL
@@ -558,7 +541,7 @@ render_expected("""**SALES_FORECAST_NEXT_QTR** with **28 rows** (7 product lines
 | Inner Tie Rods, Outer Tie Rods, Stabilizer Links | $0.4M to $0.7M each | slightly lower | -3% to -12% |
 | **Total** | **$11.9M** | **about $10.7M** | about -10% |
 
-**Sanity check:** every line except Wheel Hub should land **within about 12% of last year**. If most lines come out **60 to 90% lower**, the planners' future months are wrong: use the fix above.""")
+**Sanity check:** every line except Wheel Hub should land **within about 12% of last year**. If most lines come out far lower than last year, check the planners' future months in SILVER.FORECAST_MONTHLY: the model follows them closely.""")
 st.image(str(Path(__file__).parent.parent / "static" / "lab2_q1_forecast.png"), caption="Q1 2027 forecast (orange, with its likely range) next to Q1 2026 actuals (blue). Wheel Hub is the one line forecast well below last year, and it has the widest range.")
 
 with st.container(border=True):
