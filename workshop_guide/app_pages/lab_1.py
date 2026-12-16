@@ -717,6 +717,26 @@ look("Prompt L1.4d", "Try to break it", """Ask Cortex Analyst on MEVO_FILL_RATE_
 3. "What's the weather in Toronto?"  (should say it can't answer from this data)
 
 Tell me which parts of the semantic view made each answer right or wrong.""")
+st.markdown("""**:material/bug_report: Why we try to break it.** Finance will ask questions you didn't plan for, in their own words. Testing the awkward ones **before** you hand the view to the business shows you where it guesses, and every fix is a small edit to the view, not a rebuild. It's also how you build trust: you can tell Finance *"we tested it, here's what it handles, and here's what it refuses."*
+
+**Typical result** (from the dry run): one wrong, one partly right, one correct.
+- **TTX: wrong.** Analyst treated TTX as a *customer* (no match, empty answer). TTX is a **brand**, and the view never said so. *Lesson: the view only knows the words you give it.*
+- **Why November: partly right.** The "why" rule fired and pointed at **Wheel Hub supplier delays and stockouts**, but gave no overall November number or comparison to October or 94%. *Lesson: instructions shape the answer; be specific about what a good answer includes.*
+- **Weather: correct refusal.** It said it can't answer from this data. *Lesson: a good view says "I don't know" instead of making something up.*""")
+with st.expander(":material/build: Optional: fix what broke (1 prompt, 2 min)"):
+    render_prompt("Prompt L1.4d-fix", "Fix the Gaps You Found", """Update MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV (keep everything else the same):
+
+1. On the BRAND dimension add synonyms "brand", "TTX" and a description saying brands
+   include TTX. Add to the END of the AI_SQL_GENERATION instruction:
+   "TTX is a brand (PRODUCT.BRAND = 'TTX'), not a customer."
+2. Extend the "why" rule in the same instruction: also show the overall fill rate for the
+   period, the prior month and the 94% target, and resolve a month name like "November"
+   to the latest year in the data (from MAX(ORDER_DATE)), not a hard-coded year.
+3. Add a verified query: "fill rate by brand this year".
+
+Execute it, update the saved DDL in sql/, then re-ask the TTX and November questions
+and show that both answers are now right.""")
+    render_expected("TTX now filters on BRAND and returns a fill rate. The November answer leads with the overall November fill rate versus October and 94%, then the breakdown, with **Wheel Hub supplier delays** at the top.")
 PBIT_URL = "https://github.com/sfc-gh-cwalker/coco-hol-mevotech/raw/main/workshop_guide/data/Mevotech_Fill_Rate.pbit"
 
 
