@@ -296,6 +296,20 @@ def render_presenter(notes: str):
         st.markdown(notes)
 
 
+def render_ui_path(title: str, body: str, prompts: list[tuple[str, str, str]] | None = None, catch_up: str | None = None):
+    """Backup path for people without CoCo Desktop: the same step in CoCo in Snowsight."""
+    with st.expander(f":material/web: No CoCo Desktop? {title}"):
+        st.html('<div style="background:#EAF2FA;border-left:5px solid #2B75BB;border-radius:8px;padding:8px 12px;'
+                'font-size:.9rem;color:#1B5A94"><b>CoCo in Snowsight backup path.</b> Same result, in the browser: '
+                'open <b>Projects, then Workspaces</b>, then the CoCo panel. Nothing to install.</div>')
+        st.markdown(body)
+        for pid, ptitle, text in prompts or []:
+            render_prompt(pid, ptitle, text)
+        if catch_up:
+            st.caption(":material/fast_forward: Behind? Snowsight catch-up prompt:")
+            st.code(catch_up, language="text", wrap_lines=True)
+
+
 def render_explanation(title: str, body: str):
     with st.expander(f":material/school: {title}", expanded=False):
         st.markdown(body)

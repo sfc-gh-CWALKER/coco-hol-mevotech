@@ -98,7 +98,7 @@ st.markdown("#### Prerequisites")
 with st.container(border=True):
     st.markdown("""
 - A Snowflake trial account with **ACCOUNTADMIN** (see **Getting Started**)
-- **Cortex Code** in Snowsight (no install) and **Cortex Code Desktop** connected to your trial account. You'll use both during the day.
+- **Cortex Code** in Snowsight (no install) and **Cortex Code Desktop** connected to your trial account. You'll use both during the day. **Can't install Desktop?** Every lab also works in CoCo in Snowsight; look for the *No CoCo Desktop?* boxes in Lab 1.
 - Cross-region inference enabled (one SQL statement in Getting Started)
 """)
 

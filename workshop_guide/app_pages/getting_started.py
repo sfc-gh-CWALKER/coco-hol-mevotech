@@ -143,9 +143,11 @@ with tab_ui:
 3. Run the same test prompt: `What account, role and warehouse am I connected to?`
 
 **Best for:** notebooks (Lab 2), Semantic Studio (Lab 1 Step 4), CoWork (Lab 1 Step 7), and Dashboards (Lab 3). There's nothing to install.
+
+**Can't install CoCo Desktop?** No problem: you can do **every lab in CoCo in Snowsight**. Lab 1 Steps 0 to 3 have a **No CoCo Desktop?** box with the Snowsight version (workspace folder instead of a laptop folder, a personal skill called with `/`, and read-only chats instead of the hook). Everything from Lab 1 Step 4 onwards works as written.
 """)
 
-st.info("Every prompt in this guide works in either surface. Where a step differs, the session page tells you.", icon=":material/info:")
+st.info("CoCo Desktop is the main path today, and CoCo in Snowsight is the backup. Every lab can be finished in either. Where a step differs, look for the **No CoCo Desktop?** box under it.", icon=":material/info:")
 
 st.space("small")
 

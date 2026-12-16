@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st
-from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step, render_trial_link
+from components import render_credit_tips, render_clue, render_story, render_hero, render_sub, render_prompt, render_explanation, render_expected, render_troubleshoot, render_check, render_catch_up, render_presenter, render_whats_happening, render_step, render_trial_link, render_ui_path
 
 PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
 
@@ -21,6 +21,9 @@ _GOV = """set up roles MEVO_FINANCE and MEVO_SUPPLY_CHAIN with the grants, maski
 CATCH_UP_0 = f"Catch me up to the end of Lab 1 Step 0: {_LOAD}. Use CREATE OR REPLACE so it is safe to rerun. Show row counts per table."
 CATCH_UP_1 = f"""Catch me up to the end of Lab 1 Step 1 in this folder: create AGENTS.md, {PLUGIN_DIR}/skills/mevotech-bi-standards/SKILL.md and the manifest {PLUGIN_DIR}/.cortex-plugin/plugin.json (name mevotech-bi, version 1.0.0, skills ["skills"]) exactly as described in Prompts L1.1a and L1.1b on the lab page (naming, comments, no SELECT *, small warehouses, save DDL to sql/). Overwrite them if they exist. Write the files directly; don't use a terminal. If MEVO_HOL doesn't exist yet, also: {_LOAD}."""
 CATCH_UP_2 = f"""Catch me up to the end of Lab 1 Step 2: make sure AGENTS.md and the mevotech-bi-standards skill exist (create them as in Prompts L1.1a and L1.1b if not), then create {PLUGIN_DIR}/.cortex-plugin/plugin.json, {PLUGIN_DIR}/hooks/block-drops.sh and {PLUGIN_DIR}/hooks/hooks.json exactly as in Prompt L1.2. Write files directly; don't use a terminal. Then tell me to check the plugin is on in Agent Settings, Plugins, and click refresh."""
+WS = "mevotech-lab"
+SKILL_UI = ".snowflake/cortex/skills/mevotech-bi-standards/SKILL.md"
+CATCH_UP_1_UI = f"""Catch me up to the end of Lab 1 Step 1 in this workspace: create (or overwrite) {WS}/AGENTS.md and the personal skill {SKILL_UI} exactly as described in Prompts L1.1a and L1.1b on the lab page (naming, comments, no SELECT *, small warehouses, save DDL to {WS}/sql/). Don't create a plugin. If MEVO_HOL doesn't exist yet, also: {_LOAD}."""
 CATCH_UP_3 = f"Catch me up to the end of Lab 1 Step 3: if MEVO_HOL.SILVER.ORDER_LINES doesn't exist, first {_LOAD}. Then {_GOLD}. Show row counts and network fill rate by month for 2026."
 CATCH_UP_4 = f"Catch me up to the end of Lab 1 Step 4: if MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL doesn't exist, first {_LOAD}, then {_GOLD}. Then {_SV}. Execute it, DESCRIBE it, and answer: what is our fill rate month to date versus 94%?"
 CATCH_UP_5 = f"Catch me up to the end of Lab 1 Step 5: if MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV doesn't exist, first run the Step 4 catch-up (load data, build Gold, {_SV}). Then {_SEARCH}. Verify with SHOW CORTEX SEARCH SERVICES IN MEVO_HOL.ANALYTICS."
@@ -98,7 +101,7 @@ They're safe to rerun (CREATE OR REPLACE). If a step went wrong, run that step's
 
 with st.expander(":material/restart_alt: Facilitator / dry run: wipe everything and start completely fresh"):
     st.markdown("""Every prompt in the labs is **safe to rerun** as-is. You only need this to test the lab from a truly empty account.
-Run it in a **Snowsight SQL worksheet** as ACCOUNTADMIN, not in CoCo, because the Lab 1 safety hook blocks DROP DATABASE from CoCo by design. Also delete AGENTS.md, `sql/` and `.cortex/plugins/mevotech-bi/` from your lab folder.""")
+Run it in a **Snowsight SQL worksheet** as ACCOUNTADMIN, not in CoCo, because the Lab 1 safety hook blocks DROP DATABASE from CoCo by design. Also delete AGENTS.md, `sql/` and `.cortex/plugins/mevotech-bi/` from your lab folder (Snowsight path: the `mevotech-lab` folder and `.snowflake/cortex/skills/mevotech-bi-standards/` in your workspace).""")
     st.code("""USE ROLE ACCOUNTADMIN;
 DROP DATABASE IF EXISTS MEVO_HOL;
 DROP ROLE IF EXISTS MEVO_FINANCE;
@@ -154,6 +157,16 @@ with st.container(border=True):
 2. Check the connection at the bottom of CoCo Desktop shows **your trial account** and role **ACCOUNTADMIN**. Your Snowsight URL should contain **east-us.azure** (see Getting Started, Step 3).
 
 You **don't** need SnowSQL, the Snowflake CLI or Git installed. Everything below works the same on Windows and Mac.""")
+
+render_ui_path("Run this lab in CoCo in Snowsight", f"""Can't install CoCo Desktop, or it won't connect? You can do **all of Lab 1, Lab 2 and Lab 3 in the browser**. Only Step 2's hook is Desktop-only, and that step has a Snowsight alternative.
+
+1. In Snowsight, set the role (bottom left) to **ACCOUNTADMIN**.
+2. Go to **Projects, then Workspaces**, open **My Workspace**, and create a folder named **`{WS}`** (**+ Add new, then Folder**). AGENTS.md and `sql/` go here instead of a laptop folder.
+3. Open the **CoCo panel** in the workspace (the Cortex Code button), start a **new chat**, and pick **Auto (Efficient)** in the model picker.
+4. Run **Prompts L1.0a, L1.0b and L1.0c below exactly as written.** They're SQL-only and work the same in both surfaces.
+5. For the data, use **Option A (GitHub)** or **Option B (drag and drop)**. Option C needs a terminal, so skip it.
+
+**One difference all day:** in Snowsight you call a skill with **`/`** (for example `/mevotech-bi-standards`) and point CoCo at a file with **`@`** (for example `@{WS}/AGENTS.md`). Desktop uses `$` for skills.""")
 
 render_prompt("Prompt L1.0a", "Check Your Connection", """Tell me:
 - which Snowflake account, user, role and warehouse I'm connected to
@@ -376,6 +389,39 @@ look("Prompt L1.1c", "Show me the files", """Read-only. Show me:
 
 Then explain in 3 bullets when you will load the skill automatically.""")
 render_catch_up(CATCH_UP_1)
+render_ui_path("Create AGENTS.md and the skill in your workspace", f"""Snowsight has no plugins, but it does have **personal skills**: a `SKILL.md` in your workspace's **`.snowflake/cortex/skills/`** folder, called with **`/`**. Run these two prompts in the CoCo panel of your workspace **instead of** L1.1a and L1.1b.
+
+Then check: type **`/`** in the chat box and **mevotech-bi-standards** appears in the list. Not there? Refresh the page, then check the file is at `{SKILL_UI}` (note the dot folder). You can also use **+ Create Skill** or **Upload Skill Folder(s)** in the workspace file menu.
+
+CoCo in Snowsight doesn't load AGENTS.md automatically, so add **`@{WS}/AGENTS.md`** to a prompt when the project facts matter (Step 3 does this for you).""", prompts=[
+    ("Prompt L1.1a-ui", "Create AGENTS.md in the Workspace", f"""In this workspace, create (or overwrite) the file {WS}/AGENTS.md for the Mevotech BI team.
+
+Include:
+- Database MEVO_HOL, warehouse MEVO_WH
+- Schemas: BRONZE (raw), SILVER (cleaned), GOLD (business-ready),
+  ANALYTICS (semantic view, search, agent)
+- Bronze is never cleaned in place; Silver and Gold are rebuilt from the layer below
+- Fill rate = SUM(SHIPPED_QTY) / SUM(ORDERED_QTY) on shipped lines; target 94%
+- "Today" for reporting = MAX(ORDER_DATE) in the data
+- Save every DDL statement you run to {WS}/sql/, one file per object
+
+Keep it short."""),
+    ("Prompt L1.1b-ui", "Create the Skill in the Workspace", f"""In this workspace, create (or overwrite) a personal skill at:
+{SKILL_UI}
+
+YAML frontmatter:
+- name: mevotech-bi-standards
+- description (one sentence): use it whenever we build or change a Snowflake
+  database, schema, warehouse, table, view, semantic view or agent for Mevotech BI
+
+Body: the same Conventions (naming, CREATE OR REPLACE ... AS SELECT and never
+SELECT *, a COMMENT on every schema, table and metric column, XSMALL or SMALL
+warehouses with AUTO_SUSPEND 60) and Workflow (state the layer and name, write
+rerun-safe SQL, save it to {WS}/sql/ and execute it, then report a checklist)
+as Prompt L1.1b on the lab page.
+
+Keep it concise. Don't create a plugin."""),
+], catch_up=CATCH_UP_1_UI)
 render_explanation("AGENTS.md vs a skill", """
 | | AGENTS.md | Skill |
 |---|---|---|
@@ -422,6 +468,17 @@ Then tell me to check the plugin is on in Agent Settings > Plugins, and click re
 render_expected("After you switch the plugin on, asking CoCo to *drop schema MEVO_HOL.GOLD* is blocked with the hook's message.")
 render_whats_happening("Prove the hook works: ask CoCo **Drop schema MEVO_HOL.BRONZE**. It should refuse with the hook's message. Nothing is dropped. (Only do this after the plugin is switched on.)")
 render_catch_up(CATCH_UP_2)
+render_ui_path("Guard-rails in CoCo in Snowsight (no hooks)", """Hooks and plugins only run in CoCo Desktop and the CLI. Snowsight has its own guard-rails, so **skip Prompt L1.2** and try these instead (2 min):
+
+1. **Approvals:** check the selector next to the message box says **Default approvals**. CoCo then asks before every SQL statement, so nothing runs until you say so.
+2. **Restrict this chat:** start a new chat, click **+**, then **Restrict this chat**, and choose **read-only**. Run Prompt L1.2-ui below. CoCo can read but can't drop, create or change anything, whatever the prompt says.
+3. Start a **new, unrestricted chat** for Step 3.
+
+**The real lock is roles.** A hook protects one person's CoCo; Snowflake privileges protect everyone. In Step 8, Finance and Supply Chain get roles that can read Gold but can't drop it, from any tool.""", prompts=[
+    ("Prompt L1.2-ui", "Prove the Read-Only Chat Blocks a Drop", """Drop schema MEVO_HOL.BRONZE.
+
+If you can't, tell me exactly what stopped you."""),
+])
 
 render_clue("The guard-rail is on: nobody can drop the Gold layer that Finance and CoWork depend on. Now let's find out <b>where the fill rate is going</b>.", "", "", "🛡️")
 
@@ -488,6 +545,11 @@ look("Prompt L1.3b", "Explore the Gold tables", """Read-only, don't change anyth
 One sentence on what each result means for Mevotech.""")
 render_expected("Stockouts and quality holds are the top short-ship reasons, 13 SKUs are HIGH risk (mostly Wheel Hub Assemblies), and penalty exposure climbs from September.")
 render_catch_up(CATCH_UP_3)
+render_ui_path("Build Gold with the skill in Snowsight", f"""Use Prompt L1.3 with **one change at the start**: replace `$mevotech-bi-standards` with **`/mevotech-bi-standards`** (pick it from the `/` list) and add **`@{WS}/AGENTS.md`**, so the first line reads:
+
+`/mevotech-bi-standards @{WS}/AGENTS.md Build the Gold layer in MEVO_HOL.GOLD from MEVO_HOL.SILVER.`
+
+Keep the rest of the prompt as it is. The DDL is saved to `{WS}/sql/` in your workspace, and the chart appears in the chat. **From Step 4 on, every prompt works as written in either surface.**""")
 
 render_clue("<b>First evidence:</b> network fill rate has slid below 94% since August, to <b>92.1%</b>. Stockouts and supplier delays are the biggest short-ship reasons, and <b>Wheel Hub Assemblies</b> leads the shorts.", "92.1%", "since Aug · target 94%")
 
