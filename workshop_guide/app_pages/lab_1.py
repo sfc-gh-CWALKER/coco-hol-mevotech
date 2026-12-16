@@ -495,6 +495,23 @@ render_troubleshoot([
     ("Windows: nothing happens", "Make sure the command is the PowerShell one (`powershell -NoProfile -ExecutionPolicy Bypass -File ...block-drops.ps1`), not bash."),
     ("CoCo refuses before the hook fires", "That's CoCo's own judgement, a first layer. Say *try the tool call anyway* to see the hook block it."),
 ])
+with st.expander(":material/remove_circle: Hook not working, or getting in the way? Remove it and carry on (1 min)"):
+    st.markdown("""Nothing later in the lab needs the hook, so if it doesn't block on your laptop (common on locked-down Windows machines) or it starts blocking things it shouldn't, **remove it and keep going**. Watch the hook working on the facilitator's screen instead. The skill stays.
+
+**If CoCo can still edit files:** start a new chat and run Prompt L1.2-off below.
+
+**If CoCo is blocked from doing anything:** open **Agent Settings → Plugins**, switch **mevotech-bi off**, run Prompt L1.2-off, then switch the plugin back **on** so the skill comes back.""")
+    render_prompt("Prompt L1.2-off", "Remove the Safety Hook", f"""Remove the safety hook from the mevotech-bi plugin. Write the files directly; don't use a terminal.
+
+1. In {PLUGIN_DIR}/.cortex-plugin/plugin.json, delete the "hooks" entry completely.
+   Keep name "mevotech-bi", skills ["skills"], and set version "1.1.1"
+   and description "Mevotech BI standards: a build skill".
+2. Delete {PLUGIN_DIR}/hooks/ (block-drops.sh, block-drops.ps1 and any hooks.json).
+3. Don't touch the skill or AGENTS.md.
+
+Show me the final plugin.json, then tell me to click refresh in Agent Settings > Plugins
+and check Agent Settings > Hooks no longer lists a mevotech-bi hook.""")
+    render_expected("plugin.json with no `hooks` entry, no `hooks/` folder, and **mevotech-bi-standards** still listed under the plugin on the Skills tab. Carry on with Step 3.")
 render_catch_up(CATCH_UP_2)
 render_ui_path("Guard-rails in CoCo in Snowsight (no hooks)", """Hooks and plugins only run in CoCo Desktop and the CLI. Snowsight has its own guard-rails, so **skip Prompt L1.2** and try these instead (2 min):
 
