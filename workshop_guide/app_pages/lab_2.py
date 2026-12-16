@@ -640,8 +640,30 @@ render_prompt("Prompt L2.8", "Add a Forecast Tab to This Morning's Dashboard", "
 - SCORECARD: total forecast sales for January to March 2027
 - TABLE: FORECAST_MONTH x PRODUCT_LINE with the forecast and the bounds
 
-Keep the existing Overview tab, then publish the change to the shared artifact.""")
-render_expected("The shared dashboard gets a Forecast tab. Open it in CoWork and ask: *Which line has the widest forecast range, and is it also below fill-rate target?*")
+Keep the existing Overview tab unchanged, and save the file. Don't try to publish:
+I'll click Publish changes myself.""")
+st.caption(":material/timer: Takes about 2 to 3 minutes. CoCo edits the dashboard file; **publishing is one click you do yourself** (next).")
+render_expected("""A new **Forecast** tab next to Overview with three tiles:
+- **Q1 2027 Forecast Sales:** about **$11M** (January to March 2027).
+- **Q1 2027 Forecast Sales by Product Line:** bars from highest to lowest (**Control Arms** first, then **Wheel Hub**), each with a line showing its likely range. Wheel Hub has the **tallest range line**.
+- **Forecast by Month and Product Line:** a table with **21 rows** (3 months x 7 lines) and the low and high for each.""")
+c1, c2 = st.columns(2)
+with c1:
+    st.image(str(Path(__file__).parent.parent / "static" / "lab2_forecast_tab.png"), caption="The Forecast tab: total Q1 2027 forecast and the forecast by product line, with range lines. Note Publish changes at the top.")
+with c2:
+    st.image(str(Path(__file__).parent.parent / "static" / "lab2_forecast_tab_2.png"), caption="The table tile: forecast, lower and upper bound for each month and product line.")
+st.markdown("""**Publish it (1 click).** At the top of the dashboard, click **Publish changes**. Everyone you shared it with in Lab 3 now sees the Forecast tab at **the same CoWork link**, with no new link to send.
+
+Then open that link in **CoWork** and ask: *Which line has the widest forecast range, and is it also below its fill-rate target?*""")
+with st.container(border=True):
+    st.markdown("""#### :material/school: How to read this
+
+- **The total ($11M)** is the whole business for next quarter, about 10% below last year's Q1. Most of that gap is Wheel Hub (see Step 6).
+- **Each bar** is one product line's forecast; the **thin line on top** is its likely range. A **tall range line means less certain**: Wheel Hub's runs from about $2.2M to $3.5M, so Supply Chain should plan stock toward the top of it.
+- **The table** is the same forecast month by month, for anyone who needs the detail.
+- **Filters:** the Product line and Region filters work on the order data, so they don't change the forecast tiles. That's expected.
+
+**The so-what:** leadership's Monday dashboard now shows **last month and next quarter side by side**, from the same governed data the agent uses. No new report, no new link.""")
 
 render_clue("<b>The loop is closed:</b> the same agent now answers <i>what happened, why, and what's next</i>, and the dashboard has a Forecast tab. Mevotech can watch the Wheel Hub fix land month by month.", "", "", "🔁")
 
