@@ -145,7 +145,7 @@ st.markdown("---")
 render_step(0, "Connect and load the lab data", 12)
 based_on("desktop")
 story(
-    "Everyone starts from the same data in a brand-new trial account, so every answer later in the day matches the facilitator's screen. Nothing touches Mevotech's production account.",
+    """Everyone starts from the same data, so your answers match the screen at the front. It's a fresh trial account: nothing touches Mevotech's systems.""",
     """You'll see three schemas in **MEVO_HOL**, each a cleaner version of the one before:
 
 | Schema | What's in it | After this step |
@@ -155,7 +155,9 @@ story(
 | **GOLD** | Business-ready tables for fill rate, penalties and stock risk | Empty for now. You build it in Step 3 |
 
 CoCo reads the column names from each file and writes all the SQL. You just approve it.""",
-    """Today the fill-rate number comes from spreadsheets stitched together from ERP and Salesforce exports, so Finance and Supply Chain argue about whose number is right. Landing the raw extracts once and cleaning them in one governed place is the first step to **one fill-rate number everyone trusts**.""",
+    """**Today:** fill rate is pieced together in spreadsheets from ERP and Salesforce exports, and Finance and Supply Chain each have their own number.
+**After this step:** the raw data lands once, in one place, and is cleaned the same way every time.
+**So what:** this is step one to **one fill-rate number everyone trusts**.""",
 )
 
 with st.container(border=True):
@@ -332,11 +334,13 @@ st.markdown("---")
 render_step(1, "Team setup: AGENTS.md and the standards skill", 7)
 based_on("skill")
 story(
-    "Gurvinder asked for **skills for the BI team**. Without them, every analyst prompts CoCo differently and gets differently named, undocumented objects.",
-    """- **AGENTS.md** is a file in the project folder that CoCo reads in **every** chat: the facts it should always know (database names, the fill-rate formula, \"today\" = last order date).
-- A **skill** is a `SKILL.md` recipe CoCo loads **only when the task matches** (or when you type `$mevotech-bi-standards`): naming rules, comments, saving DDL, a checklist at the end.
-- The skill lives in a small **plugin** folder with a manifest (`plugin.json`), which is how CoCo discovers it.""",
-    """Mevotech's BI standards stop living in someone's head. A new analyst, a contractor or Gurvinder himself gets the **same naming, the same comments and the same saved SQL** on every build. The plugin can be checked into Git or published to the Plugins Catalog so the whole team gets it.""",
+    """Gurvinder asked for **skills for the BI team**. Without them, everyone prompts CoCo differently and gets different results.""",
+    """- **AGENTS.md:** a short file of facts CoCo reads in every chat: database names, how fill rate is calculated, the 94% target.
+- **A skill:** a written recipe CoCo follows when you build something: naming rules, comments, save the SQL, finish with a checklist.
+- Both are plain text files you can read, edit and share with the team.""",
+    """**Today:** the team's standards live in people's heads.
+**After this step:** every build follows the same naming, comments and saved SQL, whoever asks.
+**So what:** a new analyst or contractor builds the Mevotech way **on day one**.""",
 )
 
 render_prompt("Prompt L1.1a", "Create AGENTS.md", """Create (or overwrite) AGENTS.md at the root of this folder for the Mevotech BI team.
@@ -446,11 +450,13 @@ st.markdown("---")
 render_step(2, "Package it as a plugin with a safety hook", 5)
 based_on("skill")
 story(
-    "Skills tell CoCo what to do. **Hooks** stop it doing things it must never do, whatever anyone types. This is how BI keeps control when more people use CoCo.",
-    """- A **PreToolUse hook** is a small script that runs **before every tool call** (every SQL statement, file edit or shell command). It reads the call as JSON.
-- If it finds `DROP DATABASE` or `DROP SCHEMA`, it exits with code 2 and CoCo blocks the call and shows the message. Otherwise it exits 0 and the call goes ahead.
-- The hook ships inside the same **mevotech-bi** plugin as the skill, so installing the plugin installs the guard-rail.""",
-    """An analyst can't wipe the Gold layer that Finance and CoWork depend on by accident, and the rule doesn't rely on people remembering it. Hooks can also enforce things like *no ACCOUNTADMIN in production* or *always use the BI warehouse*.""",
+    """A skill tells CoCo what to do. A **hook** stops it doing something it must never do, whatever anyone types.""",
+    """- A hook is a small script that checks every action **before** CoCo runs it.
+- This one looks for *drop database* or *drop schema* and blocks it with a message.
+- It ships in the same team package (the plugin) as the skill, so everyone who installs it gets the guard-rail.""",
+    """**Today:** protecting key data relies on people being careful.
+**After this step:** nobody can delete the Gold tables Finance and CoWork depend on from CoCo, even by accident.
+**So what:** BI **stays in control** as more people use AI.""",
 )
 
 render_prompt("Prompt L1.2", "Add the Safety Hook to the Plugin", f"""Add a safety hook to the mevotech-bi plugin.
@@ -494,17 +500,19 @@ st.markdown("---")
 render_step(3, "Build the Gold fill-rate tables with the skill", 9)
 based_on("ingest")
 story(
-    "This is where the skill earns its keep. The prompt only describes the **business logic**; the skill adds the naming, the comments, the saved DDL and the checklist. **Gold** is what the semantic view, agent, notebook, forecast and dashboard all read.",
+    """Gold is the layer everything else reads: the semantic view, the agent, the dashboard and the forecast. Your prompt describes the business logic; the skill handles the standards.""",
     """Three Gold tables, each answering one business question:
 
-| Table | Grain | Answers |
-|---|---|---|
-| **FACT_ORDER_LINE_FILL** | One row per shipped order line | What did we ship vs order, and what did shorts cost us? |
-| **CUSTOMER_MONTHLY_FILL** | Customer × month | Which contracted customers are below their target, and what penalty do we owe? |
-| **SKU_STOCK_RISK** | SKU, latest snapshot | Which SKUs will run out next, and when does supply arrive? |
+| Gold table | Answers |
+|---|---|
+| **FACT_ORDER_LINE_FILL** | What did we ship vs order, and what did the shortfall cost? |
+| **CUSTOMER_MONTHLY_FILL** | Which customers are below their contract target, and what penalty do we owe? |
+| **SKU_STOCK_RISK** | Which parts will run out next, and when does more stock arrive? |
 
-**Medallion in one sentence:** Bronze is *what arrived*, Silver is *what's true*, Gold is *what the business asks about*. Keeping them separate means you can always rebuild and audit a number.""",
-    """For the first time, fill rate, penalty exposure and stock risk are defined **once**, in SQL the BI team owns. The 94% target, each contract's own target and its penalty rate are applied the same way for every customer, every month. That's what Finance needs to trust a penalty number, and what Supply Chain needs to prioritise expedites.""",
+**In one line:** Bronze is *what arrived*, Silver is *what's true*, Gold is *what the business asks about*.""",
+    """**Today:** fill rate, penalties and stock risk are calculated differently in different reports.
+**After this step:** each one is defined **once**, by the BI team, the same way for every customer and month.
+**So what:** Finance can trust the penalty number, and Supply Chain knows **which parts to chase first**.""",
 )
 
 render_prompt("Prompt L1.3", "Build the Gold Layer (Fill-Rate Marts)", """$mevotech-bi-standards Build the Gold layer in MEVO_HOL.GOLD from MEVO_HOL.SILVER.
@@ -565,18 +573,18 @@ st.markdown("---")
 render_step(4, "Create and test the semantic view (CoCo, then the UI)", 21)
 based_on("sv", "agents")
 story(
-    "Gurvinder asked for **semantic views in more depth**. Tables hold the data, but not its meaning: nothing in a table says fill rate is a ratio of sums, that *service level* means fill rate, or that MTD starts from the last order date. A semantic view captures that **once**, and every AI and BI tool uses it.",
-    """A semantic view is a schema object (`CREATE SEMANTIC VIEW`) with four parts:
+    """Gurvinder asked for **semantic views in more depth**. A table holds numbers but not their meaning, for example that *service level* means fill rate. A semantic view writes that meaning down once.""",
+    """| It holds | Mevotech example |
+|---|---|
+| **Which tables connect** | Orders → customers, products, warehouses |
+| **Business names for columns** | Product line, Region, Shipped quantity |
+| **Metrics, defined once** | Fill rate = units shipped ÷ units ordered |
+| **How people talk** | "Service level" = fill rate; approved example questions |
 
-| Part | What it does | Mevotech example |
-|---|---|---|
-| **Tables and relationships** | Which tables join, and how (fact to dimension, many-to-one) | FACT_ORDER_LINE_FILL.CUSTOMER_ID → DIM_CUSTOMER |
-| **Facts and dimensions** | The columns people can use, with business names | SHIPPED_QTY, PRODUCT_LINE, REGION |
-| **Metrics** | Calculations, defined once | FILL_RATE = SUM(SHIPPED) / SUM(ORDERED) |
-| **Synonyms, instructions, verified queries** | How people actually talk, and approved answers | \"service level\" = fill rate; \"today\" = MAX(ORDER_DATE) |
-
-**Cortex Analyst** turns a question into SQL **against the semantic view**, not the raw tables, so it can only use the definitions BI approved.""",
-    """*What's our fill rate MTD?* now has **one answer**, whether it's asked in CoWork, the agent, a Snowflake dashboard or Power BI. When Finance changes how penalty exposure is calculated, BI changes one metric and every tool follows. No more three versions of the fill-rate number in three decks.""",
+**Cortex Analyst** answers questions using only these approved definitions.""",
+    """**Today:** *what's our fill rate this month?* gets three answers from three reports.
+**After this step:** it gets **one answer**, in CoWork, the agent, dashboards and Power BI.
+**So what:** change a definition once and every tool follows. **No more arguing over whose number is right.**""",
 )
 
 render_prompt("Prompt L1.4a", "Create the Semantic View", """/semantic_studio Create (CREATE OR REPLACE) a semantic view
@@ -780,11 +788,13 @@ st.markdown("---")
 render_step(5, "Search over contracts and case notes", 6)
 based_on("supply", "rag")
 story(
-    "Numbers tell you **what** happened. The **why** lives in documents: the contract clause that sets a 95% target, the case note saying a shipment was held at port, the supplier report promising stock next week. Analyst can't read those. Search can.",
-    """- We combine three document tables (20 contracts, 40 short-ship case notes, 25 supplier delay reports) into one **knowledge base** table.
-- **Cortex Search** indexes it with **hybrid search**: semantic vectors (meaning) plus keywords (exact SKUs and order numbers), then re-ranks the results.
-- **Attributes** like DOC_TYPE and CUSTOMER_ID let you filter, for example *contracts for Keystone only*. The index refreshes itself on TARGET_LAG, so new case notes appear automatically.""",
-    """A customer service rep or account manager can ask *what did we promise Keystone?* and get the actual clause, instead of digging through SharePoint and email. In Step 6 the agent uses this to explain **why** a customer is short, next to the numbers.""",
+    """Numbers show **what** happened. The **why** is in documents: contracts, short-ship case notes and supplier delay reports.""",
+    """- The 85 documents go into one searchable table.
+- **Cortex Search** finds matches by meaning *and* by exact words, like a part number or customer name.
+- You can filter, for example *only Keystone's contracts*, and new documents are picked up automatically.""",
+    """**Today:** finding *what did we promise Keystone?* means digging through SharePoint and email.
+**After this step:** you ask, and get the actual contract clause back in seconds.
+**So what:** the agent (next step) can explain **why** a customer is short, not just by how much.""",
 )
 
 render_prompt("Prompt L1.5", "Create the Cortex Search Service", """In MEVO_HOL.ANALYTICS:
@@ -824,12 +834,13 @@ st.markdown("---")
 render_step(6, "Build and test the agent", 7)
 based_on("agents")
 story(
-    "Business users don't want to choose between *the numbers tool* and *the documents tool*. They want one assistant that answers **what happened, why, and what can we do**.",
-    """- A **Cortex Agent** is a Snowflake object (`CREATE AGENT`) with an orchestration model, instructions and **tools**.
-- For each question the agent **plans**: numbers go to **Cortex Analyst**, documents go to **Cortex Search**, and results can be charted. It can call several tools in a row and combine the answers.
-- It gets **both semantic views from Step 4** as separate Analyst tools: the **CoCo-built** view (default: synonyms, MTD/YTD, Mevotech instructions) and the **Power BI** view (Finance's report definitions). The **tool descriptions** tell it when to use which, so ask *"using the Power BI definitions..."* and it switches, or ask it to cross-check one against the other.
-- The **instructions** encode Mevotech's rules: always compare to the 94% target, check reasons and documents for *why* questions, lead with the answer.""",
-    """Finance's existing Power BI logic and the BI team's new model sit **behind one assistant**, and the agent can prove they agree, which is the first question Finance will ask. The BI team builds the assistant **once**, as a governed object. CoWork, Teams, Slack or a custom app all call the same agent, with the same definitions and the same permissions. Gurvinder's team stays in control of what it can see and say.""",
+    """People don't want one tool for numbers and another for documents. They want one assistant that answers **what happened, why, and what to do**.""",
+    """- A **Cortex Agent** picks the right tool for each question: the semantic views for numbers, Search for documents, and a chart when it helps.
+- It has **both semantic views** from Step 4: the CoCo one by default, and the Power BI one when you ask for *Power BI definitions* or a cross-check.
+- Its instructions hold Mevotech's rules: compare to 94%, look for the reason, lead with the answer.""",
+    """**Today:** *why is Keystone below target?* takes a report, a few emails and a meeting.
+**After this step:** one question gets the number, the reason and the source document.
+**So what:** BI builds the assistant **once**, and it can prove the new model matches Finance's Power BI numbers.""",
 )
 
 render_prompt("Prompt L1.6a", "Create the Cortex Agent", """Create (CREATE OR REPLACE) a Cortex Agent MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_AGENT.
@@ -893,11 +904,13 @@ st.markdown("---")
 render_step(7, "Ask CoWork about your data", 8)
 based_on("agents", "supply")
 story(
-    "This is Gurvinder's **#1 ask: CoWork for Finance and Supply Chain**. Everything so far was built by BI in CoCo. This is what the business actually sees.",
-    """- **CoWork** is Snowflake's chat front end for business users, in Snowsight or at ai.snowflake.com (and on mobile).
-- It lists every agent your role can use. Picking **Mevotech Fill Rate Assistant** routes questions to the agent from Step 6, which uses the **semantic view** for numbers and **Cortex Search** for documents.
-- Answers show the SQL, charts and **citations**, so users can check where a number or a clause came from.""",
-    """A planner can ask *who's below target and why* at 8 AM without waiting for a BI ticket. Finance gets MTD and YTD sales on demand. BI still owns every definition, and nobody writes SQL or exports to Excel.""",
+    """This is Gurvinder's **#1 ask: CoWork for Finance and Supply Chain**. Until now BI was building. This is what the business sees.""",
+    """- **CoWork** is Snowflake's chat app for business users, in the browser or on mobile.
+- Pick **Mevotech Fill Rate Assistant** and ask in plain English. It uses the agent from Step 6.
+- Every answer shows its working: the chart, the SQL and the documents it used.""",
+    """**Today:** a question for BI means a ticket and a wait.
+**After this step:** a planner asks *who's below target and why?* at 8 AM and gets the answer.
+**So what:** Finance and Supply Chain **self-serve**, and BI still owns every definition.""",
 )
 
 st.markdown("#### :material/login: Open CoWork (2 min)")
@@ -980,11 +993,13 @@ st.markdown("---")
 render_step(8, "Governance: same question, two roles, in CoWork", 7)
 based_on("zero")
 story(
-    "Gurvinder's condition for CoWork was **limited access for business users, with BI in control**. Supply Chain shouldn't see margin, and a regional team should only see its own customers.",
-    """- A **masking policy** decides, per role, whether a column shows its real value or NULL. Here only Finance sees UNIT_COST and GROSS_MARGIN.
-- A **row access policy** decides which rows a role can see. A mapping table (REGION_ACCESS) gives Supply Chain Canada only.
-- Policies sit **on the tables**, so the semantic view, the agent, CoWork and the dashboard all apply them automatically. `EXECUTE USING POLICY_CONTEXT` lets you test a role without switching users.""",
-    """One agent and one semantic view serve every team safely. BI doesn't build a separate report per role, auditors get one place to check (`POLICY_REFERENCES`), and margin data stays with Finance even when Supply Chain uses the same assistant.""",
+    """Gurvinder's condition for CoWork: **limited access, with BI in control**. Supply Chain shouldn't see margin, and a regional team should only see its own customers.""",
+    """- **Hide columns by role:** only Finance sees unit cost and gross margin; everyone else sees a blank.
+- **Hide rows by role:** Supply Chain sees Canadian customers only.
+- The rules sit **on the data itself**, so CoWork, the agent and the dashboard all follow them automatically.""",
+    """**Today:** each team needs its own report to keep sensitive numbers private.
+**After this step:** one assistant serves everyone, and each person sees only what they're allowed to.
+**So what:** roll CoWork out wider **without new reports or new risk**.""",
 )
 
 render_prompt("Prompt L1.7", "Masking + Row Access by Persona", """Set up governance in MEVO_HOL for two business personas.
@@ -1096,11 +1111,13 @@ st.markdown("""Gurvinder asked for **best practices for warehouses, governance a
 
 render_sub("1", "Warehouse best practices")
 render_story(
-    "Most Snowflake cost is warehouse compute. A few settings decide whether BI queries cost cents or dollars.",
-    """- **Separate warehouses by workload**: BI and CoWork, data engineering, and ad hoc, so one heavy job never slows the dashboards.
-- Start **XSMALL or SMALL**, `AUTO_SUSPEND = 60`, `AUTO_RESUME = TRUE`, and scale up only when queries queue.
-- A `STATEMENT_TIMEOUT_IN_SECONDS` stops runaway queries, and a **QUERY_TAG** shows who spent what.""",
-    "The BI team can show IT exactly what each team's queries cost, and the Monday dashboard never waits behind a data load.",
+    """Most Snowflake cost is warehouse compute. A few settings decide whether BI queries cost cents or dollars.""",
+    """- **Separate warehouses** for BI, data loading and ad hoc work, so a big load never slows the dashboards.
+- **Start small** and switch off after 60 seconds idle; size up only when queries wait.
+- **Time limits and tags** stop runaway queries and show who spent what.""",
+    """**Today:** compute cost is one number on the bill.
+**After this:** cost is split by team and by workload.
+**So what:** BI can show IT what each team spends, and the Monday dashboard never waits.""",
 )
 render_prompt("Prompt L1.S1", "Review and Right-Size the Warehouses", """Act as a Snowflake cost reviewer for the Mevotech BI team. Use role ACCOUNTADMIN.
 
@@ -1126,17 +1143,19 @@ render_expected("A table of warehouses with any rule breaks flagged, two new rig
 
 render_sub("2", "Cost control for AI and CoCo")
 render_story(
-    "AI usage is billed per user, per request. Without limits, one enthusiastic user can spend a month's budget in a day.",
+    """AI is billed per request. Without limits, one keen user can spend a month's budget in a day.""",
     """Three layers, from broad to specific:
 
 | Control | What it does |
 |---|---|
-| **Resource monitor** | Caps warehouse credits per month, and suspends the warehouse at 100% |
-| **Per-user quota** | Monthly and daily AI credit limits **per person** for CoCo, Agents and CoWork, with alerts at 80% and an optional automatic block |
-| **CoCo daily limit** | A per-user, rolling 24-hour cap for each CoCo surface (Desktop, Snowsight, CLI) |
+| **Resource monitor** | A monthly cap on warehouse credits |
+| **Per-user AI quota** | A monthly and daily AI limit per person, with an alert at 80% |
+| **CoCo daily limit** | A 24-hour cap per person for CoCo |
 
 Anyone can check their own usage with `SNOWFLAKE.LOCAL.MY_BUDGET_SUMMARY()`.""",
-    "Mevotech can roll CoCo and CoWork out to Finance and Supply Chain with a **known ceiling per person**, instead of waiting for the monthly bill.",
+    """**Today:** you find out what AI cost when the bill arrives.
+**After this:** every person has a known ceiling.
+**So what:** roll CoCo and CoWork out to more people **with no budget surprises**.""",
 )
 render_prompt("Prompt L1.S2", "Resource Monitor for the BI Warehouse", """Create a resource monitor MEVO_BI_MONITOR (CREATE OR REPLACE):
 - CREDIT_QUOTA = 50 per month, starting now
@@ -1178,11 +1197,13 @@ st.caption(":material/warning: Don't set an account-level limit of 0 in your tri
 
 render_sub("3", "Governance best practices")
 render_story(
-    "Step 8 protected margin and regions. Production also needs to **find** sensitive data automatically and **prove** who accessed it.",
-    """- **Tags** label columns (for example `SENSITIVITY = 'CONFIDENTIAL'`); a **tag-based masking policy** then protects every tagged column, new ones included.
-- **Classification** (`SYSTEM$CLASSIFY`) scans tables and suggests what's personal or sensitive.
-- **ACCESS_HISTORY** shows which user read which column, through which query, for audits.""",
-    "Gurvinder's team can show auditors and the business that customer and cost data are controlled **by policy, not by hope**, and that adding a new column doesn't create a gap.",
+    """Step 8 protected margin and regions. In production you also need to **find** sensitive data automatically and **prove** who looked at it.""",
+    """- **Tags** label sensitive columns, and one rule then protects every tagged column, including new ones.
+- **Classification** scans tables and suggests what looks personal or sensitive.
+- **Access history** shows who read which column, and when.""",
+    """**Today:** proving data is protected means a manual review.
+**After this:** protection follows the label, and every access is logged.
+**So what:** answer auditors **from a query, not a spreadsheet**.""",
 )
 render_prompt("Prompt L1.S5", "Tag, Classify and Audit", """Apply governance best practices to MEVO_HOL. Use role ACCOUNTADMIN; safe to rerun.
 
@@ -1204,11 +1225,13 @@ render_prompt("Prompt L1.S5", "Tag, Classify and Audit", """Apply governance bes
 
 render_sub("4", "Automate it")
 render_story(
-    "The best report is the one nobody has to ask for. Fill-rate red flags should arrive before the 9 AM stand-up.",
-    """- **CoWork automations**: on the CoWork home page, **Try automations** schedules a prompt (for example a *Morning Brief* every weekday at 9 AM) and delivers the answer to you.
-- **A Snowflake task** runs SQL or a stored procedure on a schedule, which suits a daily red-flag table everyone can query.
-- Both run with the owner's or user's permissions, so the policies still apply.""",
-    "Supply Chain starts every day with *which customers and SKUs need attention*, built on the same governed numbers, with no analyst assembling it by hand.",
+    """The best report is the one nobody has to ask for. Red flags should arrive before the 9 AM stand-up.""",
+    """- **CoWork automations** run a saved question on a schedule, for example a *Morning Brief* every weekday at 9 AM.
+- A **Snowflake task** runs SQL on a schedule, for a red-flag table everyone can query.
+- Both use the same permissions, so the access rules still apply.""",
+    """**Today:** someone builds the morning summary by hand.
+**After this:** it's waiting for you when you log in.
+**So what:** Supply Chain starts every day knowing **which customers and parts need attention**.""",
 )
 st.markdown("""**In CoWork (2 min):** on the CoWork home page, under **Try automations**, choose **Morning Brief** and set it to every weekday at 9 AM, with the prompt:
 *"Using Mevotech Fill Rate Assistant: fill rate month to date vs 94%, the 3 customers furthest below target, any HIGH risk SKUs, and penalty exposure this month. 5 bullets."*""")
@@ -1225,10 +1248,12 @@ render_prompt("Prompt L1.S6", "Daily Red-Flag Table with a Task", """Create a da
 
 render_sub("5", "Share it as an artifact")
 render_story(
-    "Not everyone will open CoWork. Leadership wants a one-page, shareable summary.",
-    """- **Artifacts** are dashboards or HTML reports you publish from Snowsight and **share with roles**.
-- Viewers open them in CoWork or Snowsight, and dashboard tiles run with the viewer's own permissions.""",
-    "A *Fill-rate weekly summary* can go to the leadership team as a link, from the same governed data, with no PDFs in email.",
+    """Not everyone will open CoWork. Leadership wants a one-page summary they can click.""",
+    """- An **artifact** is a dashboard or one-page report you publish from Snowsight and share with roles.
+- People open it in CoWork or Snowsight, and each person sees only their own data.""",
+    """**Today:** a weekly PDF goes round by email and is out of date by Tuesday.
+**After this:** leadership has one live link.
+**So what:** **the same numbers, always current**, with no attachments.""",
 )
 render_prompt("Prompt L1.S7", "Fill-Rate Weekly Summary as an HTML Artifact", """Build a one-page HTML report "Mevotech Fill Rate: Weekly Summary" from
 MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV, using Mevotech blue #2B75BB and charcoal #24282B:

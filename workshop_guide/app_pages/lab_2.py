@@ -117,11 +117,13 @@ st.markdown("---")
 render_step(0, "Create the notebook", 3)
 based_on("ingest", "rag")
 story(
-    "Gurvinder asked for **notebooks with Python and SQL**. Analysts and data scientists need a place to explore, chart and model data, without exporting it to a laptop.",
-    """- **Snowflake Notebooks** run inside Snowsight Workspaces, next to the data. SQL cells and Python cells sit side by side, and a SQL cell's result is a pandas DataFrame the next Python cell can use.
-- The notebook runs as **your role**, so this morning's masking and row access policies still apply.
-- **CoCo in the workspace** writes and runs the cells for you, and you can read and edit every line.""",
-    """The fill-rate analysis and the sales forecast live in **one governed, shareable notebook** instead of an Excel workbook on someone's drive. Anyone on the BI team can rerun it next month and get the same answer.""",
+    """Gurvinder asked for **notebooks with Python and SQL**: a place to explore, chart and model data without exporting it to a laptop.""",
+    """- A **Snowflake Notebook** runs in the browser, next to the data. SQL and Python cells sit side by side.
+- The result of a SQL cell flows straight into the next Python cell.
+- It runs as **your role**, so this morning's access rules still apply. CoCo writes the cells; you can read and edit every line.""",
+    """**Today:** analysis lives in Excel workbooks on someone's drive.
+**After this step:** it lives in one shared notebook, on live data.
+**So what:** anyone on the team can rerun it next month and **get the same answer**.""",
 )
 with st.container(border=True):
     st.markdown("""In Snowsight go to **Projects, then Workspaces, then + Add new, then Notebook**. Name it `FILL_RATE_ANALYTICS`, choose warehouse `MEVO_WH`, and use role **ACCOUNTADMIN** (or your lab role).
@@ -137,11 +139,13 @@ st.markdown("---")
 render_step(1, "Fill-rate trend (SQL + Python)", 6)
 based_on("ingest")
 story(
-    "Before forecasting anything, see the trend you're trying to explain. This step also teaches the pattern the whole lab uses.",
-    """- **SQL for set-based work:** a SQL cell aggregates FACT_ORDER_LINE_FILL by month in the warehouse, so only 24 rows come back, not 4,400.
-- **Python for logic and visuals:** the next cell takes that result as a DataFrame and draws the chart with matplotlib.
-- A **markdown** cell holds the written takeaway, so the notebook reads like a report.""",
-    """This is the same chart from Lab 1 Step 3, now in a notebook the team can extend: add a warehouse filter, a customer drill-down or a forecast line, without rebuilding anything.""",
+    """Before forecasting, look at the trend you're trying to explain. This step also shows the pattern the whole lab uses.""",
+    """- **SQL** does the heavy lifting: it totals 4,400 order lines into 24 monthly rows inside Snowflake.
+- **Python** takes those rows and draws the chart.
+- A **text cell** holds the takeaway, so the notebook reads like a report.""",
+    """**Today:** every new view of the data means rebuilding the chart.
+**After this step:** the chart is live and easy to extend, for example by warehouse or customer.
+**So what:** the team spends its time **on the answer, not on the spreadsheet**.""",
 )
 render_prompt("Prompt L2.1", "Set Up & Fill-Rate Trend", """In this notebook, using data in MEVO_HOL.GOLD:
 
@@ -169,11 +173,13 @@ st.markdown("---")
 render_step(2, "Root cause by reason, line and supplier", 8)
 based_on("ingest")
 story(
-    "Fill rate fell from August. Before predicting next quarter, Supply Chain needs to know **why**, because the same causes will drive the forecast.",
-    """- **Stacked bar:** short units and short value by SHORT_SHIP_REASON and PRODUCT_LINE, so you see which reasons hit which lines.
-- **Pareto:** SKUs sorted by short units with a running total, so you see the handful of SKUs that make up 80% of the problem.
-- **By supplier:** joins to DIM_PRODUCT for supplier name and country, which links shortages to the supply side.""",
-    """This is the analysis Supply Chain pieces together in Excel each month. Here it's live, repeatable and governed, and it points straight at **which SKUs to expedite and which suppliers to call**. It's the same root cause the agent gave for Keystone this morning, now with the full picture.""",
+    """Fill rate fell from August. Before predicting next quarter, Supply Chain needs to know **why**, because the same causes will drive the forecast.""",
+    """- **By reason and product line:** which causes hit which lines.
+- **By part:** the handful of parts behind 80% of the shortfall.
+- **By supplier:** which suppliers sit behind those parts.""",
+    """**Today:** Supply Chain pieces this together in Excel every month.
+**After this step:** it's live and repeatable, and points at **which parts to expedite and which suppliers to call**.
+**So what:** it confirms the morning's answer: one supplier, Pune Precision Bearings, is behind almost half the shorts.""",
 )
 render_prompt("Prompt L2.2", "Fill-Rate Root Cause", """Add a root-cause section using MEVO_HOL.GOLD.FACT_ORDER_LINE_FILL
 joined to MEVO_HOL.SILVER.DIM_PRODUCT. Since August 2026:
@@ -204,11 +210,13 @@ st.markdown("---")
 render_step(3, "Monthly sales series and a fair holdout test", 10)
 based_on("fcst_ad", "fcst_cls")
 story(
-    "Finance's question is **how much will we sell next quarter?** Before trusting any forecast, test it the way you'd test a planner: **hide the last quarter, forecast it, and compare with what actually happened.**",
-    """- **The series:** one row per product line per month, with ordered value ($). Ordered value, not shipped, because we want *demand*, not what stock allowed us to ship.
-- **The holdout:** the training view drops the last 3 months (September to November 2026). The model never sees them, so the test is fair.
-- **SNOWFLAKE.ML.FORECAST** is one SQL statement. It trains **one model per product line** (multi-series) with gradient boosting and automatic trend and seasonality. `!FORECAST` returns a forecast plus a 90% prediction interval.""",
-    """No data-science team or separate ML platform needed: a BI analyst can train and test a demand forecast in SQL, on governed data, in minutes. And the holdout test means you can show Finance **how accurate it is** before anyone relies on it.""",
+    """Finance asks **how much will we sell next quarter?** Test a forecast the way you'd test a planner: **hide the last quarter, forecast it, and compare with what actually happened.**""",
+    """- **The data:** monthly ordered value per product line. Ordered, not shipped, because we want real demand.
+- **The fair test:** the model never sees September to November 2026.
+- **The model:** one SQL statement, `SNOWFLAKE.ML.FORECAST`, builds a forecast per product line with a likely range.""",
+    """**Today:** forecasts are built by hand, and nobody can say how accurate they are.
+**After this step:** a BI analyst builds one in SQL in minutes, and it can be measured.
+**So what:** you can show Finance **how accurate it is** before anyone relies on it.""",
 )
 render_whats_happening("Training takes about 30 to 90 seconds. One model is trained per product line (multi-series), with automatic seasonality.")
 render_prompt("Prompt L2.3", "Build the Series, Hold Out a Quarter and Train", f"""Add a forecasting section. Use exactly the syntax below (don't look it up).
@@ -263,11 +271,12 @@ st.markdown("---")
 render_step(4, "Evaluate: ML vs the planners' Excel forecast", 7)
 based_on("fcst_cls")
 story(
-    "Accuracy only means something next to the **current process**. Mevotech's planners already forecast in Excel (it's in SILVER.FORECAST_MONTHLY), so score both against the same held-out quarter.",
-    """- **MAPE** (mean absolute percentage error) is the average % miss. 10% means the forecast was off by a tenth, on average.
-- `!SHOW_EVALUATION_METRICS()` gives the model's own cross-validation scores on its training data.
-- The **holdout comparison** is the one to trust: ML forecast vs planner forecast vs what actually happened, for September to November.""",
-    """An honest answer for Finance and the planners: **where ML already beats the spreadsheet, and where people still know better**. That builds trust, instead of a black box that's either accepted or ignored.""",
+    """Accuracy only means something next to **today's process**. The planners already forecast in Excel, so score both on the same hidden quarter.""",
+    """- **Error %** (MAPE) is the average miss: 10% means off by a tenth, on average.
+- Compare three numbers per line for September to November: the ML forecast, the planners' forecast, and what really happened.""",
+    """**Today:** the forecast is accepted or ignored, with no score.
+**After this step:** an honest scorecard, line by line.
+**So what:** you can say **where ML beats the spreadsheet and where the planners know better**. That's how trust is built.""",
 )
 render_prompt("Prompt L2.4", "Score ML Against the Planner Forecast", """Add an evaluation section:
 
@@ -303,11 +312,13 @@ st.markdown("---")
 render_step(5, "Combine them: the planner forecast as a feature", 9)
 based_on("fcst_ad")
 story(
-    "Step 4 showed the planners know things the history doesn't (supplier issues, customer commitments), and the model knows patterns the planners miss. So **use both**.",
-    """- SNOWFLAKE.ML.FORECAST accepts extra columns, called **exogenous features**. Any column besides series, timestamp and target is used as a feature automatically.
-- We add **PLANNER_VALUE** (the Excel forecast in dollars) to each month. The model learns, per product line, how much to trust it.
-- To forecast, you pass the **future** planner values through `INPUT_DATA`. `!EXPLAIN_FEATURE_IMPORTANCE()` shows how much the planner number mattered.""",
-    """This is the pitch for Mevotech's demand planning: **ML plus your planners, not ML instead of them.** The planners keep their judgement, and the model makes it more accurate, with a measured improvement you can show (TTX Brake Pads went from about 11% error to about 2% in the dry run).""",
+    """The planners know things the history doesn't, like supplier issues and customer commitments. The model sees patterns they miss. So **use both**.""",
+    """- Add the planners' Excel forecast as an extra input to the model.
+- The model learns, for each product line, how much to trust the planners.
+- It can show how much the planner number mattered.""",
+    """**Today:** it's ML *or* the planners.
+**After this step:** ML **with** the planners, more accurate than either (TTX Brake Pads: about 11% error down to about 2% in the dry run).
+**So what:** the planners keep their judgement, and the numbers get better.""",
 )
 render_prompt("Prompt L2.5", "Train with the Planner Forecast as a Feature", """Add a section "ML + planner":
 
@@ -352,11 +363,13 @@ st.markdown("---")
 render_step(6, "Forecast Q1 2027 and save it to Gold", 6)
 based_on("fcst_ad")
 story(
-    "The holdout was only for testing. Now retrain on **all** history and forecast the real next quarter.",
-    """- **SALES_FORECAST_MODEL** trains on every month of actuals plus the planner feature.
-- The **future features** view carries the planners' numbers for December 2026 to March 2027, which is how the model knows what the planners expect.
-- The result is saved as a **Gold table** (SALES_FORECAST_NEXT_QTR) with a forecast and a 90% range per line and month, ready for the semantic view, the agent and the dashboard.""",
-    """Finance gets a **Q1 2027 sales forecast by product line, with a range**, built on governed data and refreshable on demand. The range matters: a wide band on Wheel Hub tells Supply Chain to hold more safety stock there.""",
+    """The hidden quarter was only for testing. Now train on **all** the history and forecast the real next quarter.""",
+    """- Retrain on every month, plus the planners' numbers for December 2026 to March 2027.
+- Save the result to Gold as **SALES_FORECAST_NEXT_QTR**: a forecast and a likely range for each line and month.
+- The agent and the dashboard can use it straight away.""",
+    """**Today:** the quarterly forecast is a one-off spreadsheet.
+**After this step:** Finance has a **Q1 2027 forecast by product line, with a range**, refreshable any time.
+**So what:** a wide range on Wheel Hub tells Supply Chain to **hold more safety stock** there.""",
 )
 render_prompt("Prompt L2.6", "Final Model and Q1 2027 Forecast", """Add a final section:
 
@@ -389,11 +402,13 @@ st.markdown("---")
 render_step(7, "Close the loop: ask the agent about the forecast", 6)
 based_on("agents", "supply")
 story(
-    "This joins the two labs. The forecast is only useful if Finance and Supply Chain can ask about it where they already work: **CoWork and this morning's agent**.",
-    """- Add SALES_FORECAST_NEXT_QTR to the **same semantic view** as a standalone table (no relationship needed), with a FORECAST_SALES metric and synonyms like *next quarter*.
-- The agent already uses that semantic view, so it can answer forecast questions **with no change to the agent**.
-- Grants give both business roles access, and this morning's policies still apply to everything else.""",
-    """One assistant now answers **what happened, why, and what's next**: *Control Arms is our biggest line next quarter. Is its fill rate on target, and are any of its SKUs at risk?* That's a question that used to need three reports and a meeting.""",
+    """The forecast is only useful if people can ask about it where they already work: **CoWork and this morning's agent**.""",
+    """- Add the forecast table to the **same semantic view**, with a *forecast sales* metric and words like *next quarter*.
+- The agent already uses that view, so it answers forecast questions **with no changes**.
+- This morning's access rules still apply.""",
+    """**Today:** *what's next quarter, and are we ready?* needs three reports and a meeting.
+**After this step:** one assistant answers **what happened, why, and what's next**.
+**So what:** try *Control Arms is our biggest line next quarter. Is its fill rate on target, and are any parts at risk?*""",
 )
 render_prompt("Prompt L2.7", "Add the Forecast to the Semantic View and Ask the Agent", """1. ADD THE FORECAST to semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV
    (CREATE OR REPLACE with everything it already has, plus the forecast;
@@ -423,11 +438,13 @@ st.markdown("---")
 render_step(8, "Add a Forecast tab to the morning's dashboard", 5)
 st.caption(":material/menu_book: Docs: [Snowflake Dashboards](https://docs.snowflake.com/en/user-guide/snowflake-dashboards)")
 story(
-    "Leadership's Monday review should show **next quarter**, not just last month. The dashboard from Lab 3 Part A gets the forecast, without a new report.",
-    """- In Snowsight Workspaces, the `/dashboard` skill edits the existing `.dash` file and adds a **Forecast** tab. Filters set on one tab carry over to the others.
-- Tiles query the **semantic view**, so they use the same FORECAST_SALES metric the agent just used.
-- **Publishing** updates the shared artifact, so everyone you shared it with this morning sees the new tab in CoWork.""",
-    """Fill rate, penalty exposure and the Q1 forecast sit in **one place leadership opens every week**, all on the same governed definitions, and anyone can ask a follow-up on a tile in CoWork.""",
+    """Leadership's Monday review should show **next quarter**, not just last month. Add it to the dashboard from Lab 3 Part A instead of building a new report.""",
+    """- In Snowsight, ask CoCo to add a **Forecast** tab to the existing dashboard. Filters carry across tabs.
+- The tiles use the same forecast metric as the agent.
+- **Publish**, and everyone you shared it with sees the new tab.""",
+    """**Today:** fill rate, penalties and forecasts sit in separate reports.
+**After this step:** all three are in **one place leadership opens every week**.
+**So what:** one link, the same definitions, and anyone can ask a follow-up in CoWork.""",
 )
 render_prompt("Prompt L2.8", "Add a Forecast Tab to This Morning's Dashboard", """/dashboard Open the "Mevotech Fill Rate" dashboard from Lab 3 and add a tab "Forecast":
 
