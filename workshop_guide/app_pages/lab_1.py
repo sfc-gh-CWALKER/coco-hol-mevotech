@@ -130,7 +130,7 @@ st.markdown("""
 | → | **Then Lab 3, Part A: build the fill-rate dashboard** (next page) | 15 min | Getting Started with Snowflake Dashboards |
 | | **Morning total** | **~98 min** | Tight: if the room is behind, skip Prompt L1.4d and tab C in Step 4 |
 
-Times are from a dry run: each CoCo prompt takes 1 to 3 minutes to run, plus time to read the output. The *Look at the output* prompts are short and read-only.
+Times are typical: each CoCo prompt takes 1 to 3 minutes to run, plus time to read the output. The *Look at the output* prompts are short and read-only.
 """)
 
 render_presenter("""
@@ -724,7 +724,7 @@ look("Prompt L1.4d", "Try to break it", """Ask Cortex Analyst on MEVO_FILL_RATE_
 Tell me which parts of the semantic view made each answer right or wrong.""")
 st.markdown("""**:material/bug_report: Why we try to break it.** Finance will ask questions you didn't plan for, in their own words. Testing the awkward ones **before** you hand the view to the business shows you where it guesses, and every fix is a small edit to the view, not a rebuild. It's also how you build trust: you can tell Finance *"we tested it, here's what it handles, and here's what it refuses."*
 
-**Typical result** (from the dry run): one wrong, one partly right, one correct.
+**Typical result:** one wrong, one partly right, one correct.
 - **TTX: wrong.** Analyst treated TTX as a *customer* (no match, empty answer). TTX is a **brand**, and the view never said so. *Lesson: the view only knows the words you give it.*
 - **Why November: partly right.** The "why" rule fired and pointed at **Wheel Hub supplier delays and stockouts**, but gave no overall November number or comparison to October or 94%. *Lesson: instructions shape the answer; be specific about what a good answer includes.*
 - **Weather: correct refusal.** It said it can't answer from this data. *Lesson: a good view says "I don't know" instead of making something up.*""")

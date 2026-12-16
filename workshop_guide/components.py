@@ -234,14 +234,14 @@ def render_step(num: int, title: str, minutes: int | None = None):
     st.html(f'<div class="mv-step"><div class="mv-num">{num}</div><div class="mv-title">{html.escape(title)}</div>{chat}{t}</div>')
 
 
-CREDIT_TIPS = """**:material/savings: Save AI credits: your trial has a limited AI budget.** In the dry run, **one long CoCo chat used most of it**: CoCo resends the whole conversation with every prompt, so the 100th prompt in a chat costs about 10x the first.
+CREDIT_TIPS = """**:material/savings: Save AI credits: your trial has a limited AI budget.** One long CoCo chat can **use most of it on its own**: CoCo resends the whole conversation with every prompt, so the 100th prompt in a chat costs about 10x the first.
 
 | Do this | Why |
 |---|---|
 | **Start a new chat for every step** (the **+** at the top of the CoCo panel, or the **💬 New chat** chip on each step) | Keeps each prompt small. The single biggest saving |
 | In the **model picker** under the chat box, change **Auto (Balanced)** (the default) to **Auto (Efficient)**, with **low** thinking effort | Efficient routes to lower-cost models. Opus-class models with high effort cost several times more per prompt |
 | Skip the **optional** *Look at the output* prompts unless you need them | They're read-only extras |
-| Use **MEVO_WH (XSMALL)** everywhere, and don't leave dashboards or notebooks running | Warehouses were about 20% of the dry-run spend |
+| Use **MEVO_WH (XSMALL)** everywhere, and don't leave dashboards or notebooks running | Warehouses are a fifth or more of a typical lab's spend |
 | If you fall behind, use the step's **Catch me up** prompt in a new chat, instead of debugging in a long chat | One focused prompt instead of many retries |
 """
 

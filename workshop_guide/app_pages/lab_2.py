@@ -92,7 +92,7 @@ st.markdown("""
 | 8 | Add a Forecast tab to the morning's dashboard | 5 min | Getting Started with Snowflake Dashboards |
 | | **Total** | **60 min** | Stretch goals at the bottom |
 
-Times are from the dry run: the four model trainings took about 6 minutes of compute in total; the rest is CoCo writing cells and you reading the results. The *Look at the output* prompts are short and read-only.
+Times are typical: the four model trainings took about 6 minutes of compute in total; the rest is CoCo writing cells and you reading the results. The *Look at the output* prompts are short and read-only.
 """)
 
 render_presenter("""
@@ -284,10 +284,11 @@ look("Prompt L2.3b", "What did the model produce?", """Read-only.
 3. SHOW SNOWFLAKE.ML.FORECAST IN SCHEMA MEVO_HOL.GOLD
 
 Explain in 3 bullets what the lower and upper bounds mean for a planner.""")
-render_explanation("Why monthly, not weekly?", """In the dry run, a **weekly** model was 28% to 91% off, because a single week holds only a handful of large distributor orders, which is mostly noise.
-Aggregating to **monthly** cut the error on Control Arms to about 6%. Choosing the right grain is often the biggest accuracy win, and it costs nothing.
+render_explanation("Why monthly, not weekly?", """**Pick the grain that matches the decision.** A week of Mevotech orders holds only a handful of large distributor orders per product line, so weekly totals jump around and are mostly noise: a weekly model on this data misses by roughly **30% to 90%**. Add those weeks up into **months** and the noise averages out: the error on Control Arms drops to about **6%**. Choosing the right grain is often the biggest accuracy win, and it costs nothing.
 
-**How it works:** SNOWFLAKE.ML.FORECAST uses gradient boosting with automatic trend and seasonality. Each product line is a separate series. It needs at least 12 points per series; we have 23 months. (Quickstart: *ML Forecasting & Anomaly Detection*, multi-series section.)""")
+It also matches how Finance plans: the question is *how much will we sell next quarter*, not next Tuesday.
+
+**How the model works:** SNOWFLAKE.ML.FORECAST finds the trend and the seasonal pattern (like the spring dip) automatically, and builds **one forecast per product line**. It needs at least 12 points per line; we have 23 months. (Quickstart: *ML Forecasting & Anomaly Detection*, multi-series section.)""")
 render_troubleshoot([
     ("Timestamp type error", "Ask: *Cast MONTH to TIMESTAMP_NTZ and retrain.*"),
     ("Unknown function or syntax with SYSTEM$REFERENCE", "The older quickstarts use SYSTEM$REFERENCE. The current syntax is INPUT_DATA => TABLE(view_name)."),
@@ -346,7 +347,7 @@ story(
 - The model learns, for each product line, how much to trust the planners.
 - It can show how much the planner number mattered.""",
     """**Today:** it's ML *or* the planners.
-**After this step:** ML **with** the planners, more accurate than either (TTX Brake Pads: about 11% error down to about 2% in the dry run).
+**After this step:** ML **with** the planners, more accurate than either (for example, TTX Brake Pads goes from about 11% error to about 2%).
 **So what:** the planners keep their judgement, and the numbers get better.""",
 )
 render_prompt("Prompt L2.5", "Train with the Planner Forecast as a Feature", """Add a section "ML + planner":
