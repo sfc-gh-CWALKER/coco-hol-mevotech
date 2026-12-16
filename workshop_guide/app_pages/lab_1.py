@@ -6,7 +6,7 @@ PLUGIN_DIR = ".cortex/plugins/mevotech-bi"
 
 DATA_ZIP = "https://github.com/sfc-gh-cwalker/coco-hol-mevotech/raw/main/workshop_guide/data/mevotech_fill_rate_data.zip"
 
-_LOAD = """use role ACCOUNTADMIN and only SQL (no PUT, SnowSQL or CLI); run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; create (IF NOT EXISTS) warehouse MEVO_WH (XSMALL, AUTO_SUSPEND 60, AUTO_RESUME), database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, and stage MEVO_HOL.BRONZE.DATA with a directory table; if the stage has fewer than 12 CSV files, create API integration MEVO_GIT_API (git_https_api, allowed prefix https://github.com/sfc-gh-cwalker/) and git repository MEVO_HOL.BRONZE.LAB_REPO (origin https://github.com/sfc-gh-cwalker/coco-hol-mevotech.git) and COPY FILES INTO the stage FROM @MEVO_HOL.BRONZE.LAB_REPO/branches/main/workshop_guide/data/ PATTERN '.*[.]csv'; CREATE OR REPLACE each Bronze table with INFER_SCHEMA and COPY INTO, no cleaning; CREATE OR REPLACE Silver DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country, lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY"""
+_LOAD = """use role ACCOUNTADMIN and only SQL (no PUT, SnowSQL or CLI); run ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'; CREATE OR ALTER WAREHOUSE MEVO_WH with WAREHOUSE_TYPE = STANDARD, GENERATION = '1', WAREHOUSE_SIZE = XSMALL, AUTO_SUSPEND = 60, AUTO_RESUME = TRUE (a standard Gen 1 warehouse, never adaptive), database MEVO_HOL with schemas BRONZE, SILVER, GOLD and ANALYTICS, and stage MEVO_HOL.BRONZE.DATA with a directory table; if the stage has fewer than 12 CSV files, create API integration MEVO_GIT_API (git_https_api, allowed prefix https://github.com/sfc-gh-cwalker/) and git repository MEVO_HOL.BRONZE.LAB_REPO (origin https://github.com/sfc-gh-cwalker/coco-hol-mevotech.git) and COPY FILES INTO the stage FROM @MEVO_HOL.BRONZE.LAB_REPO/branches/main/workshop_guide/data/ PATTERN '.*[.]csv'; CREATE OR REPLACE each Bronze table with INFER_SCHEMA and COPY INTO, no cleaning; CREATE OR REPLACE Silver DIM_CUSTOMER (with REGION 'US' or 'Canada'), DIM_SUPPLIER, DIM_WAREHOUSE, DIM_PRODUCT (with supplier name, country, lead time), ORDER_LINES (latest LOAD_TS per LINE_ID, UPPER(TRIM(SKU)), ORDER_DATE, CUSTOMER_ID, WAREHOUSE_ID, ORDER_TYPE, IS_OPEN), INVENTORY_WEEKLY, PURCHASE_ORDERS, FORECAST_MONTHLY"""
 
 _GOLD = """build Gold in MEVO_HOL.GOLD exactly as in Prompt L1.3: FACT_ORDER_LINE_FILL (shipped lines with ORDER_MONTH, SHORT_QTY, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN, IS_SAME_DAY_SHIP, IS_FULL_SHIP, SHORT_SHIP_REASON, UNIT_COST), CUSTOMER_MONTHLY_FILL (fill rate vs CONTRACT_FILL_RATE_TARGET, IS_BELOW_TARGET, UNITS_BELOW_TARGET, PENALTY_EXPOSURE for contracted customers below target) and SKU_STOCK_RISK (latest inventory, 8-week demand, weeks of cover, open POs, RISK_TIER), with "today" = MAX(ORDER_DATE)"""
 
@@ -196,7 +196,10 @@ Steps:
    (so every Cortex model is available in this trial)
 
 1. Create:
-   - warehouse MEVO_WH: XSMALL, AUTO_SUSPEND = 60, AUTO_RESUME = TRUE
+   - warehouse MEVO_WH as a STANDARD Gen 1 warehouse (not adaptive):
+     CREATE OR ALTER WAREHOUSE MEVO_WH
+       WAREHOUSE_TYPE = STANDARD  GENERATION = '1'  WAREHOUSE_SIZE = XSMALL
+       AUTO_SUSPEND = 60  AUTO_RESUME = TRUE
    - ALTER WAREHOUSE COMPUTE_WH SET AUTO_SUSPEND = 60 (if it exists)
    - database MEVO_HOL with schemas BRONZE, SILVER, GOLD, ANALYTICS
    - internal stage MEVO_HOL.BRONZE.DATA with a directory table
@@ -323,6 +326,7 @@ render_troubleshoot([
     ("CoCo tries to run PUT, SnowSQL or the Snowflake CLI", "Stop it, get the files onto the stage with Option A or B above, then say: *The files are on the stage now. Don't upload anything; load from @MEVO_HOL.BRONZE.DATA.*"),
     ("No files on the stage", "Option A: rerun Prompt L1.0b-git. Option B: check you uploaded into MEVO_HOL, BRONZE, DATA, and that you extracted the zip (upload the .csv files, not the .zip)."),
     ("Option A: API integration or Git error", "Make sure your role is ACCOUNTADMIN. If your network blocks GitHub, use Option B."),
+    ("MEVO_WH shows as ADAPTIVE (no size, auto-suspend NULL)", "Some new accounts create adaptive warehouses by default. Run in a worksheet or ask CoCo: `CREATE OR ALTER WAREHOUSE MEVO_WH WAREHOUSE_TYPE = STANDARD GENERATION = '1' WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE;` It converts in place, nothing is dropped. Check with `SHOW WAREHOUSES LIKE 'MEVO_WH'` (type STANDARD, size X-Small, auto_suspend 60)."),
     ("Model not available in your region", "Make sure step 0 of Prompt L1.0b ran: ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'."),
 ])
 render_catch_up(CATCH_UP_0)
@@ -370,7 +374,7 @@ Body:
 1. Naming: UPPER_SNAKE_CASE; DIM_<entity>, FACT_<process>, aggregates <ENTITY>_<GRAIN>_<SUBJECT> (e.g. CUSTOMER_MONTHLY_FILL); booleans start IS_ or HAS_; quantities end _QTY, money ends _VALUE, _REVENUE or _COST.
 2. Silver and Gold are CREATE OR REPLACE TABLE ... AS SELECT from the layer below; never SELECT *.
 3. Every schema, table and metric column gets a COMMENT in business language.
-4. Warehouses are XSMALL or SMALL with AUTO_SUSPEND = 60 and AUTO_RESUME = TRUE.
+4. Warehouses are STANDARD (WAREHOUSE_TYPE = STANDARD, GENERATION = '1', never adaptive), XSMALL or SMALL, with AUTO_SUSPEND = 60 and AUTO_RESUME = TRUE.
 
 # Workflow
 1. State the layer and the object name before writing SQL.
@@ -427,7 +431,7 @@ YAML frontmatter:
 
 Body: the same Conventions (naming, CREATE OR REPLACE ... AS SELECT and never
 SELECT *, a COMMENT on every schema, table and metric column, XSMALL or SMALL
-warehouses with AUTO_SUSPEND 60) and Workflow (state the layer and name, write
+STANDARD Gen 1 warehouses (never adaptive) with AUTO_SUSPEND 60) and Workflow (state the layer and name, write
 rerun-safe SQL, save it to {WS}/sql/ and execute it, then report a checklist)
 as Prompt L1.1b on the lab page.
 
@@ -1123,13 +1127,13 @@ render_prompt("Prompt L1.S1", "Review and Right-Size the Warehouses", """Act as 
 
 1. REVIEW: SHOW WAREHOUSES and list each one's size, AUTO_SUSPEND, AUTO_RESUME,
    scaling policy and STATEMENT_TIMEOUT_IN_SECONDS. Flag anything that breaks these rules:
-   - XSMALL or SMALL unless there's a reason; AUTO_SUSPEND <= 60; AUTO_RESUME = TRUE
+   - WAREHOUSE_TYPE = STANDARD, GENERATION = '1' (not adaptive); XSMALL or SMALL unless there's a reason; AUTO_SUSPEND <= 60; AUTO_RESUME = TRUE
    - a statement timeout is set (for BI: 600 seconds)
 
 2. SEPARATE WORKLOADS (IF NOT EXISTS, safe to rerun):
-   - MEVO_BI_WH: XSMALL, AUTO_SUSPEND 60, STATEMENT_TIMEOUT_IN_SECONDS 600,
+   - MEVO_BI_WH: STANDARD Gen 1, XSMALL, AUTO_SUSPEND 60, STATEMENT_TIMEOUT_IN_SECONDS 600,
      COMMENT 'BI dashboards, CoWork and the fill-rate agent'
-   - MEVO_ELT_WH: SMALL, AUTO_SUSPEND 60, COMMENT 'Data loading and Gold builds'
+   - MEVO_ELT_WH: STANDARD Gen 1, SMALL, AUTO_SUSPEND 60, COMMENT 'Data loading and Gold builds'
    - Grant USAGE on MEVO_BI_WH to MEVO_FINANCE and MEVO_SUPPLY_CHAIN
 
 3. QUERY TAGS: set QUERY_TAG = 'mevotech-bi' for MEVO_FIN_ANALYST and MEVO_SC_PLANNER.
