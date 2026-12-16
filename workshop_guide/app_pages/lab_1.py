@@ -10,7 +10,7 @@ _LOAD = """use role ACCOUNTADMIN and only SQL (no PUT, SnowSQL or CLI); run ALTE
 
 _GOLD = """build Gold in MEVO_HOL.GOLD exactly as in Prompt L1.3: FACT_ORDER_LINE_FILL (shipped lines with ORDER_MONTH, SHORT_QTY, ORDERED_VALUE, SHIPPED_REVENUE, SHORT_VALUE, GROSS_MARGIN, IS_SAME_DAY_SHIP, IS_FULL_SHIP, SHORT_SHIP_REASON, UNIT_COST), CUSTOMER_MONTHLY_FILL (fill rate vs CONTRACT_FILL_RATE_TARGET, IS_BELOW_TARGET, UNITS_BELOW_TARGET, PENALTY_EXPOSURE for contracted customers below target) and SKU_STOCK_RISK (latest inventory, 8-week demand, weeks of cover, open POs, RISK_TIER), with "today" = MAX(ORDER_DATE)"""
 
-_SV = """create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL, SILVER.DIM_CUSTOMER, DIM_PRODUCT and DIM_WAREHOUSE (primary keys on the dimensions, no join_type, fact tables as left_table) with metrics FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY), SHORT_SHIPPED_UNITS, TOTAL_SALES = SUM(SHIPPED_REVENUE), GROSS_MARGIN_PCT, TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE), CUSTOMERS_BELOW_TARGET, the synonyms and the AI_SQL_GENERATION instruction from Prompt L1.4a ("today" is MAX(ORDER_DATE))"""
+_SV = """create semantic view MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV over GOLD.FACT_ORDER_LINE_FILL, GOLD.CUSTOMER_MONTHLY_FILL, SILVER.DIM_CUSTOMER, DIM_PRODUCT and DIM_WAREHOUSE (primary keys on the dimensions, no join_type, fact tables as left_table) with dimensions including SKU, PRODUCT_LINE, SUPPLIER_NAME, CUSTOMER_NAME, REGION, SHORT_SHIP_REASON, ORDER_MONTH and IS_BELOW_TARGET, and metrics FILL_RATE = SUM(SHIPPED_QTY)/SUM(ORDERED_QTY), SHORT_SHIPPED_UNITS, TOTAL_SALES = SUM(SHIPPED_REVENUE), GROSS_MARGIN_PCT, TOTAL_PENALTY_EXPOSURE = SUM(PENALTY_EXPOSURE), CUSTOMERS_BELOW_TARGET, the synonyms and the AI_SQL_GENERATION instruction from Prompt L1.4a ("today" is MAX(ORDER_DATE))"""
 
 _SEARCH = """create table MEVO_HOL.ANALYTICS.MEVO_KNOWLEDGE_BASE from BRONZE.CUSTOMER_CONTRACTS, SHORT_SHIP_CASE_NOTES and SUPPLIER_DELAY_REPORTS and Cortex Search service MEVO_KNOWLEDGE_SEARCH on it exactly as in Prompt L1.5"""
 
@@ -652,7 +652,8 @@ GROSS_MARGIN, UNIT_PRICE, UNIT_COST, PENALTY_EXPOSURE, UNITS_BELOW_TARGET
 DIMENSIONS
 ORDER_DATE, ORDER_MONTH, ORDER_TYPE, SHORT_SHIP_REASON, IS_SAME_DAY_SHIP,
 CUSTOMER_NAME, CHANNEL, COUNTRY, REGION, IS_CONTRACTED, ACCOUNT_MANAGER,
-PRODUCT_LINE, BRAND, VEHICLE_SEGMENT, SUPPLIER_NAME, SUPPLIER_COUNTRY, WAREHOUSE_NAME
+SKU, PRODUCT_LINE, BRAND, VEHICLE_SEGMENT, SUPPLIER_NAME, SUPPLIER_COUNTRY, WAREHOUSE_NAME,
+and from CUSTOMER_MONTHLY_FILL: its ORDER_MONTH and IS_BELOW_TARGET
 
 METRICS
 - FILL_RATE = SUM(SHIPPED_QTY) / SUM(ORDERED_QTY)
@@ -693,19 +694,22 @@ For each one, show the generated SQL and the result.
 4. Show total sales and fill rate by product line for 2026 year to date,
    compared to the same period in 2025.
 5. Who are our top 10 customers by sales month to date and year to date?""")
+render_expected("Analyst answers all five with the right SQL: fill rate is a ratio of sums, MTD is anchored to December 15, 2026 (the last order date), and a handful of contracted customers are below target this month.")
 
 render_prompt("Prompt L1.4c", "Add Verified Queries", """Expand MEVO_HOL.ANALYTICS.MEVO_FILL_RATE_SV.
 
-1. Add 3 verified queries (a question plus its exact SQL):
-   - "fill rate MTD vs target"
+1. Add 3 verified queries (a question plus its exact SQL). Write each with SEMANTIC_VIEW(),
+   anchor "today" to MAX(ORDER_DATE), and run each one to prove it returns data:
+   - "fill rate MTD vs target" (also mark it as an onboarding question)
    - "contracted customers below target this month with penalty exposure"
    - "top short-shipped SKUs by supplier last 3 months"
 
-2. Add a custom instruction: when a user asks "why" fill rate is low,
-   break it down by SHORT_SHIP_REASON and PRODUCT_LINE.
+2. Add this rule to the END of the existing AI_SQL_GENERATION instruction (a view has only one):
+   when a user asks "why" fill rate is low, break fill rate and short-shipped units down by
+   SHORT_SHIP_REASON and PRODUCT_LINE.
 
-Execute and DESCRIBE it.""")
-render_expected("Analyst answers all five questions with the right SQL: fill rate is a ratio of sums, MTD is anchored to December 15, 2026, and Keystone Fleet Parts is below its 95% target.")
+Execute it, DESCRIBE it, and update the saved DDL in sql/.""")
+render_expected("DESCRIBE shows 3 verified queries and the new rule. Each query returns data: fill rate MTD about **93.6%** (just under 94%), **about 5 contracted customers** below target with penalty exposure, and the top short-shipped SKUs are **all Wheel Hub parts (MVT-HA-...) from Pune Precision Bearings**.")
 look("Prompt L1.4d", "Try to break it", """Ask Cortex Analyst on MEVO_FILL_RATE_SV, and show the SQL for each:
 
 1. "What's our service level for TTX this year?"  (synonyms: service level, TTX brand)
