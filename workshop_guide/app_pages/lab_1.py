@@ -394,7 +394,7 @@ render_expected("AGENTS.md at the folder root, plus `.cortex/plugins/mevotech-bi
 with st.container(border=True):
     st.markdown("""**:material/visibility: Check the skill shows up (1 min)**
 1. In CoCo Desktop open **Agent Settings** (left sidebar), then **Plugins**. You should see **mevotech-bi** with source **Project**. Switch it **on** if it's off.
-2. Open the **Skills** tab: **mevotech-bi-standards** is listed. Or type **$** in the chat and it appears in the list.
+2. Open the **Skills** tab and expand the **mevotech-bi** plugin dropdown: **mevotech-bi-standards** is listed under it. Plugin skills are grouped under their plugin, so they may not show up if you search the whole Skills list. You can also type **$mevo** in the chat to call it.
 3. Not there? Click the **refresh (↻)** button in Plugins. Check you clicked **Trust** when you opened the folder: project plugins stay off in untrusted folders. Also check the manifest is at `.cortex/plugins/mevotech-bi/.cortex-plugin/plugin.json` (note the dot folders).""")
     st.caption("Docs: [Plugins in CoCo Desktop](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/plugins) · [Skills in CoCo Desktop](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/skills)")
 look("Prompt L1.1c", "Show me the files", """Read-only. Show me:
