@@ -79,7 +79,7 @@ with st.container(border=True):
 **3:00 Materials and demo: AI for BI.** CoWork, Cortex Sense and Snowflake Dashboards on what you built.
 
 **Format:** an hour of materials, then a hands-on lab, twice. In the labs you copy numbered prompts into CoCo.
-Order: Lab 1, then Lab 2 before lunch, then Lab 3 after Michelle. Each lab builds on the one before, and every lab step shows the quickstart it's based on. The numbered session pages under **Reference modules** go deeper on each topic.
+Order: Lab 1, then Lab 2 before lunch, then Lab 3 after Michelle. Each lab builds on the one before, and every lab step shows the quickstart it's based on.
 """)
 
 st.markdown("#### 4. What we're hoping to show")
