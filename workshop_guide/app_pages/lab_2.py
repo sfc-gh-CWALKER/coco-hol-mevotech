@@ -182,8 +182,9 @@ render_prompt("Prompt L2.1", "Set Up & Fill-Rate Trend", """In this notebook, us
 4. MARKDOWN cell: summarise the trend in 3 bullets
 
 Run all cells.""")
-render_expected("A line chart with a 94% target line: a spring dip (88.5% in April), a summer recovery, then a slide below target from August to 89.3% in November, plus a 3-bullet summary.")
-st.image(str(Path(__file__).parent.parent / "static" / "fill_rate_by_month_2026.png"), caption="Your chart should look like this (2026 shown). Same data as Lab 1, Step 3.")
+st.caption(":material/lock_open: CoCo asks permission before it adds or runs cells. Click **Allow** (or **Allow in this chat**) each time; it only touches this notebook.")
+render_expected("Four cells that all run. A chart of **24 months (Jan 2025 to Dec 2026)** with a dashed 94% line and **red markers on the 10 months below target**. The summary should say: a **spring dip every March to May** (88.5% in April 2026, the worst month), **strong months in between** (up to about 98%), and **four months in a row of decline from July (96%) to November (89.3%)**. December is month to date only.")
+st.image(str(Path(__file__).parent.parent / "static" / "lab2_fill_rate_chart.png"), caption="What the notebook chart looks like: 24 months, 94% target line, red markers on months below target. Same data as Lab 1, Step 3.")
 
 render_clue("The notebook shows the same story as this morning: the slide below 94% starts in August. Now dig into <b>which SKUs and suppliers</b> are behind it.", "~92%", "since Aug")
 
