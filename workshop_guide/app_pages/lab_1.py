@@ -811,7 +811,12 @@ st.markdown("""**5. Look at what Autopilot built**
 - **Suggestions** (right panel): Autopilot proposes about 20 more metrics, filters and a Cortex Search service for smarter filter matching.
 - The bottom bar says **Valid semantic view**.""")
 ui_shot("sv_pbi_result.png", "The new MEVO_FILL_RATE_PBI_SV in Semantic Studio, with Suggestions")
-render_expected("4 tables, 3 relationships and **9 metrics** from the DAX measures. Querying FILL_RATE and TOTAL_SALES by PRODUCT_LINE gives **the same numbers as your CoCo-built view** (Wheel Hub 92.6% and $27.6M). Three things to notice: **Sales YTD is missing**, because TOTALYTD is DAX time intelligence with no SQL equivalent; **Gross Margin %** and **Penalty Exposure** were renamed `GROSS_MARGIN_METRIC_1` and `PENALTY_EXPOSURE_METRIC_1`, because a column already had that name; and there are **no synonyms or custom instructions**, because Power BI doesn't have them.")
+render_expected("4 tables, 3 relationships and **9 metrics** from the DAX measures. Three things to notice: **Sales YTD is missing**, because TOTALYTD is DAX time intelligence with no SQL equivalent; **Gross Margin %** and **Penalty Exposure** were renamed `GROSS_MARGIN_METRIC_1` and `PENALTY_EXPOSURE_METRIC_1`, because a column already had that name; and there are **no synonyms or custom instructions**, because Power BI doesn't have them.")
+st.markdown("""**6. Ask it a question in the Playground**
+Still in Semantic Studio on **MEVO_FILL_RATE_PBI_SV**, open the **Playground** and type:""")
+st.code("Show fill rate and total sales by product line, highest sales first. Which product line has the lowest fill rate?", language="text", wrap_lines=True)
+st.markdown("Expand the answer to see the SQL: it uses the metrics that came from Finance's DAX measures.")
+render_expected("**Wheel Hub Assemblies** at the top: the biggest line (about **$27.6M**) with the **lowest fill rate (about 92.6%)**. These are **the same numbers your CoCo-built view gave** in Prompt L1.4a-view. Finance's Power BI logic and the BI team's model agree.")
 render_troubleshoot([
     ("Tables not imported / UNBOUND_PARAMETERS or MISSING_IN_SNOWFLAKE", "The template points at MEVO_HOL.GOLD and MEVO_HOL.SILVER. Check those tables exist (Lab 1 Steps 0 and 3) and that your role is ACCOUNTADMIN."),
     ("Deploy is greyed out", "Choose the database and schema first (MEVO_HOL, ANALYTICS)."),
