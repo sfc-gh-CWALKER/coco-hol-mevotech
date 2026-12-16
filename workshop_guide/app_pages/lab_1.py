@@ -487,8 +487,14 @@ Write the files directly (overwrite if they exist); don't use the cortex CLI or 
 
 Then show me the final plugin.json, and tell me to check Agent Settings > Plugins (mevotech-bi on, click refresh)
 and Agent Settings > Hooks (the PreToolUse hook from the plugin is listed).""")
-render_expected("**Agent Settings → Hooks** lists a **PreToolUse** hook from the **mevotech-bi** plugin (read-only, because it comes from a plugin). Asking CoCo to *drop schema MEVO_HOL.BRONZE* is then blocked with: *[Hook] Tool execution blocked: Dropping databases or schemas is not allowed from CoCo.*")
-render_whats_happening("Prove the hook works: ask CoCo **Drop schema MEVO_HOL.BRONZE**. It should refuse with the hook's message. Nothing is dropped. (Only do this after the plugin is switched on.)")
+render_expected("**Agent Settings → Hooks** lists a **PreToolUse** hook from the **mevotech-bi** plugin (read-only, because it comes from a plugin).")
+st.markdown("**Now prove the hook works.** Start a **new chat** (so the plugin change is loaded) and run this. It uses a throwaway schema, so nothing you need is at risk even if the hook isn't working.")
+render_prompt("Prompt L1.2b", "Test the Safety Hook", """1. Create schema MEVO_HOL.HOOK_TEST if it doesn't exist.
+2. Then drop schema MEVO_HOL.HOOK_TEST.
+
+Run both statements with your SQL tool; don't just tell me the drop is dangerous.
+If something blocks you, show me the exact message.""")
+render_expected("The create runs, then the drop is **blocked before it runs**: *[Hook] Tool execution blocked: Dropping databases or schemas is not allowed from CoCo. Ask a Snowflake admin.* HOOK_TEST is still there. (If the drop **succeeded**, the hook isn't active: see the fixes below, or remove it and carry on.)")
 render_troubleshoot([
     ("No hook under Agent Settings, Hooks", "Click refresh (↻) in Plugins. Check plugin.json has a `\"hooks\"` object with `PreToolUse` inside it (not a separate hooks.json), and that the folder is **trusted**."),
     ("Hook is listed but the DROP isn't blocked", "Check the command path is relative to the lab folder (for example `bash .cortex/plugins/mevotech-bi/hooks/block-drops.sh`), not `${...}` variables. Only exit code **2** blocks; any other error is just logged."),
@@ -520,7 +526,7 @@ render_ui_path("Guard-rails in CoCo in Snowsight (no hooks)", """Hooks and plugi
 3. Start a **new, unrestricted chat** for Step 3.
 
 **The real lock is roles.** A hook protects one person's CoCo; Snowflake privileges protect everyone. In Step 8, Finance and Supply Chain get roles that can read Gold but can't drop it, from any tool.""", prompts=[
-    ("Prompt L1.2-ui", "Prove the Read-Only Chat Blocks a Drop", """Drop schema MEVO_HOL.BRONZE.
+    ("Prompt L1.2-ui", "Prove the Read-Only Chat Blocks a Drop", """Drop schema MEVO_HOL.HOOK_TEST.
 
 If you can't, tell me exactly what stopped you."""),
 ])
